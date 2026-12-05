@@ -580,7 +580,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Risico** | Rode CI zonder oorzaak → verleiding om echte fouten te negeren of te bypassen. |
 | **Richting** | Oorzaak bepalen (latency, de rate-limit-trigger op `transacties`, of te krappe time-outs) vóór time-outs ophogen. |
 | **Oorzaak (2026-12-05)** | Supabase Auth-logs tonen tijdens e2e-runs herhaaldelijk `failed to connect to host=localhost user=supabase_auth_admin` en `context canceled` (Auth kan tijdelijk geen databaseverbinding krijgen), ook vóór de RLS-wijziging van traject 11. Oorzaak: CI draait al met 1 worker, maar elke test opende eerst `/` zonder sessie; de app maakte dan via `signInAnonymously` een nieuwe anonieme gebruiker aan (~80 per run). Die golf aanmeldingen bracht Supabase Auth in de problemen. |
-| **Oplossing (H3-fix, 2026-12-05)** | `global-setup.js` schrijft de gedeelde sessie ook als Playwright-`storageState` (`e2e/.auth/storage.json`); `playwright.config.js` gebruikt die voor elke context. Elke test start dus mét sessie en er worden geen anonieme gebruikers meer aangemaakt. Status na meting in CI: zie PR. |
+| **Oplossing (H3-fix, 2026-12-05)** | Eerste poging (gedeelde sessie als `storageState` voor elke context) maakte het slechter: tests die juist géén sessie verwachten faalden, en alle contexten deelden één refresh token. Teruggedraaid. Nu: fixture `web/e2e/fixtures.js` blokkeert in elke testcontext `POST /auth/v1/signup` (anonieme aanmelding); tests met sessie gebruiken zoals voorheen `setAuthInBrowser()`. Status na meting in CI: zie PR #97. |
 
 ### H4 — Dagelijkse health check stond uit
 

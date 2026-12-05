@@ -8,7 +8,7 @@
  * waarna de nieuwe deelnemers_insert RLS-policy de INSERT blokkeerde (42501).
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient, maakTestPotje, verwijderTestPotje,
   setAuthInBrowser,

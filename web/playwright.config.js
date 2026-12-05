@@ -22,9 +22,6 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'off',
     locale: 'nl-NL',
-    // H3: gedeelde sessie vooraf in localStorage (aangemaakt door global-setup),
-    // zodat de app per test geen nieuwe anonieme gebruiker aanmaakt.
-    storageState: './e2e/.auth/storage.json',
   },
 
   projects: isCI

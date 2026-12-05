@@ -8,7 +8,7 @@
  * Wacht op de tabel zelf (niet op Bob's specifieke cel via rol) want Bob heeft geen sessie.
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient, maakTestPotje, maakDeelnemer, maakTransactie,
   setAuthInBrowser, verwijderTestPotje, nieuweTestDeviceId, maakServiceClient,

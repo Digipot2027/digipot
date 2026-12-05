@@ -3,7 +3,7 @@
  * Fase 4 update: identiteitsherkenning via auth.uid() / setAuthInBrowser().
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient, maakTestPotje, maakDeelnemer, maakTransactie,
   setAuthInBrowser, verwijderTestPotje, nieuweTestDeviceId,

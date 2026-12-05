@@ -4,7 +4,7 @@
  * PW-9e/f: extra deelnemer 'Medewerker' zonder gedeelde userId (gebruikGedeeldeUser=false).
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient, maakTestPotje, maakDeelnemer, maakTransactie,
   setAuthInBrowser, verwijderTestPotje, nieuweTestDeviceId,
