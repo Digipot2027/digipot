@@ -1,7 +1,7 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.8
-**Datum:** 2026-05-13
+**Versie:** 1.9
+**Datum:** 2026-06-14
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
 
@@ -509,6 +509,46 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 
 ---
 
+## G — Items uit security-audit 2026-06-14
+
+### G1 — SECURITY DEFINER functies aanroepbaar via REST API
+
+| | |
+|---|---|
+| **Ernst** | **Hoog** |
+| **Status** | ✅ Afgelost (2026-06-14, TO v8.9) |
+| **Omschrijving** | Zes SECURITY DEFINER functies in het `public` schema waren aanroepbaar via `/rest/v1/rpc/` door `anon` en/of `authenticated` rollen. PostgreSQL kent standaard EXECUTE toe aan PUBLIC bij `CREATE FUNCTION`. Hierdoor kon elke bezoeker van de app lifecycle-functies aanroepen die potjes sluiten of verwijderen, en trigger-functies direct uitvoeren buiten hun bedoeld trigger-context. |
+| **Getroffen functies** | `digipot_roep_lifecycle_aan`, `lifecycle_sluit_verlopen_potjes`, `lifecycle_verwijder_oude_potjes`, `rls_auto_enable`, `sluit_potje_bij_laatste_afmelding`, `log_verwijderde_transactie` |
+| **Misbruikscenario** | Aanvaller roept `POST /rest/v1/rpc/digipot_roep_lifecycle_aan` aan met `{"functie_naam": "lifecycle-verwijderen"}` — verwijdert potjes van andere gebruikers. Aanvaller roept `lifecycle_sluit_verlopen_potjes()` aan buiten de geplande pg_cron-context — sluit actieve potjes. |
+| **Oplossing** | `REVOKE EXECUTE FROM PUBLIC` op alle zes functies. `is_mijn_deelnemer()` bewust uitgesloten — wordt door RLS-policies aangeroepen en vereist `anon`/`authenticated` execute-rechten. |
+| **Migraties** | `20260614000000_revoke_execute_security_definer_functies.sql` + `20260614000100_revoke_public_execute_security_definer_functies.sql` |
+
+---
+
+### G2 — `transacties_log` heeft RLS ingeschakeld maar geen policies
+
+| | |
+|---|---|
+| **Ernst** | Laag |
+| **Status** | 🟡 Geaccepteerd |
+| **Omschrijving** | Supabase Advisor meldt INFO dat `transacties_log` RLS heeft ingeschakeld zonder policies. Dit is bewust: de tabel is append-only via de SECURITY DEFINER trigger `trg_log_verwijderde_transactie`. `anon`/`authenticated` hebben geen directe toegangsrechten op deze tabel (geen GRANT). Lezen uitsluitend via `service_role`. |
+| **Risico** | Geen. Het ontbreken van policies in combinatie met ontbrekende GRANTs betekent dat niemand buiten `postgres`/`service_role` deze tabel kan benaderen. |
+| **Acceptatiedatum** | 2026-06-14 |
+
+---
+
+### G3 — `is_mijn_deelnemer` aanroepbaar via REST API
+
+| | |
+|---|---|
+| **Ernst** | Laag |
+| **Status** | 🟡 Geaccepteerd |
+| **Omschrijving** | Supabase Advisor meldt WARN dat `is_mijn_deelnemer()` aanroepbaar is door `anon`/`authenticated` via `/rest/v1/rpc/`. Dit is vereist: RLS-policies evalueren deze functie namens de aanroepende rol. REVOKE zou alle eigenaarschapschecks breken. |
+| **Mitigatie** | De functie geeft uitsluitend een boolean terug op basis van `auth.uid()` vergelijking. Geen side-effects, geen data-lekkage, geen schrijfoperaties. Direct aanroepen is zinloos voor een aanvaller — het retourneert alleen true/false voor de eigen sessie. |
+| **Acceptatiedatum** | 2026-06-14 |
+
+---
+
 ## Overzicht
 
 | Item | Ernst | Status |
@@ -526,6 +566,9 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | E9 — Geen rate-limit deelnemers_update | Laag | 🔴 Open |
 | E10 — Referrer-Policy | Laag | 🔴 Open |
 | F1 — Geen expliciete GRANTs in migratiepad | Hoog | ✅ Afgelost |
+| G1 — SECURITY DEFINER functies aanroepbaar via REST | Hoog | ✅ Afgelost |
+| G2 — transacties_log RLS zonder policies | Laag | 🟡 Geaccepteerd |
+| G3 — is_mijn_deelnemer aanroepbaar via REST | Laag | 🟡 Geaccepteerd |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -546,3 +589,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.6 | 2026-04-26 | E-sectie toegevoegd uit security-audit 2026-04-26: E1 en E2 afgelost (Critical), E3–E10 als open/geaccepteerd opgenomen |
 | 1.7 | 2026-04-27 | E3 afgelost: `20260427000000` helper-functie + `20260427000100` volledige RLS-consolidatie + vier obsolete migraties gemarkeerd + README herschreven |
 | 1.8 | 2026-05-13 | E4 afgelost: DROP TABLE push_subscriptions (migratie `20260530000100`). E5 afgelost: REVOKE ALL + exacte GRANTs per tabel (migratie `20260530000000`). F1 toegevoegd en afgelost: Supabase Data API GRANT-verplichting opgelost met dezelfde migratie. |
+| 1.9 | 2026-06-14 | G-sectie toegevoegd: G1 (SECURITY DEFINER functies via REST, Hoog) afgelost via twee migraties. G2 (transacties_log zonder policy) en G3 (is_mijn_deelnemer via REST) toegevoegd als geaccepteerd. |
