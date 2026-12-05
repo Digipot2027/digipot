@@ -44,3 +44,6 @@ Thumbs.db
 
 # Claude Code lokale instellingen (persoonlijk, niet delen)
 .claude/
+
+# Coverage-rapporten (gegenereerd)
+coverage/
