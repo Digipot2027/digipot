@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.18
+**Versie:** 1.19
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -674,6 +674,15 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Omschrijving** | E7 (open SELECT) is eerder geaccepteerd. Met een app in de stores verandert de context: wie de publieke anon key uit de app haalt, kan álle potjes met namen en bedragen opvragen, niet alleen die waarvan hij de link heeft. De privacyverklaring formuleert het daarom voorzichtig ("iedereen met de link"), maar de techniek is ruimer. |
 | **Richting** | SELECT beperken tot potjes waarvan je het ID opvraagt (bijv. RPC `haal_potje(id)` of RLS die een lijst-query zonder `id`-filter weigert) en tot eigen deelnemers voor lijsten. Vóór of kort na de lancering. |
 
+### I10 — Anonieme gebruikers zonder bewaartermijn
+
+| | |
+|---|---|
+| **Ernst** | Medium (AVG: opslagbeperking) |
+| **Status** | ✅ Afgelost (2026-12-05, migratie `20261205000400` toegepast) |
+| **Omschrijving** | Elke app-installatie en browser krijgt een anonieme Supabase-gebruiker. Potjes verdwijnen na 7 dagen, maar de anonieme gebruikers bleven staan: 1.381 op 2026-12-05, vooral van e2e-runs (zie H3). |
+| **Oplossing** | Dagelijks (03:50 UTC) max. 500 anonieme gebruikers verwijderen die ouder zijn dan 30 dagen en nergens deelnemer zijn. De achterstand (±1.000) is daarmee in enkele dagen weg. Privacyverklaring aangevuld. |
+
 ---
 
 ## Overzicht
@@ -709,6 +718,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I7 — Web: Open/Gesloten potjes van naamgenoten | Medium | ✅ Afgelost (via I9: RLS toont alleen eigen potjes) |
 | I8 — Bewaartermijn transacties_log | Medium | ✅ Afgelost (toegepast 2026-12-05) |
 | I9 — Alle potjes opvraagbaar via publieke API | Medium | ✅ Afgelost |
+| I10 — Anonieme gebruikers zonder bewaartermijn | Medium | ✅ Afgelost |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -739,3 +749,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.16 | 2026-12-05 | Traject 10: I3 afgelost; I8 (bewaartermijn controlelog, oplossing klaar) en I9 (alle potjes opvraagbaar) toegevoegd. |
 | 1.17 | 2026-12-05 | I8 afgelost (migratie toegepast). I9 in uitvoering (traject 11, stap A toegepast). |
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
+| 1.19 | 2026-12-05 | I10 (bewaartermijn anonieme gebruikers) toegevoegd en afgelost. |
