@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.9
+**Versie:** 9.10
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -252,6 +252,7 @@ Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`,
 | EAS | `app/eas.json` | `appVersionSource: remote`; profielen `preview` (intern, Android-APK) en `production` (`autoIncrement`); submit met App Store Connect API-sleutel en Play-service-account via omgevingsvariabelen (`$ASC_API_KEY_PATH`, `$ASC_API_KEY_ISSUER_ID`, `$ASC_API_KEY_ID`, `$GOOGLE_SERVICE_ACCOUNT_KEY_PATH`) — geen geheimen in de repo. `owner: beekelaar`; project-ID via `EAS_PROJECT_ID`. |
 | Merkkleur | `app/src/thema.js` → `accent` `#1d4ed8`, `accentLicht`, `accentRand` | Contrast: wit op accent 6,7:1; accent op accentLicht 5,5:1; rand 3,7:1. |
 | Privacy/support | `web/public/privacy.html`, `support.html`; `PRIVACY_URL`/`SUPPORT_URL` in `@digipot/shared/deelUrl` | Statisch, geen scripts (CSP ongewijzigd). Cloudflare Pages serveert ze als `/privacy` en `/support` vóór de SPA-fallback. |
+| Bewaartermijn anonieme gebruikers | `supabase/migrations/20261205000400_anonieme_gebruikers_opruimen.sql` | `internal.verwijder_oude_anonieme_gebruikers()` (SECURITY DEFINER), pg_cron 03:50 UTC: anonieme `auth.users` ouder dan 30 dagen zonder deelnemer-rij, max. 500 per run (Disk IO). Toegepast 2026-12-05. |
 | Bewaartermijn controlelog | `supabase/migrations/20261205000000_transactielog_bewaartermijn.sql` | pg_cron 03:45 UTC verwijdert `transacties_log` > 30 dagen. **Nog niet toegepast** (SCHULD I8). |
 
 Volledige checklist, storeteksten, review-notities en privacy-/Data safety-antwoorden: `docs/STORE.md`.
@@ -581,6 +582,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.10 | 2026-12-05 | **Bewaartermijn anonieme gebruikers (I10):** pg_cron-job `digipot-anonieme-gebruikers-opschonen`; privacyverklaring aangevuld. | AVG opslagbeperking |
 | 9.9 | 2026-12-05 | **H3 — stabiele e2e:** fixture `e2e/fixtures.js` blokkeert anonieme aanmelding in testcontexten (eerste poging met storageState teruggedraaid). | Betrouwbare CI |
 | 9.8 | 2026-12-05 | **Traject 11 afgerond:** stap B toegepast na deploy; correctie stap C (eigen deelnemer-rij zichtbaar, gevonden door e2e SA2-E3). Health check bevestigt afscherming. SCHULD I9, I7 en E7 afgelost. | Privacy/security |
 | 9.7 | 2026-12-05 | **Traject 11 — potjes afschermen (I9):** schema `rls` met hulpfuncties, RPC `potje_voor_deelname`, `controleer_max_deelnemers` als SECURITY DEFINER (stap A, toegepast); policies alleen-deelnemers (stap B, na deploy). `@digipot/shared/gastToegang` (nieuw); `usePotje` web en app met gast-route; health check en e2e-helper aangepast. | Privacy/security |

@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.4
+**Versie:** 6.5
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -184,7 +184,7 @@ Een link `https://digipotapp.nl/potje/<id>` opent direct de app als die geïnsta
 
 ### Privacyverklaring en support (6.3)
 
-Webpagina's `/privacy` en `/support` (statisch, zonder scripts). Verwerkingsverantwoordelijke: Capica B.V., Woerden; contact digipot.galvanize197@passmail.com. De verklaring noemt: welke gegevens (potjenaam, deelnemernaam, bedragen, anonieme ID, foutmeldingen, statistiek), dat iedereen met de link een potje kan zien, bewaartermijnen (24 uur open, 7 dagen bewaard, controlelog max. 30 dagen), verwerkers (Supabase EU, Sentry EU, PostHog EU, Cloudflare), geen tracking of advertenties, rechten en klacht bij de AP.
+Webpagina's `/privacy` en `/support` (statisch, zonder scripts). Verwerkingsverantwoordelijke: Capica B.V., Woerden; contact digipot.galvanize197@passmail.com. De verklaring noemt: welke gegevens (potjenaam, deelnemernaam, bedragen, anonieme ID, foutmeldingen, statistiek), dat iedereen met de link een potje kan zien, bewaartermijnen (24 uur open, 7 dagen bewaard, controlelog max. 30 dagen, anonieme gebruikers-ID na 30 dagen zonder deelname), verwerkers (Supabase EU, Sentry EU, PostHog EU, Cloudflare), geen tracking of advertenties, rechten en klacht bij de AP.
 
 ### Privacy
 
@@ -225,6 +225,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.5 | 2026-12-05 | **Bewaartermijn anonieme gebruikers (TO 9.10):** anonieme gebruikers-ID's ouder dan 30 dagen zonder deelname worden dagelijks verwijderd; privacyverklaring aangevuld. Geen merkbare wijziging voor gebruikers. | Privacy (SCHULD I10) |
 | 6.4 | 2026-12-05 | **Potjes afschermen (traject 11, TO 9.7):** lezen alleen voor deelnemers; wie de link heeft ziet naam en deelnemers (geen bedragen) om mee te doen. Privacyverklaring hierop aangepast. Geen zichtbare wijziging in de flows. | Privacy/security (SCHULD I9, I7) |
 | 6.3 | 2026-12-05 | **Store-gereed (traject 10, TO 9.6):** app-icoon en opstartscherm, merkkleur blauw in de app, privacyverklaring en supportpagina op de webversie (ook gelinkt in Instellingen), universal links / App Links voor potje-links. **Web:** nieuwe statische pagina's `/privacy` en `/support`; verder geen functionele wijziging. | Publicatie in App Store en Google Play |
 | 6.2 | 2026-12-05 | **Dagelijkse kwetsbaarhedencheck (TO 9.5):** §14 Monitoring aangevuld. Geen functionele wijziging. | Wens eigenaar |
