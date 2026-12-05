@@ -1,0 +1,60 @@
+name: Dagelijkse kwetsbaarhedencheck
+
+# Elke dag `npm audit` op de lockfile (web, shared én app).
+# Faalt bij een kwetsbaarheid van niveau high of critical → GitHub stuurt een
+# e-mail naar wie deze workflow het laatst heeft gewijzigd. Moderate/low komen
+# alleen in de samenvatting (zie SCHULD I4 voor geaccepteerde moderates).
+
+on:
+  schedule:
+    # 05:17 UTC (06:17 NL winter / 07:17 zomer) — niet op het hele uur: drukte bij GitHub
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: npm audit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Node.js instellen
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Samenvatting alle niveaus
+        # Nooit falen in deze stap; alleen rapporteren.
+        run: |
+          npm audit --json > audit.json || true
+          node -e '
+            const a = require("./audit.json").metadata?.vulnerabilities ?? {};
+            const r = ["critical","high","moderate","low","info"].map(n => `| ${n} | ${a[n] ?? 0} |`).join("\n");
+            console.log(`### npm audit — ${new Date().toISOString().slice(0,10)}\n\n| Niveau | Aantal |\n|---|---|\n${r}`);
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Falen bij high of critical
+        run: npm audit --audit-level=high
+
+  levend-houden:
+    # GitHub schakelt geplande workflows in een publieke repo uit na 60 dagen
+    # zonder activiteit (zo stond de health check uit: SCHULD H4). Een workflow
+    # (opnieuw) inschakelen via de API zet die teller op nul, ook als hij al aan
+    # staat. Daarom schakelt deze job beide geplande workflows elke dag in.
+    name: Geplande workflows actief houden
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Workflows inschakelen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in beveiliging.yml health.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable"
+            echo "✅ $wf ingeschakeld"
+          done

@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.14
+**Versie:** 1.15
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -585,7 +585,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | ✅ Afgelost (2026-12-05) |
+| **Status** | ✅ Afgelost (2026-12-05); herhaling voorkomen met `beveiliging.yml` → job `levend-houden` (TO 9.5) |
 | **Omschrijving** | De workflow `health.yml` was uitgeschakeld (GitHub schakelt geplande workflows uit bij inactiviteit). Uitval van app of Supabase werd daardoor niet gesignaleerd. Weer geactiveerd; handmatig gestart ter controle. |
 
 ## I — Native app, traject 7 (2026-12-05)
@@ -713,3 +713,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.12 | 2026-12-05 | I-sectie toegevoegd (traject 7, native app): I1–I3 en I5 open, I4 geaccepteerd. |
 | 1.13 | 2026-12-05 | Traject 8: I1 en I2 bijgewerkt; I6 (web idempotency) toegevoegd. |
 | 1.14 | 2026-12-05 | Traject 9: I5 afgelost; I7 (web zoekt potjes op naam) toegevoegd. |
+| 1.15 | 2026-12-05 | H4: structurele waarborg tegen uitschakelen van geplande workflows (TO 9.5). |

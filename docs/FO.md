@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.1
+**Versie:** 6.2
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -71,6 +71,8 @@ De beschikbaarheid en gezondheid van de applicatie worden bewaakt via drie lagen
 **Sentry** logt alle onverwachte fouten in productie. Een alert wordt verstuurd bij elke nieuw type fout. Wekelijks verschijnt een digest met een overzicht van de meest voorkomende fouten.
 
 **PostHog** (eu.i.posthog.com — EU-hosting) logt alle gebruiksgebeurtenissen: succesacties (potje aangemaakt, storting geslaagd, afgemeld, etc.) en bekende gebruiksfouten (saldo te laag, naam bezet, etc.). IP-masking is actief; er worden geen persoonsprofielen aangemaakt. Rapportages zijn beschikbaar via het PostHog-dashboard. Alleen actief in productie.
+
+**Dagelijkse kwetsbaarhedencheck** (sinds 6.2): elke dag worden alle gebruikte bibliotheken gecontroleerd op bekende kwetsbaarheden. Bij een ernstige (high/critical) volgt automatisch een e-mail. Geen effect voor gebruikers.
 
 **GitHub Actions health check** draait dagelijks om 08:00 UTC en verifieert of Supabase schrijft en leest (INSERT + SELECT — geen DELETE, by design), de app bereikbaar is op Cloudflare Pages, en de lifecycle Edge Function reageert. Testpotjes krijgen naam `__healthcheck__` en worden dagelijks om 03:30 UTC opgeruimd via een pg_cron job. Bij een mislukte check volgt automatisch een e-mailmelding via GitHub.
 
@@ -200,6 +202,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.2 | 2026-12-05 | **Dagelijkse kwetsbaarhedencheck (TO 9.5):** §14 Monitoring aangevuld. Geen functionele wijziging. | Wens eigenaar |
 | 6.1 | 2026-12-05 | **Native app — Instellingen (traject 9, TO 9.4):** S1–S4 in de app met tandwiel op Aanmaken, Overzicht en Eindafrekening; Open/Gesloten potjes op basis van de eigen sessie; profielnaam vult Deelnemer vooraf in; tekstgrootte volgt de telefoon. **Web:** geen wijziging. | Native app (iOS/Android) |
 | 6.0 | 2026-12-05 | **Native app — meedoen en transacties (traject 8, TO 9.3):** §14a uitgebreid met Deelnemer, Storten, Betaling, Afmelden, Pot sluiten en Eindafrekening in de app; verwijzingen naar de webversie uit de app verwijderd; idempotente stortingen en betalingen; voorlezen van meldingen op iOS. Besluit vastgelegd: app wordt hoofdversie, web later afgeslankt tot potje-links (na store-lancering). **Web:** geen functionele wijziging (transactieregels en snelkeuzebedragen uit `shared/`). | Native app (iOS/Android) |
 | 5.9 | 2026-12-05 | **Native app — eerste versie (traject 7, TO 9.2):** nieuwe §14a. Schermen Aanmaken (volledig) en Overzicht (alleen lezen, live) in een Expo/React Native-app voor iOS en Android, te testen via Expo Go. Delen via het native deelmenu met een vaste link op digipotapp.nl; omlaag trekken om te verversen; herladen bij terugkeer naar de voorgrond. Deelnemen, storten, betalen, afmelden, sluiten, eindafrekening en instellingen volgen later; tot dan verwijst de app naar de webversie. **Web:** geen functionele wijziging (gedeelde foutclassificatie en realtime-verwerking verplaatst naar `shared/`). | Native app (iOS/Android) |
