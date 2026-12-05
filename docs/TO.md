@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.6
+**Versie:** 9.7
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -226,6 +226,17 @@ Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`,
 | `meldAf` | `update … select().maybeSingle()`; `null` als het record weg is. Afmelden zonder storting is in de UI uitgeschakeld en in de DB geblokkeerd. |
 
 **Instellingen (TO 9.4):** routes `instellingen/index|open|gesloten|profiel`. Tandwiel (`@expo/vector-icons` Ionicons `settings-outline`) op Aanmaken, Overzicht en Eindafrekening, conform de schermtabel in CLAUDE.md. `useMijnPotjes` (app) zoekt eigen deelnemers met `eq('user_id', auth.uid())` — dezelfde sleutel als RLS en de deelnemerherkenning — en verrijkt via `@digipot/shared/mijnPotjes`. Geen realtime: herladen bij focus (`useFocusEffect`) en pull-to-refresh. Profielnaam onder `PROFIEL_NAAM_KEY` in SecureStore; Deelnemer leest hem bij openen. Geen `TEKSTGROOTTE_KEY` in de app: React Native schaalt tekst met de systeeminstelling (`allowFontScaling`, standaard aan); S4 linkt naar `Linking.openSettings()`.
+
+**Potjes afschermen (TO 9.7, traject 11, SCHULD I9):**
+
+| Onderdeel | Inhoud |
+|---|---|
+| Stap A (toegepast) | Schema `rls` (USAGE voor anon/authenticated, niet via de Data API): `rls.is_deelnemer_van(potje_id)` en `rls.potje_is_open(potje_id)`, beide `SECURITY DEFINER STABLE`, `search_path` vast. RPC `public.potje_voor_deelname(p_id uuid) → json` (`SECURITY DEFINER`): potje (id, naam, status, valuta, aangemaakt_op, gesloten_op) + deelnemers (id, potje_id, naam, actief, aangemaakt_op), geen bedragen; `null` bij onbekend ID. `controleer_max_deelnemers` nu `SECURITY DEFINER` (anders telt een niet-deelnemer 0 en omzeilt hij het maximum). Migratie `20261205000100`. |
+| Stap B (na deploy) | SELECT-policies op `potjes`, `deelnemers`, `transacties`: `USING (rls.is_deelnemer_van(…))` i.p.v. `true`. INSERT/DELETE-policies verwijzen naar `potjes` via `rls.potje_is_open` (een subquery op `potjes` zou na stap B voor een niet-deelnemer leeg zijn). Migratie `20261205000200`; noodprocedure `supabase/noodprocedures/potjes_afschermen_b_terugdraaien.sql`. |
+| Clients | `usePotje` (web en app): `.single()` op `potjes` geeft PGRST116 → RPC `potje_voor_deelname` → `naarGastWeergave` (`@digipot/shared/gastToegang`): potje + deelnemers, `transacties: []`, geen eigen deelnemer → Deelnemer-scherm. Werkt vóór én na stap B. Realtime levert events pas na deelname (RLS op Realtime). |
+| Volgorde | Stap A toepassen → code deployen (web via CI, app via Expo) → stap B toepassen → health check en e2e controleren. |
+| Health check | Insert met eigen UUID en `return=minimal`, teruglezen via de RPC, en meldt of afscherming actief is (SELECT als niet-deelnemer leeg). |
+| E2e | `maakTestPotje` gebruikt de service-client (anon kan een potje waarvan hij geen deelnemer is niet teruglezen). |
 
 **Store-gereed (TO 9.6):**
 
@@ -568,6 +579,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.7 | 2026-12-05 | **Traject 11 — potjes afschermen (I9):** schema `rls` met hulpfuncties, RPC `potje_voor_deelname`, `controleer_max_deelnemers` als SECURITY DEFINER (stap A, toegepast); policies alleen-deelnemers (stap B, na deploy). `@digipot/shared/gastToegang` (nieuw); `usePotje` web en app met gast-route; health check en e2e-helper aangepast. | Privacy/security |
 | 9.6 | 2026-12-05 | **Traject 10 — store-gereed:** iconen en splash, privacy manifest, export compliance, geen Face ID, universal links / App Links (app-config + `.well-known` uit secrets via `@digipot/shared/wellKnown` en `scripts/genereer-well-known.js` in de deploy-job), Sentry-plugin + Metro-config, `eas.json`, merkkleur blauw, privacy- en supportpagina, migratie bewaartermijn `transacties_log` (nog niet toegepast). `docs/STORE.md` nieuw. | Publicatie App Store / Google Play |
 | 9.5 | 2026-12-05 | **Dagelijkse kwetsbaarhedencheck:** nieuwe workflow `beveiliging.yml` (npm audit, faalt bij high/critical) met job die de geplande workflows actief houdt. | Wens eigenaar; voorkomt herhaling H4 |
 | 9.4 | 2026-12-05 | **Traject 9 — Instellingen in de app:** S1–S4 (routes `instellingen/*`), tandwiel op schermen 1, 4 en 5, `useMijnPotjes` (app) op `user_id`, `@digipot/shared/mijnPotjes` (nieuw, 5 tests), profielnaam vult Deelnemer vooraf in, tekstgrootte via systeeminstelling. Nieuwe dependency `@expo/vector-icons`. Bevinding web: naam-zoeken in `useMijnPotjes` toont potjes van naamgenoten (SCHULD I7). | Native app (iOS/Android) |

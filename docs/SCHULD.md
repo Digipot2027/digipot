@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.16
+**Versie:** 1.17
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -659,7 +659,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Medium (AVG: opslagbeperking) |
-| **Status** | 🟡 Oplossing klaar, nog niet toegepast |
+| **Status** | ✅ Afgelost (migratie toegepast 2026-12-05; pg_cron-job `digipot-transactielog-opschonen` actief) |
 | **Omschrijving** | Elke verwijderde transactie — ook bij het automatisch opruimen van potjes na 7 dagen — blijft onbeperkt in `transacties_log` staan (bedrag, tijdstip, pseudonieme ID's, geen namen). De privacyverklaring belooft maximaal 30 dagen. |
 | **Oplossing** | Migratie `20261205000000_transactielog_bewaartermijn.sql`: pg_cron verwijdert dagelijks regels ouder dan 30 dagen. Toepassen vóór de store-publicatie. |
 
@@ -668,7 +668,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | 🔴 Open |
+| **Status** | 🟡 In uitvoering (traject 11): stap A toegepast, stap B na deploy |
 | **Omschrijving** | E7 (open SELECT) is eerder geaccepteerd. Met een app in de stores verandert de context: wie de publieke anon key uit de app haalt, kan álle potjes met namen en bedragen opvragen, niet alleen die waarvan hij de link heeft. De privacyverklaring formuleert het daarom voorzichtig ("iedereen met de link"), maar de techniek is ruimer. |
 | **Richting** | SELECT beperken tot potjes waarvan je het ID opvraagt (bijv. RPC `haal_potje(id)` of RLS die een lijst-query zonder `id`-filter weigert) en tot eigen deelnemers voor lijsten. Vóór of kort na de lancering. |
 
@@ -705,8 +705,8 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I5 — Tandwiel/Instellingen ontbreekt in app | Laag | ✅ Afgelost |
 | I6 — Web: nieuwe idempotency-sleutel per klik | Laag | 🔴 Open |
 | I7 — Web: Open/Gesloten potjes van naamgenoten | Medium | 🔴 Open |
-| I8 — Bewaartermijn transacties_log | Medium | 🟡 Oplossing klaar |
-| I9 — Alle potjes opvraagbaar via publieke API | Medium | 🔴 Open |
+| I8 — Bewaartermijn transacties_log | Medium | ✅ Afgelost (toegepast 2026-12-05) |
+| I9 — Alle potjes opvraagbaar via publieke API | Medium | 🟡 In uitvoering (traject 11) |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -735,3 +735,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.14 | 2026-12-05 | Traject 9: I5 afgelost; I7 (web zoekt potjes op naam) toegevoegd. |
 | 1.15 | 2026-12-05 | H4: structurele waarborg tegen uitschakelen van geplande workflows (TO 9.5). |
 | 1.16 | 2026-12-05 | Traject 10: I3 afgelost; I8 (bewaartermijn controlelog, oplossing klaar) en I9 (alle potjes opvraagbaar) toegevoegd. |
+| 1.17 | 2026-12-05 | I8 afgelost (migratie toegepast). I9 in uitvoering (traject 11, stap A toegepast). |
