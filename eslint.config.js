@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['**/dist', '**/coverage', '**/node_modules', 'web/playwright-report', 'web/test-results']),
+  globalIgnores(['**/dist', '**/coverage', '**/node_modules', 'web/playwright-report', 'web/test-results', 'app/.expo', 'app/ios', 'app/android']),
 
   // ── React/browser code (web/src/) ───────────────────────────────────────────
   {
@@ -56,6 +56,55 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
+  },
+
+  // ── Native app (app/src/) ───────────────────────────────────────────────────
+  // React Native: géén browser-globals. `window`, `document`, `localStorage`,
+  // `navigator` geven hier een lint-fout (no-undef) — gebruik de platformlaag in
+  // app/src/utils/ (SecureStore, Share, Linking). Zo kan bijv. deelLink nooit
+  // per ongeluk window.location gebruiken.
+  {
+    files: ['app/src/**/*.{js,jsx}'],
+    extends: [js.configs.recommended, reactHooks.configs.flat.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: {
+        ...globals.es2021,
+        __DEV__: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
+      },
+      parserOptions: { ecmaVersion: 'latest', ecmaFeatures: { jsx: true }, sourceType: 'module' },
+    },
+    rules: {
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
+  },
+  {
+    files: ['app/test/**/*.js', 'app/vitest.config.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: { ...globals.node, ...globals.vitest },
+      parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    },
+    rules: {
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
+  },
+  // Expo-config wordt door de Expo CLI met require() geladen (CommonJS, Node).
+  {
+    files: ['app/app.config.js', 'app/config/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: globals.node,
     },
   },
 

@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Repository-structuur (sinds traject 4)
+## Repository-structuur (sinds traject 4, app sinds traject 7)
 
 npm-workspaces monorepo. Draai alle commando's vanuit de root.
 
@@ -10,12 +10,15 @@ npm-workspaces monorepo. Draai alle commando's vanuit de root.
 |---|---|---|
 | `web/` | `@digipot/web` | React/Vite webapp — `web/src/`, `web/e2e/`, `web/public/` |
 | `shared/` | `@digipot/shared` | Platformonafhankelijke logica in `shared/src/`, tests in `shared/test/` |
+| `app/` | `@digipot/app` | Expo/React Native-app (iOS + Android) — routes in `app/src/app/`, schermen in `app/src/schermen/`, tests in `app/test/` |
 
 **Regels voor `shared/`:** geen browser-API's (`window`, `document`, `navigator`, `localStorage`, `sessionStorage`), geen React/Sentry/PostHog/Supabase. ESLint dwingt dit af; tests draaien in Node. Importeer altijd via `@digipot/shared/<module>`, nooit met een relatief pad naar `shared/`.
 
-Platformspecifiek (blijft in `web/src/utils/`): `storage`, `deelLink`, `formulierBuffer`, `logFout`, `logMelding`.
+Platformspecifiek (blijft in `web/src/utils/`): `storage`, `deelLink`, `formulierBuffer`, `logFout`, `logMelding`. De app heeft eigen versies met dezelfde interface in `app/src/utils/` (zie TO §3a).
 
-`.env.local` staat in de **root** (`web/vite.config.js` gebruikt `envDir: '..'`).
+**Regels voor `app/`:** geen browser-API's (`window`, `document`, `localStorage`, `navigator` — ESLint dwingt dit af). Reken-, validatie- en foutclassificatielogica alleen via `@digipot/shared`, nooit kopiëren. Links naar een potje altijd via `bouwPotjeUrl()` (`@digipot/shared/deelUrl`, vast domein `https://digipotapp.nl`). Route-parameters (potje-ID) valideren als UUID v4 vóór gebruik. React staat in web én app exact op dezelfde versie als de Expo SDK voorschrijft (nu 19.3.0) — samen ophogen. Bundle ID / package: `nl.digipotapp.app` (permanent na store-registratie).
+
+`.env.local` staat in de **root** (`web/vite.config.js` gebruikt `envDir: '..'`; `app/app.config.js` laadt hem ook, maar neemt alleen een allowlist van publieke waarden over — zie `app/config/publiekeConfig.js`).
 
 ## Commands
 
@@ -25,7 +28,9 @@ npm run build     # Production build (outputs to dist/)
 npm run lint      # ESLint check
 npm run preview   # Preview production build locally
 npm run test      # Run tests in watch mode (Vitest)
-npm run test:run  # Run tests once (CI-mode) — shared/ + web/
+npm run test:run  # Run tests once (CI-mode) — shared/ + web/ + app/
+npm run app       # Expo dev server voor de app (scan QR met Expo Go)
+npm run test:app  # App-unit tests in watch mode
 npm run test:ui   # Run tests with Vitest UI
 npm run e2e           # Alle 5 browsers (lokaal)
 npm run e2e:chromium  # Chromium only — snelste feedback

@@ -5,17 +5,20 @@
   "type": "module",
   "workspaces": [
     "shared",
-    "web"
+    "web",
+    "app"
   ],
   "scripts": {
     "dev": "npm run dev -w @digipot/web",
     "build": "npm run build -w @digipot/web",
     "preview": "npm run preview -w @digipot/web",
+    "app": "npm run start -w @digipot/app",
+    "test:app": "npm run test -w @digipot/app",
     "lint": "eslint .",
     "lint:patronen": "node scripts/controleer-patronen.js",
     "test": "npm run test -w @digipot/web",
-    "test:run": "npm run test:run -w @digipot/shared && npm run test:run -w @digipot/web",
-    "test:coverage": "npm run test:coverage -w @digipot/shared && npm run test:coverage -w @digipot/web",
+    "test:run": "npm run test:run -w @digipot/shared && npm run test:run -w @digipot/web && npm run test:run -w @digipot/app",
+    "test:coverage": "npm run test:coverage -w @digipot/shared && npm run test:coverage -w @digipot/web && npm run test:coverage -w @digipot/app",
     "test:ui": "npm run test:ui -w @digipot/web",
     "e2e": "npm run e2e -w @digipot/web",
     "e2e:ui": "npm run e2e:ui -w @digipot/web",

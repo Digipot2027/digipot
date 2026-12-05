@@ -18,6 +18,7 @@
  *   2026-04-25 — Fase 4 cleanup: localStorage.getItem(DEVICE_ID_KEY) patroon
  *                verwijderd — useDeviceId en bootstrapDeviceId zijn verwijderd,
  *                DEVICE_ID_KEY wordt niet meer gebruikt in applicatiecode.
+ *   2026-12-05 — traject 7: ook app/src/ (native app) wordt gescand.
  */
 
 import { execSync } from 'child_process'
@@ -112,7 +113,7 @@ for (const { patroon, reden, uitzonderingen = [], waarschuwing } of PATRONEN) {
     grep = execSync(
       `grep -rn --include="*.js" --include="*.jsx" \
         --exclude-dir="test" \
-        "${patroon}" web/src/ shared/src/`,
+        "${patroon}" web/src/ shared/src/ app/src/`,
       { encoding: 'utf-8', cwd: REPO_ROOT }
     )
   } catch {

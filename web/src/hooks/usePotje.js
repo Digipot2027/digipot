@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
+import {
+  voegDeelnemerToe, werkDeelnemerBij, voegTransactieToe, verwijderTransactie,
+} from '@digipot/shared/realtimeReducers'
 
 /**
  * usePotje — laadt en synchroniseert alle data voor één potje.
@@ -22,6 +25,9 @@ import { metTimeout } from '@digipot/shared/requestTimeout'
  *
  * Fase 4 (2026-04-25): device_id-herkenning volledig verwijderd.
  * Deelnemer-herkenning uitsluitend via auth.uid() → user_id match.
+ *
+ * Traject 7 (2026-12-05): reducers verplaatst naar @digipot/shared/realtimeReducers
+ * (gedeeld met de native app).
  *
  * @param {string} potjeId - UUID van het potje (uit useParams)
  */
@@ -92,37 +98,25 @@ export function usePotje(potjeId) {
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'deelnemers', filter: `potje_id=eq.${potjeId}` },
-        payload =>
-          setDeelnemers(prev =>
-            [...prev.filter(d => d.id !== payload.new.id), payload.new].sort(
-              (a, b) => new Date(a.aangemaakt_op) - new Date(b.aangemaakt_op)
-            )
-          )
+        payload => setDeelnemers(prev => voegDeelnemerToe(prev, payload.new))
       )
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'deelnemers', filter: `potje_id=eq.${potjeId}` },
         payload => {
-          setDeelnemers(prev => prev.map(d => d.id === payload.new.id ? payload.new : d))
-          setDeelnemer(prev => prev?.id === payload.new.id ? payload.new : prev)
+          setDeelnemers(prev => werkDeelnemerBij(prev, payload.new))
+          setDeelnemer(prev => (payload.new && prev?.id === payload.new.id) ? payload.new : prev)
         }
       )
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'transacties', filter: `potje_id=eq.${potjeId}` },
-        payload => setTransacties(prev =>
-          prev.some(t => t.id === payload.new.id) ? prev : [...prev, payload.new]
-        )
+        payload => setTransacties(prev => voegTransactieToe(prev, payload.new))
       )
       .on(
         'postgres_changes',
         { event: 'DELETE', schema: 'public', table: 'transacties', filter: `potje_id=eq.${potjeId}` },
-        payload => {
-          const verwijderdId = payload.old?.id
-          if (verwijderdId) {
-            setTransacties(prev => prev.filter(t => t.id !== verwijderdId))
-          }
-        }
+        payload => setTransacties(prev => verwijderTransactie(prev, payload.old))
       )
       .subscribe(status => setOnline(status === 'SUBSCRIBED'))
 

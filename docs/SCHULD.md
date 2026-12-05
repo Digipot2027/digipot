@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.11
+**Versie:** 1.12
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -588,6 +588,53 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Status** | ✅ Afgelost (2026-12-05) |
 | **Omschrijving** | De workflow `health.yml` was uitgeschakeld (GitHub schakelt geplande workflows uit bij inactiviteit). Uitval van app of Supabase werd daardoor niet gesignaleerd. Weer geactiveerd; handmatig gestart ter controle. |
 
+## I — Native app, traject 7 (2026-12-05)
+
+### I1 — App-schermen en usePotje (app) niet geautomatiseerd getest
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | 🔴 Open |
+| **Omschrijving** | De platformlaag van de app is met unit tests gedekt; de schermen Aanmaken en Overzicht en de hook `usePotje` (app) niet. De logica daarin komt uit `shared/` en is daar wel gedekt, maar navigatie, realtime-updates en toegankelijkheidslabels worden alleen handmatig getest via Expo Go. |
+| **Richting** | E2e met Maestro (simulator/toestel), bij voorkeur in CI na de eerste development build. Alternatief voor componenten: jest-expo + @testing-library/react-native. |
+
+### I2 — Deellink en "Openen in de webversie" wijzen naar digipotapp.nl, dat nog niet live is
+
+| | |
+|---|---|
+| **Ernst** | **Hoog** (blokkerend vóór de app buiten de eigen test komt) |
+| **Status** | 🔴 Open |
+| **Omschrijving** | De app bouwt elke link op `https://digipotapp.nl` (besluit traject 7). Op 2026-12-05 had het domein nog geen DNS. Een gedeelde link werkt dus pas als het domein aan het Cloudflare Pages-project "digipot" gekoppeld is. |
+| **Richting** | DNS naar Cloudflare, custom domain op Pages, `www` doorverwijzen; daarna testen met een gedeelde link. Later: universal links / App Links (`.well-known`). |
+
+### I3 — Sentry-sourcemaps en Expo-plugin voor de app nog niet ingericht
+
+| | |
+|---|---|
+| **Ernst** | Laag |
+| **Status** | 🔴 Open |
+| **Omschrijving** | In Expo Go is Sentry uit (`__DEV__`). Voor een store-build zijn de `@sentry/react-native/expo`-plugin, `getSentryExpoConfig` in Metro en het uploaden van sourcemaps nodig; anders zijn stack traces onleesbaar. Ook een apart Sentry-project + `APP_SENTRY_DSN`. |
+| **Richting** | Meenemen in het traject van de eerste EAS-build. |
+
+### I4 — Moderate npm-audit-meldingen via Expo- en Sentry-buildtooling
+
+| | |
+|---|---|
+| **Ernst** | Laag |
+| **Status** | 🟡 Geaccepteerd |
+| **Omschrijving** | Na het toevoegen van `app/` meldt `npm audit` 6 moderate (o.a. `minimatch`/`glob` via `@expo/fingerprint` en `@sentry/bundler-plugins`). Alleen buildtooling, niet in de app-bundle. De CI-gate (`--audit-level=high`) blijft groen. `npm audit fix --force` zou Expo terugzetten naar SDK 52 — niet acceptabel. |
+| **Richting** | Meenemen bij elke Expo SDK-update; opnieuw beoordelen als een melding high wordt. |
+
+### I5 — Geen tandwiel/Instellingen in de app
+
+| | |
+|---|---|
+| **Ernst** | Laag |
+| **Status** | 🔴 Open |
+| **Omschrijving** | CLAUDE.md schrijft het tandwiel voor op Aanmaken en Overzicht. De app heeft nog geen Instellingenschermen (S1–S4), dus het tandwiel ontbreekt. |
+| **Richting** | Toevoegen samen met S1–S4 in een volgend traject. |
+
 ---
 
 ## Overzicht
@@ -614,6 +661,11 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | H2 — PostHog remote config vs CSP | Laag | ✅ Afgelost |
 | H3 — Instabiele e2e-tests | Medium | 🔴 Open |
 | H4 — Health check uitgeschakeld | Medium | ✅ Afgelost |
+| I1 — App-schermen niet geautomatiseerd getest | Medium | 🔴 Open |
+| I2 — digipotapp.nl nog niet live (deellinks app) | Hoog | 🔴 Open |
+| I3 — Sentry-sourcemaps app | Laag | 🔴 Open |
+| I4 — Moderate audit-meldingen Expo/Sentry-tooling | Laag | 🟡 Geaccepteerd |
+| I5 — Tandwiel/Instellingen ontbreekt in app | Laag | 🔴 Open |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -637,3 +689,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.9 | 2026-06-14 | G-sectie toegevoegd: G1 (SECURITY DEFINER functies via REST, Hoog) afgelost via twee migraties. G2 (transacties_log zonder policy) en G3 (is_mijn_deelnemer via REST) toegevoegd als geaccepteerd. |
 | 1.10 | 2026-12-05 | H-sectie toegevoegd: H1 (kwetsbare dependencies, Hoog) afgelost; bijkomende bevinding Cloudflare Git-deploy omzeilt CI-gates. |
 | 1.11 | 2026-12-05 | H2 (PostHog/CSP) en H4 (health check uit) afgelost; H3 (instabiele e2e-tests) open opgenomen. |
+| 1.12 | 2026-12-05 | I-sectie toegevoegd (traject 7, native app): I1–I3 en I5 open, I4 geaccepteerd. |
