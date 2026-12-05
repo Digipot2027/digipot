@@ -1,0 +1,43 @@
+import { useCallback, useState } from 'react'
+import { Text, StyleSheet, ScrollView } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { useRouter, useFocusEffect } from 'expo-router'
+import Constants from 'expo-constants'
+import { PROFIEL_NAAM_KEY } from '@digipot/shared/constants'
+import { getItem } from '../utils/storage'
+import Kop from '../componenten/Kop'
+import Kaart from '../componenten/Kaart'
+import NavRij from '../componenten/NavRij'
+import { kleuren, maten } from '../thema'
+
+/** S1 — Instellingen (app). Zelfde indeling als web PaginaInstellingen. */
+export default function SchermInstellingen() {
+  const router = useRouter()
+  const [profielNaam, setProfielNaam] = useState('')
+  // Opnieuw lezen bij terugkeer uit Profiel
+  useFocusEffect(useCallback(() => { setProfielNaam(getItem(PROFIEL_NAAM_KEY)?.trim() || '') }, []))
+
+  return (
+    <SafeAreaView style={stijlen.scherm} edges={['top', 'bottom']}>
+      <Kop titel="Instellingen" />
+      <ScrollView contentContainerStyle={stijlen.inhoud}>
+        <Kaart>
+          <NavRij icoon="ellipse" icoonKleur={kleuren.groen700} titel="Open potjes"
+            sub="Potjes waar je actief aan deelneemt" onPress={() => router.push('/instellingen/open')} />
+          <NavRij icoon="lock-closed-outline" titel="Gesloten potjes"
+            sub="Afgeronde potjes en eindafrekeningen" onPress={() => router.push('/instellingen/gesloten')} />
+          <NavRij icoon="person-outline" titel="Profiel"
+            sub={profielNaam ? `Naam: ${profielNaam}` : 'Nog geen naam ingesteld'}
+            onPress={() => router.push('/instellingen/profiel')} laatste />
+        </Kaart>
+        <Text style={stijlen.versie}>Digipot {Constants.expoConfig?.version ?? ''}</Text>
+      </ScrollView>
+    </SafeAreaView>
+  )
+}
+
+const stijlen = StyleSheet.create({
+  scherm: { flex: 1, backgroundColor: kleuren.grijs50 },
+  inhoud: { padding: maten.marge, paddingTop: 0 },
+  versie: { textAlign: 'center', color: kleuren.grijs600, fontSize: 13, marginTop: 8 },
+})

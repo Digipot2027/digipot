@@ -11,6 +11,7 @@ import { logFout } from '../utils/logFout'
 import { logMelding } from '../utils/logMelding'
 import Knop from '../componenten/Knop'
 import Kaart from '../componenten/Kaart'
+import Tandwiel from '../componenten/Tandwiel'
 import { kleuren, maten } from '../thema'
 
 /**
@@ -18,7 +19,7 @@ import { kleuren, maten } from '../thema'
  *
  * Functioneel gelijk aan web PaginaNieuwPotje: naam invoeren, valideren met
  * @digipot/shared/valideer, potje aanmaken met een client-side UUID, daarna
- * naar Overzicht. Het tandwiel (Instellingen) volgt zodra S1 in de app bestaat.
+ * naar het potje. Tandwiel rechtsboven naar Instellingen (S1).
  */
 export default function SchermAanmaken() {
   const router = useRouter()
@@ -60,7 +61,10 @@ export default function SchermAanmaken() {
       <KeyboardAvoidingView style={stijlen.vul} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={stijlen.inhoud} keyboardShouldPersistTaps="handled">
           <Kaart>
-            <Text style={stijlen.titel} accessibilityRole="header">Digipot</Text>
+            <View style={stijlen.kopRij}>
+              <Text style={stijlen.titel} accessibilityRole="header">Digipot</Text>
+              <Tandwiel />
+            </View>
             <Text style={stijlen.subtitel}>
               Start een nieuw groepspotje en deel de link met je vrienden.
             </Text>
@@ -110,6 +114,7 @@ const stijlen = StyleSheet.create({
   scherm: { flex: 1, backgroundColor: kleuren.grijs50 },
   vul: { flex: 1 },
   inhoud: { padding: maten.marge, flexGrow: 1, justifyContent: 'center' },
+  kopRij: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titel: { fontSize: 28, fontWeight: '700', color: kleuren.grijs900, marginBottom: 4 },
   subtitel: { fontSize: 16, color: kleuren.grijs600, marginBottom: 20, lineHeight: 22 },
   label: { fontSize: 15, fontWeight: '600', color: kleuren.grijs900, marginBottom: 6 },

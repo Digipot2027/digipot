@@ -10,6 +10,7 @@ import { STANDAARD_VALUTA } from '@digipot/shared/constants'
 import { openTikkie } from '../utils/openTikkie'
 import { logMelding } from '../utils/logMelding'
 import Kaart from '../componenten/Kaart'
+import Tandwiel from '../componenten/Tandwiel'
 import Knop from '../componenten/Knop'
 import Foutmelding from '../componenten/Foutmelding'
 import { kleuren, maten } from '../thema'
@@ -51,7 +52,10 @@ export default function SchermEindafrekening({ potje, deelnemers, transacties, v
         refreshControl={<RefreshControl refreshing={verversen} onRefresh={herlaad} tintColor={kleuren.groen700} />}
       >
         <Kaart>
-          <Text style={stijlen.titel} accessibilityRole="header">{potje.naam}</Text>
+          <View style={stijlen.kopRij}>
+            <Text style={stijlen.titel} accessibilityRole="header">{potje.naam}</Text>
+            <Tandwiel />
+          </View>
           <Text style={stijlen.sub}>{sluitRegel}</Text>
           <Text style={stijlen.klein}>Dit potje wordt na 7 dagen volledig verwijderd.</Text>
           <View style={stijlen.totaalRij}>
@@ -152,7 +156,8 @@ const stijlen = StyleSheet.create({
   scherm: { flex: 1, backgroundColor: kleuren.grijs50 },
   inhoud: { padding: maten.marge },
   vul: { flex: 1 },
-  titel: { fontSize: 26, fontWeight: '700', color: kleuren.grijs900 },
+  kopRij: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  titel: { flexShrink: 1, fontSize: 26, fontWeight: '700', color: kleuren.grijs900 },
   kop: { fontSize: 18, fontWeight: '600', color: kleuren.grijs900, marginBottom: 8 },
   sub: { fontSize: 15, color: kleuren.grijs600, marginTop: 4, marginBottom: 8 },
   klein: { fontSize: 14, color: kleuren.grijs600 },
