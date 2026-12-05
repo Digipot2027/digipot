@@ -5,11 +5,11 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['**/dist', '**/coverage', '**/node_modules', 'web/playwright-report', 'web/test-results']),
 
-  // ── React/browser code (src/) ───────────────────────────────────────────────
+  // ── React/browser code (web/src/) ───────────────────────────────────────────
   {
-    files: ['src/**/*.{js,jsx}'],
+    files: ['web/src/**/*.{js,jsx}'],
     extends: [
       js.configs.recommended,
       reactHooks.configs.flat.recommended,
@@ -23,6 +23,36 @@ export default defineConfig([
         ecmaFeatures: { jsx: true },
         sourceType: 'module',
       },
+    },
+    rules: {
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
+  },
+
+  // ── Gedeelde logica (shared/) ──────────────────────────────────────────────
+  // Platformonafhankelijk: draait zowel in de browser (web) als in React Native
+  // (app). Daarom bewust GEEN browser-globals — `window`, `document`,
+  // `localStorage` e.d. geven hier een lint-fout (no-undef).
+  {
+    files: ['shared/src/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      // Timers bestaan in browser én React Native; overige host-API's niet.
+      globals: { ...globals.es2021, setTimeout: 'readonly', clearTimeout: 'readonly' },
+      parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    },
+    rules: {
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
+  },
+  {
+    files: ['shared/test/**/*.js', 'shared/vitest.config.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: { ...globals.node, ...globals.vitest },
+      parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],

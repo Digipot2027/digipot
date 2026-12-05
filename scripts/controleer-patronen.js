@@ -61,7 +61,7 @@ const PATRONEN = [
     // Centrale localStorage-abstractielaag (2026-04-16).
     patroon: 'localStorage.',
     reden: [
-      'Gebruik getItem/setItem/removeItem uit src/utils/storage.js.',
+      'Gebruik getItem/setItem/removeItem uit web/src/utils/storage.js.',
       'Direct localStorage aanroepen omzeilt foutafhandeling en is niet mockbaar.',
       'Zie TO §storage-abstractie (2026-04-16).',
     ].join(' '),
@@ -90,7 +90,7 @@ const PATRONEN = [
     // Centrale sessionStorage-abstractielaag (2026-04-23).
     patroon: 'sessionStorage.',
     reden: [
-      'Gebruik slaagFormulierOp/laadFormulier/wisFormulier uit src/utils/formulierBuffer.js.',
+      'Gebruik slaagFormulierOp/laadFormulier/wisFormulier uit web/src/utils/formulierBuffer.js.',
       'Direct sessionStorage aanroepen omzeilt foutafhandeling en is niet mockbaar.',
       'Zie TO §formulierBuffer (2026-04-21). Audit bevinding #3 (2026-04-23).',
     ].join(' '),
@@ -112,7 +112,7 @@ for (const { patroon, reden, uitzonderingen = [], waarschuwing } of PATRONEN) {
     grep = execSync(
       `grep -rn --include="*.js" --include="*.jsx" \
         --exclude-dir="test" \
-        "${patroon}" src/`,
+        "${patroon}" web/src/ shared/src/`,
       { encoding: 'utf-8', cwd: REPO_ROOT }
     )
   } catch {

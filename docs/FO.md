@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 5.6
+**Versie:** 5.7
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -140,6 +140,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 5.7 | 2026-12-05 | **Geen functionele wijziging — interne herstructurering (TO 9.0):** code verdeeld over `web/` en `shared/` als voorbereiding op de native app. Schermen, flows, validaties, berekeningen en foutmeldingen zijn ongewijzigd; alle 878 unit tests en de e2e-suite borgen dit. Impact voor gebruikers: geen. | Voorbereiding native app (iOS/Android) |
 | 5.6 | 2026-12-05 | **Geen functionele wijziging — dependency-beveiligingsupdates (TO 8.10):** bibliotheken bijgewerkt om bekende kwetsbaarheden te verhelpen. Schermen, flows, validaties en berekeningen zijn ongewijzigd; unit tests en e2e borgen dit. | Security (SCHULD H1) |
 | 5.2 | 2026-04-26 | **Undo verwijderd:** na een betaling is er geen undo-knop meer in de toast. Toast toont alleen bevestiging. | UX |
 | 5.1 | 2026-04-26 | **UX ModalTransactie:** bevestigknop groen i.p.v. rood; knoptekst toont bedrag ('Storten €X,XX' / 'Bevestig €X,XX'); bedrag-preview verwijderd. | UX-review |
