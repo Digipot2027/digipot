@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.10
+**Versie:** 1.11
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -561,6 +561,33 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Bijkomende bevinding** | De Git-koppeling van Cloudflare Pages bouwde en publiceerde `main` zelfstandig, ook terwijl CI rood was. Daarmee werden alle CI-gates omzeild. Actie eigenaar: automatische deployments in Cloudflare Pages uitschakelen, zodat alleen de CI-deploy (na groene tests en e2e) publiceert. |
 | **Oplossing** | `npm audit fix` + devDependency-upgrades `vite` ^8.4.1, `vitest` ^5.1.2, `@vitest/coverage-v8` ^5.1.2. Resultaat: 0 kwetsbaarheden. |
 
+### H2 — PostHog remote config geblokkeerd door CSP
+
+| | |
+|---|---|
+| **Ernst** | Laag |
+| **Status** | ✅ Afgelost (2026-12-05, TO v9.1) |
+| **Omschrijving** | Na de upgrade naar posthog-js 1.457 (H1) vroeg de SDK op elke pagina een remote config op bij `eu-assets.i.posthog.com`; de CSP blokkeerde dat, met een console-fout als gevolg. |
+| **Oplossing** | `advanced_disable_flags` en `disable_external_dependency_loading` aan in `web/src/utils/posthogConfig.js`. CSP ongewijzigd. |
+
+### H3 — Instabiele e2e-tests tegen live Supabase
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | 🔴 Open |
+| **Omschrijving** | In elke CI-run slagen 1 à 3 e2e-tests pas bij de herhaalpoging (o.a. PW-3, PW-4a/4e, PW-5b/5e, PW-13c/13e). Steeds een time-out (8 s) op een actie tegen de live Supabase. Eén keer faalde PW-13e ook bij de herhaling, waardoor een PR-run rood werd zonder echte fout. |
+| **Risico** | Rode CI zonder oorzaak → verleiding om echte fouten te negeren of te bypassen. |
+| **Richting** | Oorzaak bepalen (latency, de rate-limit-trigger op `transacties`, of te krappe time-outs) vóór time-outs ophogen. |
+
+### H4 — Dagelijkse health check stond uit
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | ✅ Afgelost (2026-12-05) |
+| **Omschrijving** | De workflow `health.yml` was uitgeschakeld (GitHub schakelt geplande workflows uit bij inactiviteit). Uitval van app of Supabase werd daardoor niet gesignaleerd. Weer geactiveerd; handmatig gestart ter controle. |
+
 ---
 
 ## Overzicht
@@ -584,6 +611,9 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | G2 — transacties_log RLS zonder policies | Laag | 🟡 Geaccepteerd |
 | G3 — is_mijn_deelnemer aanroepbaar via REST | Laag | 🟡 Geaccepteerd |
 | H1 — Kwetsbare dependencies / CI-gate rood | Hoog | ✅ Afgelost |
+| H2 — PostHog remote config vs CSP | Laag | ✅ Afgelost |
+| H3 — Instabiele e2e-tests | Medium | 🔴 Open |
+| H4 — Health check uitgeschakeld | Medium | ✅ Afgelost |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -606,3 +636,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.8 | 2026-05-13 | E4 afgelost: DROP TABLE push_subscriptions (migratie `20260530000100`). E5 afgelost: REVOKE ALL + exacte GRANTs per tabel (migratie `20260530000000`). F1 toegevoegd en afgelost: Supabase Data API GRANT-verplichting opgelost met dezelfde migratie. |
 | 1.9 | 2026-06-14 | G-sectie toegevoegd: G1 (SECURITY DEFINER functies via REST, Hoog) afgelost via twee migraties. G2 (transacties_log zonder policy) en G3 (is_mijn_deelnemer via REST) toegevoegd als geaccepteerd. |
 | 1.10 | 2026-12-05 | H-sectie toegevoegd: H1 (kwetsbare dependencies, Hoog) afgelost; bijkomende bevinding Cloudflare Git-deploy omzeilt CI-gates. |
+| 1.11 | 2026-12-05 | H2 (PostHog/CSP) en H4 (health check uit) afgelost; H3 (instabiele e2e-tests) open opgenomen. |
