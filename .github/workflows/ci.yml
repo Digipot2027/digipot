@@ -9,7 +9,7 @@ on:
 jobs:
   test:
     name: Unit tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -39,7 +39,9 @@ jobs:
   e2e:
     name: E2e tests (Chromium)
     needs: test
-    runs-on: ubuntu-latest
+    # Vast op 24.04: ubuntu-latest werd 26.04, waarop Playwright 1.59 geen
+    # Chromium ondersteunt. Pas ophogen samen met een Playwright-upgrade.
+    runs-on: ubuntu-24.04
 
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -91,7 +93,7 @@ jobs:
   deploy:
     name: Deploy naar Cloudflare Pages
     needs: [test, e2e]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
     steps:

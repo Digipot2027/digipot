@@ -1,7 +1,7 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 8.9
-**Datum:** 2026-06-14
+**Versie:** 8.10
+**Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
 
@@ -51,12 +51,12 @@ pg_cron (in Supabase DB)
 |---|---|---|
 | Framework | React | 19 |
 | Router | React Router | 7 |
-| Bundler | Vite | 8 |
+| Bundler | Vite | ^8.4 |
 | Backend | Supabase (PostgreSQL + Realtime) | — |
 | Foutlogging | Sentry (`@sentry/react`) | — |
 | Analytics | PostHog (`posthog-js`) | — |
 | Icoonbibliotheek | Lucide React (`lucide-react`) | — |
-| Testen (unit) | Vitest + @testing-library/react | — |
+| Testen (unit) | Vitest + @testing-library/react | ^5.1 |
 | Testen (e2e) | Playwright | ^1.52 |
 | Test-DOM | @testing-library/jest-dom | — |
 | Testomgeving (unit) | jsdom | — |
@@ -378,6 +378,12 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | G2 | Laag | `transacties_log` RLS zonder policies — geaccepteerd, zie SCHULD.md G2 |
 | G3 | Laag | `is_mijn_deelnemer` aanroepbaar via REST — geaccepteerd, zie SCHULD.md G3 |
 
+**Afgelost in TO-versie 8.10:**
+
+| Item | Ernst | Oplossing |
+|---|---|---|
+| H1 | Hoog | Kwetsbare dependencies bijgewerkt; `npm audit` 0 kwetsbaarheden. Zie wijzigingslog 8.10. |
+
 **Afgelost in TO-versie 8.9:**
 
 | Item | Ernst | Oplossing |
@@ -453,6 +459,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 8.10 | 2026-12-05 | **H1 afgelost — kwetsbare dependencies (traject 5):** `npm audit --audit-level=high` faalde sinds de G1-merge (4 critical, 13 high), waardoor CI op de stap *Vulnerability scan* stopte en tests, e2e en deploy werden overgeslagen. Opgelost: `npm audit fix` (binnen semver-ranges) plus gerichte upgrade van devDependencies `vite` 8.0.8 → 8.4.1, `vitest` 3.2.4 → 5.1.2, `@vitest/coverage-v8` 3.2.4 → 5.1.2. Runtime-pakketten in de bundel: `react-router(-dom)` 7.14.1 → 7.18.7, `dompurify` 3.4.1 → 3.5.1 (via posthog-js), `posthog-js` 1.372.1 → 1.457.11, `ws` 8.19.0 → 8.23.1; `protobufjs` niet meer in de dependency-boom. Resultaat: `npm audit` 0 kwetsbaarheden. **CI-runners vastgezet op `ubuntu-24.04`** (was `ubuntu-latest`): GitHub zette `ubuntu-latest` om naar 26.04, waarop Playwright 1.59.1 geen Chromium ondersteunt — e2e faalde daardoor vóór de eerste test. Geen codewijziging; alle bestaande PostHog-initopties zijn in de nieuwe versie nog geldig (geverifieerd in de type-definities). 878/878 unit tests, lint en build groen. SCHULD.md v1.10. | CI-gate *Vulnerability scan* rood; runtime-kwetsbaarheden in productiebundel |
 | 8.9 | 2026-06-14 | **G1 afgelost — SECURITY DEFINER functies niet langer aanroepbaar via REST API:** Supabase Advisor meldde dat 6 SECURITY DEFINER functies aanroepbaar waren via `/rest/v1/rpc/` door `anon`/`authenticated`. PostgreSQL kent standaard `EXECUTE` toe aan `PUBLIC` bij `CREATE FUNCTION`. Twee migraties: `20260614000000` (REVOKE named roles) + `20260614000100` (REVOKE PUBLIC). Getroffen: `digipot_roep_lifecycle_aan`, `lifecycle_sluit_verlopen_potjes`, `lifecycle_verwijder_oude_potjes`, `rls_auto_enable`, `sluit_potje_bij_laatste_afmelding`, `log_verwijderde_transactie`. `is_mijn_deelnemer` bewust uitgesloten — vereist door RLS-policies. G2/G3 gedocumenteerd als geaccepteerd in SCHULD.md v1.9. §24 bijgewerkt. | Security-audit 2026-06-14 |
 | 8.8 | 2026-05-14 | **Health check smoke test — DELETE vervangen door SELECT:** `health.yml` smoke test deed een DELETE op `potjes` na een INSERT. Na de Data API GRANT-migratie (20260530000000) heeft `anon`/`authenticated` geen DELETE-grant op `potjes` — terecht, by design. De workflow faalde daardoor met 42501. Oplossing: DELETE verwijderd uit de smoke test; SELECT terug in de plaats als lees-verificatie. Testpotjes krijgen naam `__healthcheck__`. Nieuwe migratie `20260514000000_healthcheck_cleanup.sql`: `internal` schema aangemaakt; SECURITY DEFINER functie `internal.verwijder_healthcheck_potjes()` ruimt testpotjes ouder dan 2 uur op; pg_cron job `digipot-healthcheck-cleanup` draait dagelijks om 03:30 UTC. §19, §24 en systeemoverzicht bijgewerkt. | Health check faalde na Data API GRANT-migratie (42501 op DELETE) |
 | 8.7 | 2026-05-13 | **E4 + E5 + F1 afgelost:** (1) `20260530000000_data_api_grants.sql`: `REVOKE ALL` op `potjes`, `deelnemers`, `transacties`, `transacties_log`, `push_subscriptions` voor `anon` en `authenticated`; daarna exacte GRANTs per tabel op basis van RLS-policy-set (principle of least privilege: `potjes` SELECT/INSERT/UPDATE, `deelnemers` SELECT/INSERT/UPDATE, `transacties` SELECT/INSERT/DELETE, `transacties_log` geen directe toegang). Lost E5 op en maakt migratiepad toekomstbestendig voor de Supabase Data API GRANT-verplichting per 30 oktober 2026 (F1). (2) `20260530000100_drop_push_subscriptions.sql`: `DROP TABLE IF EXISTS public.push_subscriptions CASCADE` — verwijdert tabel én de vier RLS-policies automatisch. Lost E4 op. Geen codewijziging — geen referenties aanwezig. SCHULD.md v1.8. **Productie-actie vereist:** beide migraties uitvoeren via `apply_migration` op project `aqeuehfjgnpytfibncwy` vóór 30 oktober 2026. | Supabase Data API GRANT-verplichting (F1) + E4/E5 afgelost |
