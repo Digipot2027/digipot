@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.17
+**Versie:** 1.18
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -579,6 +579,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Omschrijving** | In elke CI-run slagen 1 à 3 e2e-tests pas bij de herhaalpoging (o.a. PW-3, PW-4a/4e, PW-5b/5e, PW-13c/13e). Steeds een time-out (8 s) op een actie tegen de live Supabase. Eén keer faalde PW-13e ook bij de herhaling, waardoor een PR-run rood werd zonder echte fout. |
 | **Risico** | Rode CI zonder oorzaak → verleiding om echte fouten te negeren of te bypassen. |
 | **Richting** | Oorzaak bepalen (latency, de rate-limit-trigger op `transacties`, of te krappe time-outs) vóór time-outs ophogen. |
+| **Bevinding 2026-12-05** | Supabase Auth-logs tonen tijdens e2e-runs herhaaldelijk `failed to connect to host=localhost user=supabase_auth_admin` en `context canceled` (Auth kan tijdelijk geen databaseverbinding krijgen), ook vóór de RLS-wijziging van traject 11. Vermoedelijke oorzaak: verbindingslimiet van de (kleine) database-instantie bij de piek van parallelle e2e-tests (anonieme aanmeldingen + realtime). Richting: aantal Playwright-workers in CI verlagen, testsessies hergebruiken i.p.v. per test aanmelden, of compute ophogen. |
 
 ### H4 — Dagelijkse health check stond uit
 
@@ -668,7 +669,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | 🟡 In uitvoering (traject 11): stap A toegepast, stap B na deploy |
+| **Status** | ✅ Afgelost (traject 11, 2026-12-05): lezen alleen voor deelnemers; niet-deelnemers via RPC `potje_voor_deelname` (namen, geen bedragen) |
 | **Omschrijving** | E7 (open SELECT) is eerder geaccepteerd. Met een app in de stores verandert de context: wie de publieke anon key uit de app haalt, kan álle potjes met namen en bedragen opvragen, niet alleen die waarvan hij de link heeft. De privacyverklaring formuleert het daarom voorzichtig ("iedereen met de link"), maar de techniek is ruimer. |
 | **Richting** | SELECT beperken tot potjes waarvan je het ID opvraagt (bijv. RPC `haal_potje(id)` of RLS die een lijst-query zonder `id`-filter weigert) en tot eigen deelnemers voor lijsten. Vóór of kort na de lancering. |
 
@@ -686,7 +687,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | E4 — push_subscriptions tabel | Hoog | ✅ Afgelost |
 | E5 — Onnodig brede privileges | Hoog | ✅ Afgelost |
 | E6 — Geen rate-limit potjes_insert | Medium | 🔴 Open |
-| E7 — Open SELECT op alle tabellen | Medium | 🟡 Geaccepteerd |
+| E7 — Open SELECT op alle tabellen | Medium | ✅ Afgelost (traject 11) |
 | E8 — Unicode bidi in namen | Medium | 🔴 Open |
 | E9 — Geen rate-limit deelnemers_update | Laag | 🔴 Open |
 | E10 — Referrer-Policy | Laag | 🔴 Open |
@@ -704,9 +705,9 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I4 — Moderate audit-meldingen Expo/Sentry-tooling | Laag | 🟡 Geaccepteerd |
 | I5 — Tandwiel/Instellingen ontbreekt in app | Laag | ✅ Afgelost |
 | I6 — Web: nieuwe idempotency-sleutel per klik | Laag | 🔴 Open |
-| I7 — Web: Open/Gesloten potjes van naamgenoten | Medium | 🔴 Open |
+| I7 — Web: Open/Gesloten potjes van naamgenoten | Medium | ✅ Afgelost (via I9: RLS toont alleen eigen potjes) |
 | I8 — Bewaartermijn transacties_log | Medium | ✅ Afgelost (toegepast 2026-12-05) |
-| I9 — Alle potjes opvraagbaar via publieke API | Medium | 🟡 In uitvoering (traject 11) |
+| I9 — Alle potjes opvraagbaar via publieke API | Medium | ✅ Afgelost |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -736,3 +737,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.15 | 2026-12-05 | H4: structurele waarborg tegen uitschakelen van geplande workflows (TO 9.5). |
 | 1.16 | 2026-12-05 | Traject 10: I3 afgelost; I8 (bewaartermijn controlelog, oplossing klaar) en I9 (alle potjes opvraagbaar) toegevoegd. |
 | 1.17 | 2026-12-05 | I8 afgelost (migratie toegepast). I9 in uitvoering (traject 11, stap A toegepast). |
+| 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
