@@ -1,6 +1,6 @@
 # Digipot in de App Store en Google Play
 
-**Versie:** 1.0 — 2026-12-05 (traject 10)
+**Versie:** 1.1 — 2026-12-05 (traject 10; TestFlight-stap toegevoegd)
 
 Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit document beschrijft wat je nog moet invullen of aanklikken.
 
@@ -27,22 +27,26 @@ Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit
    export ASC_API_KEY_ID=<key-id>
    ```
 8. GitHub-secret `APPLE_TEAM_ID` = Team ID (10 tekens). De volgende deploy publiceert `/.well-known/apple-app-site-association`.
-9. Bouwen en indienen (in `app/`): `eas build -p ios --profile production` en daarna `eas submit -p ios --profile production`.
-10. In App Store Connect: teksten (§2), schermafbeeldingen, privacylabels (§3), review-notities (§2.5) → **Submit for Review**.
+9. Bouwen en uploaden (in `app/`): `eas build -p ios --profile production` en daarna `eas submit -p ios --profile production`. De build komt in **TestFlight**, nog niet in de App Store.
+10. **Testen in TestFlight (verplicht vóór indienen):**
+    - App Store Connect → TestFlight → interne testers: jezelf (en je broer) toevoegen. Interne tests hebben geen Apple-review nodig; de build is na verwerking (±15–30 min) beschikbaar.
+    - TestFlight-app op je iPhone → Digipot installeren.
+    - Doorloop de testlijst in §5. Alles groen? Door naar stap 11. Iets mis? Melden, fix, nieuwe build (het buildnummer loopt automatisch op), opnieuw testen.
+11. In App Store Connect: teksten (§2), schermafbeeldingen, privacylabels (§3), review-notities (§2.5), de geteste build kiezen → **Submit for Review**.
 
 ### Android (eigen account)
-11. Google Play-ontwikkelaarsaccount aanmaken (persoonlijk of als Capica B.V. — bij een organisatieaccount vervalt de verplichte gesloten test).
-12. App aanmaken, package `nl.digipotapp.app`. `eas build -p android --profile production` → eerste `.aab` **handmatig** uploaden in de Play Console (track Gesloten test).
-13. Gesloten test met **minimaal 12 testers, 14 dagen** (vereist voor nieuwe persoonlijke accounts), daarna productie aanvragen.
-14. Play Console → App-integriteit → App-ondertekening: kopieer de SHA-256-vingerafdruk(ken) → GitHub-secret `ANDROID_SHA256_FINGERPRINTS` (komma-gescheiden). De volgende deploy publiceert `/.well-known/assetlinks.json`.
-15. Service-account (Play Console → API-toegang) voor `eas submit`: JSON lokaal, `export GOOGLE_SERVICE_ACCOUNT_KEY_PATH=...`.
-16. Data safety-formulier (§4), contentbeoordeling, doelgroep (18+ niet nodig; "niet voor kinderen").
+12. Google Play-ontwikkelaarsaccount aanmaken (persoonlijk of als Capica B.V. — bij een organisatieaccount vervalt de verplichte gesloten test).
+13. App aanmaken, package `nl.digipotapp.app`. `eas build -p android --profile production` → eerste `.aab` **handmatig** uploaden in de Play Console (track Gesloten test).
+14. Gesloten test met **minimaal 12 testers, 14 dagen** (vereist voor nieuwe persoonlijke accounts), daarna productie aanvragen.
+15. Play Console → App-integriteit → App-ondertekening: kopieer de SHA-256-vingerafdruk(ken) → GitHub-secret `ANDROID_SHA256_FINGERPRINTS` (komma-gescheiden). De volgende deploy publiceert `/.well-known/assetlinks.json`.
+16. Service-account (Play Console → API-toegang) voor `eas submit`: JSON lokaal, `export GOOGLE_SERVICE_ACCOUNT_KEY_PATH=...`.
+17. Data safety-formulier (§4), contentbeoordeling, doelgroep (18+ niet nodig; "niet voor kinderen").
 
 ### Vóór indienen (beide)
-17. **digipotapp.nl live** op Cloudflare Pages (SCHULD I2): `https://digipotapp.nl/privacy` en `/support` moeten bereikbaar zijn.
-18. Migratie `20261205000000_transactielog_bewaartermijn.sql` toegepast (SCHULD I8) — anders klopt de bewaartermijn in de privacyverklaring niet.
-19. Sentry-project `digipot-app`: Settings → Security & Privacy → **Prevent Storing of IP Addresses** aan.
-20. Verwerkersovereenkomsten (DPA) geaccepteerd bij Supabase, Sentry, PostHog en Cloudflare (staat in de privacyverklaring).
+18. **digipotapp.nl live** op Cloudflare Pages (SCHULD I2): `https://digipotapp.nl/privacy` en `/support` moeten bereikbaar zijn.
+19. ~~Migratie bewaartermijn controlelog~~ — toegepast op 2026-12-05 (SCHULD I8).
+20. Sentry-project `digipot-app`: Settings → Security & Privacy → **Prevent Storing of IP Addresses** aan.
+21. Verwerkersovereenkomsten (DPA) geaccepteerd bij Supabase, Sentry, PostHog en Cloudflare (staat in de privacyverklaring).
 
 ---
 
@@ -119,3 +123,31 @@ Niet verzameld: e-mail, telefoon, locatie, contacten, foto's, zoekgeschiedenis, 
 | App-activiteit › App-interacties | Ja | Ja | Analyse |
 
 Doelgroep: 16+; niet bedoeld voor kinderen. Advertenties: nee.
+
+---
+
+## 5. Testlijst TestFlight (iOS) en gesloten test (Android)
+
+Op de echte app, niet in Expo Go. Twee toestellen of twee personen voor de stappen met "B".
+
+| # | Stap | Verwacht |
+|---|---|---|
+| 1 | App openen | Splash met het glas, daarna Aanmaken. Geen crash. |
+| 2 | Potje aanmaken ("Test 1") | Je komt op Deelnemer. |
+| 3 | Naam kiezen en meedoen | Je komt op Storten. |
+| 4 | €20 storten | Bevestiging, terug naar Overzicht: "€ 20,00 in de pot". |
+| 5 | Vrienden uitnodigen | iOS-deelmenu opent met een link op digipotapp.nl. |
+| 6 | B opent de link (zodra digipotapp.nl live is) | Met app: opent direct in de app. Zonder app: webversie. B doet mee en stort €10. |
+| 7 | A kijkt naar Overzicht | B en €10 verschijnen vanzelf (live). |
+| 8 | A: Betaling €12,50 | Toast "Betaling van € 12,50 geregistreerd." Saldo € 17,50. |
+| 9 | A: betaling van €100 | Melding "niet genoeg saldo". |
+| 10 | B: Afmelden | Waarschuwing met achtergelaten bedrag; daarna "Afgemeld" bij B. |
+| 11 | A: Pot sluiten | Eindafrekening op beide toestellen; Tikkie-knop opent Tikkie of tikkie.me. |
+| 12 | Tandwiel → Gesloten potjes | "Test 1" met jouw verrekening. |
+| 13 | Profiel: naam opslaan; nieuw potje → Deelnemer | Naam staat al ingevuld. |
+| 14 | Instellingen → Privacyverklaring / Hulp | Pagina's openen in de browser. |
+| 15 | iOS-tekstgrootte op maximaal | Alles leesbaar, niets afgesneden. |
+| 16 | VoiceOver aan, stap 2–4 | Knoppen en meldingen worden voorgelezen. |
+| 17 | Vliegtuigmodus aan op Overzicht | Banner "Verbinding verbroken"; uit → "Verbinding hersteld". |
+| 18 | App sluiten en heropenen | Je potjes staan nog onder Open/Gesloten potjes (sessie bewaard). |
+| 19 | Sentry (na een build met DSN) | Geen onverwachte fouten in project `digipot-app`. |
