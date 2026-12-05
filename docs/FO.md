@@ -1,7 +1,7 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 5.5
-**Datum:** 2026-05-14
+**Versie:** 5.6
+**Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
 
@@ -140,6 +140,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 5.6 | 2026-12-05 | **Geen functionele wijziging — dependency-beveiligingsupdates (TO 8.10):** bibliotheken bijgewerkt om bekende kwetsbaarheden te verhelpen. Schermen, flows, validaties en berekeningen zijn ongewijzigd; unit tests en e2e borgen dit. | Security (SCHULD H1) |
 | 5.2 | 2026-04-26 | **Undo verwijderd:** na een betaling is er geen undo-knop meer in de toast. Toast toont alleen bevestiging. | UX |
 | 5.1 | 2026-04-26 | **UX ModalTransactie:** bevestigknop groen i.p.v. rood; knoptekst toont bedrag ('Storten €X,XX' / 'Bevestig €X,XX'); bedrag-preview verwijderd. | UX-review |
 | 5.0 | 2026-04-26 | **Audit laag + D21 afgelost:** `ModalDeelnemen` emoji's vervangen door Lucide-icons (Beer, TrendingUp, BarChart2). Verbindingsbanner emoji vervangen door WifiOff. Status-tekens `✓`/`!` in eindafrekening voorzien van `aria-hidden`. `role="list"` toegevoegd aan potjeslijsten. D21 afgelost: `device_id` kolom nullable; INSERT stelt geen nep-UUID meer in. | Audit lage bevindingen 2026-04-26 |

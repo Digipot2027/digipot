@@ -1,7 +1,7 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.9
-**Datum:** 2026-06-14
+**Versie:** 1.10
+**Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
 
@@ -549,6 +549,20 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 
 ---
 
+## H — Dependency-audit 2026-12-05
+
+### H1 — Kwetsbare dependencies; CI-gate stond rood
+
+| | |
+|---|---|
+| **Ernst** | **Hoog** |
+| **Status** | ✅ Afgelost (2026-12-05, TO v8.10) |
+| **Omschrijving** | `npm audit --audit-level=high` meldde 4 critical en 13 high. Vijf high-meldingen zaten in de productiebundel (`react-router-dom`, `dompurify`, `protobufjs`, `zod`, `ws`); de criticals alleen in testtooling (`vitest`, `tinypool`, `cross-spawn`). Doordat de CI-stap *Vulnerability scan* faalde, werden unit tests, e2e en de CI-deploy op `main` overgeslagen. |
+| **Bijkomende bevinding** | De Git-koppeling van Cloudflare Pages bouwde en publiceerde `main` zelfstandig, ook terwijl CI rood was. Daarmee werden alle CI-gates omzeild. Actie eigenaar: automatische deployments in Cloudflare Pages uitschakelen, zodat alleen de CI-deploy (na groene tests en e2e) publiceert. |
+| **Oplossing** | `npm audit fix` + devDependency-upgrades `vite` ^8.4.1, `vitest` ^5.1.2, `@vitest/coverage-v8` ^5.1.2. Resultaat: 0 kwetsbaarheden. |
+
+---
+
 ## Overzicht
 
 | Item | Ernst | Status |
@@ -569,6 +583,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | G1 — SECURITY DEFINER functies aanroepbaar via REST | Hoog | ✅ Afgelost |
 | G2 — transacties_log RLS zonder policies | Laag | 🟡 Geaccepteerd |
 | G3 — is_mijn_deelnemer aanroepbaar via REST | Laag | 🟡 Geaccepteerd |
+| H1 — Kwetsbare dependencies / CI-gate rood | Hoog | ✅ Afgelost |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -590,3 +605,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.7 | 2026-04-27 | E3 afgelost: `20260427000000` helper-functie + `20260427000100` volledige RLS-consolidatie + vier obsolete migraties gemarkeerd + README herschreven |
 | 1.8 | 2026-05-13 | E4 afgelost: DROP TABLE push_subscriptions (migratie `20260530000100`). E5 afgelost: REVOKE ALL + exacte GRANTs per tabel (migratie `20260530000000`). F1 toegevoegd en afgelost: Supabase Data API GRANT-verplichting opgelost met dezelfde migratie. |
 | 1.9 | 2026-06-14 | G-sectie toegevoegd: G1 (SECURITY DEFINER functies via REST, Hoog) afgelost via twee migraties. G2 (transacties_log zonder policy) en G3 (is_mijn_deelnemer via REST) toegevoegd als geaccepteerd. |
+| 1.10 | 2026-12-05 | H-sectie toegevoegd: H1 (kwetsbare dependencies, Hoog) afgelost; bijkomende bevinding Cloudflare Git-deploy omzeilt CI-gates. |
