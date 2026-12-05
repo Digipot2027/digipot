@@ -63,5 +63,25 @@ export default async function globalSetup() {
     })
   )
 
+  // H3 (2026-12-05): de sessie ook als Playwright-storageState klaarzetten.
+  // Zonder dit start elke test op '/' zonder sessie, waarna de app een NIEUWE
+  // anonieme gebruiker aanmaakt (signInAnonymously) — ~80 aanmeldingen per run.
+  // Supabase Auth kreeg daardoor tijdens runs geen databaseverbinding meer
+  // ("failed to connect … supabase_auth_admin"), met wisselende time-outs als gevolg.
+  // Met storageState heeft elke browsercontext de gedeelde sessie al vóór de
+  // eerste paginalading, dus geen extra aanmeldingen.
+  const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:5173'
+  const storageKey = `sb-${SUPABASE_URL.split('//')[1].split('.')[0]}-auth-token`
+  writeFileSync(
+    resolve(authDir, 'storage.json'),
+    JSON.stringify({
+      cookies: [],
+      origins: [{
+        origin: new URL(baseURL).origin,
+        localStorage: [{ name: storageKey, value: JSON.stringify(sessionData.session) }],
+      }],
+    })
+  )
+
   console.log(`[global-setup] Auth-sessie aangemaakt voor ${email}`)
 }
