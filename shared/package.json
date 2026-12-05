@@ -1,0 +1,19 @@
+{
+  "name": "@digipot/shared",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Platformonafhankelijke Digipot-logica (berekeningen, validatie, formattering, foutvertaling) — gedeeld door web en app. Geen browser- of React Native-API's toegestaan.",
+  "exports": {
+    "./*": "./src/*.js"
+  },
+  "scripts": {
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2"
+  }
+}

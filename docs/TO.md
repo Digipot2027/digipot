@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 8.10
+**Versie:** 9.0
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -74,6 +74,8 @@ pg_cron (in Supabase DB)
 
 ### Omgevingsvariabelen (`.env.local`)
 
+`.env.local` staat in de **repo-root**, niet in `web/`. `web/vite.config.js` zet `envDir: '..'` en de e2e-setup laadt `../../.env.local`, zodat één bestand gedeeld wordt door web en (straks) de native app.
+
 | Variabele | Gebruik |
 |---|---|
 | `VITE_SUPABASE_URL` | Supabase project-URL |
@@ -86,79 +88,64 @@ pg_cron (in Supabase DB)
 
 ## 3. Projectstructuur
 
+Sinds TO 9.0 is de repo een **npm-workspaces monorepo**. Doel: de webversie en de toekomstige native app (Expo/React Native) delen exact dezelfde reken-, validatie- en foutlogica, zodat er nooit twee versies van `berekenSaldi` kunnen ontstaan.
+
 ```
 digipot/
+├── package.json              ← workspace-root: lint + scripts die doorverwijzen naar web/shared
+├── package-lock.json         ← één lockfile voor alle workspaces
+├── eslint.config.js          ← lint voor web/, shared/ en scripts/
+├── .env.local                ← (niet in git) gedeeld door web en app
 ├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   └── periodieke_audit.md
-│   ├── workflows/
-│   │   └── ci.yml
-│   ├── health.yml
+│   ├── ISSUE_TEMPLATE/periodieke_audit.md
+│   ├── workflows/ci.yml      ← test → e2e (in web/) → deploy web/dist
+│   ├── workflows/health.yml
 │   └── dependabot.yml
-├── e2e/                                     ← Playwright e2e tests
-│   ├── helpers.js
-│   ├── pw1-happy-path.spec.js
-│   ├── pw2-geen-device-id.spec.js
-│   ├── pw3-betaling-modal.spec.js
-│   ├── pw4-deelnemen.spec.js
-│   ├── pw5-keyboard-focus.spec.js
-│   ├── pw6-responsive.spec.js
-│   ├── pw7-profiel-instellingen.spec.js
-│   ├── pw8-potjeslijsten-en-routing.spec.js
-│   ├── pw9-terugkerende-deelnemer.spec.js
-│   ├── pw10-naambotsing.spec.js
-│   ├── pw11-realtime-sluiting.spec.js
-│   ├── pw12-twee-devices.spec.js
-│   └── pw13-undo-en-afmelden.spec.js
-├── scripts/
-│   └── controleer-patronen.js
-├── smoke/
-│   ├── runner.mjs
-│   └── t1.mjs … t10.mjs
-├── docs/
-│   ├── FO.md
-│   └── TO.md
-├── src/
-│   ├── components/
-│   │   ├── DeelKnop.jsx
-│   │   ├── DeelnemerDetailSheet.jsx
-│   │   ├── DeelnemerRij.jsx
-│   │   ├── ErrorBoundary.jsx
-│   │   ├── ModalAfmelden.jsx
-│   │   ├── ModalDeelnemen.jsx
-│   │   ├── ModalSluiten.jsx
-│   │   └── ModalTransactie.jsx
-│   ├── hooks/
-│   │   ├── useDeviceId.js
-│   │   ├── useFocusTrap.js
-│   │   ├── useMijnPotjes.js
-│   │   ├── usePotje.js
-│   │   └── usePotjeActies.js
-│   ├── pages/
-│   │   ├── PaginaEindafrekening.jsx
-│   │   ├── PaginaGeslotenPotjes.jsx
-│   │   ├── PaginaInstellingen.jsx
-│   │   ├── PaginaNietGevonden.jsx
-│   │   ├── PaginaNieuwPotje.jsx
-│   │   ├── PaginaOpenPotjes.jsx
-│   │   ├── PaginaOverzicht.jsx
-│   │   ├── PaginaPotje.jsx
-│   │   ├── PaginaProfiel.jsx
-│   │   └── PaginaStorten.jsx
-│   ├── utils/
+├── docs/                     ← FO.md, TO.md, SCHULD.md
+├── scripts/                  ← controleer-patronen.js, pre-commit/pre-push hooks
+├── smoke/                    ← smoke tests (runner.mjs, t1–t10)
+├── supabase/migrations/
+├── shared/                   ← @digipot/shared — platformonafhankelijke logica
+│   ├── package.json          ← exports "./*" → "./src/*.js"
+│   ├── vitest.config.js      ← environment: node (geen jsdom)
+│   ├── src/
+│   │   ├── berekenEindafrekening.js
+│   │   ├── berekenHelpers.js
 │   │   ├── berekenSaldi.js
-│   │   ├── deelLink.js
+│   │   ├── berekenVereffening.js
+│   │   ├── constants.js
 │   │   ├── formatBedrag.js
-│   │   ├── logFout.js
-│   │   ├── storage.js          ← localStorage-abstractielaag (2026-04-16)
-│   │   ├── tijdUtils.js        ← tijdformattering-utilities (2026-04-16)
+│   │   ├── requestTimeout.js
+│   │   ├── tijdUtils.js
 │   │   ├── valideer.js
 │   │   └── vertaalFout.js
-│   └── test/
-├── playwright.config.js
-├── vite.config.js
-└── package.json
+│   └── test/                 ← unit tests van bovenstaande modules
+└── web/                      ← @digipot/web — React/Vite webapp (Cloudflare Pages)
+    ├── package.json
+    ├── index.html
+    ├── vite.config.js        ← envDir: '..'
+    ├── playwright.config.js
+    ├── public/               ← _headers, _redirects, iconen
+    ├── e2e/                  ← Playwright specs pw1–pw14
+    └── src/
+        ├── components/       ← DeelKnop, DeelnemerDetailSheet, DeelnemerRij, ErrorBoundary, Modal*
+        ├── hooks/            ← useDeviceId, useFocusTrap, useMijnPotjes, usePotje, usePotjeActies
+        ├── pages/            ← Pagina* (schermen 1, 4, 5, S1–S4, Storten, NietGevonden)
+        ├── utils/            ← platformspecifiek: deelLink, formulierBuffer, logFout, logMelding, storage
+        └── test/             ← tests van web-specifieke code
 ```
+
+### Regels voor `shared/`
+
+| Regel | Waarom | Hoe afgedwongen |
+|---|---|---|
+| Geen browser-API's (`window`, `document`, `navigator`, `localStorage`, `sessionStorage`) | Bestaan niet in React Native | ESLint-config voor `shared/src/` heeft alleen ES-globals (+ timers) → `no-undef` |
+| Geen React, Sentry, PostHog of Supabase-client | Platformkeuze hoort bij web/app; shared blijft puur | Geen dependencies in `shared/package.json` |
+| Tests draaien in Node, niet in jsdom | Bewijst dat de code zonder browser werkt | `shared/vitest.config.js`: `environment: 'node'` |
+
+Import vanuit web (en straks app): `import { berekenSaldi } from '@digipot/shared/berekenSaldi'`.
+
+Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`, `logMelding`) blijven in `web/src/utils/`. De app krijgt eigen implementaties met dezelfde interface (SecureStore, native share sheet, Sentry React Native).
 
 ---
 
@@ -225,7 +212,8 @@ Alle events bevatten minimaal `{ component: '<naam>' }`. Aanvullende properties 
 ### Framework
 
 **Unit/regressie:** Vitest + @testing-library/react + @testing-library/jest-dom, jsdom-omgeving.
-**E2e:** Playwright tegen lokale dev-server. `vite.config.js` sluit `e2e/**` uit van Vitest.
+**E2e:** Playwright tegen lokale dev-server. `web/vite.config.js` sluit `e2e/**` uit van Vitest.
+**Twee testsuites:** `shared/` (Node-omgeving, 15 bestanden / 304 tests) en `web/` (jsdom, 42 bestanden / 574 tests). `npm run test:run` in de root draait beide. Totaal 878 tests — identiek aan vóór de monorepo-verhuizing.
 
 ### Teststrategie
 
@@ -303,7 +291,7 @@ In de GitHub Actions e2e-job draait Playwright in CI-modus:
 ### Testcommando's
 
 ```bash
-npm run test:run      # Vitest CI (728 unit tests)
+npm run test:run      # Vitest CI — shared/ + web/ (878 unit tests)
 npm run e2e           # Alle 5 browsers (lokaal)
 npm run e2e:chromium  # Chromium only — snelste feedback
 npm run e2e:webkit    # WebKit/Safari
@@ -329,6 +317,8 @@ npm run e2e:report    # HTML rapport
 3. **`deploy`** — draait na `test` én `e2e`; alleen op `main` bij push
 
 Deploy naar Cloudflare Pages vereist dat zowel unit tests als e2e slagen.
+
+**Monorepo-paden (TO 9.0):** `npm ci` draait in de root (installeert alle workspaces). Playwright-stappen draaien met `working-directory: web`; het faal-rapport staat in `web/playwright-report/`. De deploy publiceert `web/dist` via `wrangler pages deploy`. De pre-push hook leest `web/test-results/e2e-resultaat.json`.
 
 **Health check:** `.github/workflows/health.yml` draait dagelijks om 08:00 UTC en verifieert:
 - App bereikbaar op Cloudflare Pages
@@ -459,6 +449,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.0 | 2026-12-05 | **Monorepo met gedeelde logica (traject 4):** repo omgezet naar npm workspaces. Webapp verhuisd naar `web/` (`@digipot/web`), tien platformonafhankelijke modules naar `shared/src/` (`@digipot/shared`): `berekenEindafrekening`, `berekenHelpers`, `berekenSaldi`, `berekenVereffening`, `constants`, `formatBedrag`, `requestTimeout`, `tijdUtils`, `valideer`, `vertaalFout`. 90 imports omgezet naar `@digipot/shared/<module>`. 15 testbestanden (304 tests) naar `shared/test/`, draaien in Node i.p.v. jsdom. ESLint verbiedt browser-globals in `shared/src/`. `web/vite.config.js`: `envDir: '..'`. e2e-setup/teardown laden `../../.env.local`. CI: Playwright in `web/`, deploy `web/dist`. `controleer-patronen.js` scant `web/src/` en `shared/src/`. Pre-push hook: `web/test-results/`. CI-runners `ubuntu-24.04` (uit 8.10) blijven gelden. Lockfile-versies ongewijzigd t.o.v. TO 8.10 (alle 328 pakketten identiek; alleen de twee workspace-links toegevoegd). Opgeruimd: getrackte `coverage/`, lege bestanden `eslint` en `digipot@0.0.0`, `.claude-schrijftest`, `.sessiecheck`, `_commit-fo.sh`; `coverage/` in `.gitignore`. §2, §3, §18, §19 bijgewerkt. Geen functionele wijziging. | Voorbereiding native app (Expo): één bron voor reken- en validatielogica |
 | 8.10 | 2026-12-05 | **H1 afgelost — kwetsbare dependencies (traject 5):** `npm audit --audit-level=high` faalde sinds de G1-merge (4 critical, 13 high), waardoor CI op de stap *Vulnerability scan* stopte en tests, e2e en deploy werden overgeslagen. Opgelost: `npm audit fix` (binnen semver-ranges) plus gerichte upgrade van devDependencies `vite` 8.0.8 → 8.4.1, `vitest` 3.2.4 → 5.1.2, `@vitest/coverage-v8` 3.2.4 → 5.1.2. Runtime-pakketten in de bundel: `react-router(-dom)` 7.14.1 → 7.18.7, `dompurify` 3.4.1 → 3.5.1 (via posthog-js), `posthog-js` 1.372.1 → 1.457.11, `ws` 8.19.0 → 8.23.1; `protobufjs` niet meer in de dependency-boom. Resultaat: `npm audit` 0 kwetsbaarheden. **CI-runners vastgezet op `ubuntu-24.04`** (was `ubuntu-latest`): GitHub zette `ubuntu-latest` om naar 26.04, waarop Playwright 1.59.1 geen Chromium ondersteunt — e2e faalde daardoor vóór de eerste test. Geen codewijziging; alle bestaande PostHog-initopties zijn in de nieuwe versie nog geldig (geverifieerd in de type-definities). 878/878 unit tests, lint en build groen. SCHULD.md v1.10. | CI-gate *Vulnerability scan* rood; runtime-kwetsbaarheden in productiebundel |
 | 8.9 | 2026-06-14 | **G1 afgelost — SECURITY DEFINER functies niet langer aanroepbaar via REST API:** Supabase Advisor meldde dat 6 SECURITY DEFINER functies aanroepbaar waren via `/rest/v1/rpc/` door `anon`/`authenticated`. PostgreSQL kent standaard `EXECUTE` toe aan `PUBLIC` bij `CREATE FUNCTION`. Twee migraties: `20260614000000` (REVOKE named roles) + `20260614000100` (REVOKE PUBLIC). Getroffen: `digipot_roep_lifecycle_aan`, `lifecycle_sluit_verlopen_potjes`, `lifecycle_verwijder_oude_potjes`, `rls_auto_enable`, `sluit_potje_bij_laatste_afmelding`, `log_verwijderde_transactie`. `is_mijn_deelnemer` bewust uitgesloten — vereist door RLS-policies. G2/G3 gedocumenteerd als geaccepteerd in SCHULD.md v1.9. §24 bijgewerkt. | Security-audit 2026-06-14 |
 | 8.8 | 2026-05-14 | **Health check smoke test — DELETE vervangen door SELECT:** `health.yml` smoke test deed een DELETE op `potjes` na een INSERT. Na de Data API GRANT-migratie (20260530000000) heeft `anon`/`authenticated` geen DELETE-grant op `potjes` — terecht, by design. De workflow faalde daardoor met 42501. Oplossing: DELETE verwijderd uit de smoke test; SELECT terug in de plaats als lees-verificatie. Testpotjes krijgen naam `__healthcheck__`. Nieuwe migratie `20260514000000_healthcheck_cleanup.sql`: `internal` schema aangemaakt; SECURITY DEFINER functie `internal.verwijder_healthcheck_potjes()` ruimt testpotjes ouder dan 2 uur op; pg_cron job `digipot-healthcheck-cleanup` draait dagelijks om 03:30 UTC. §19, §24 en systeemoverzicht bijgewerkt. | Health check faalde na Data API GRANT-migratie (42501 op DELETE) |

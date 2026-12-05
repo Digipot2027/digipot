@@ -17,7 +17,7 @@
 #   git push --no-verify
 #   (gebruik dit alleen bij hotfixes — documenteer waarom in de commit)
 
-RESULTAAT="test-results/e2e-resultaat.json"
+RESULTAAT="web/test-results/e2e-resultaat.json"
 MAX_OUD_SECONDEN=86400  # 24 uur
 
 # Controleer alleen bij pushes naar main

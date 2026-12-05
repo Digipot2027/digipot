@@ -21,6 +21,17 @@ Geen account nodig. Toegang via een gedeelde link. Apparaatidentificatie via een
 | Deployment | Cloudflare Pages |
 | CI | GitHub Actions |
 
+## Repository-structuur
+
+npm-workspaces monorepo:
+
+| Map | Pakket | Inhoud |
+|---|---|---|
+| `web/` | `@digipot/web` | React/Vite webapp (Cloudflare Pages) |
+| `shared/` | `@digipot/shared` | Platformonafhankelijke logica: berekeningen, validatie, formattering, foutvertaling — gedeeld door web en (straks) de native app |
+
+Alle commando's hieronder draai je vanuit de **root**. `.env.local` staat ook in de root.
+
 ## Lokaal draaien
 
 ```bash
@@ -32,7 +43,7 @@ npm run dev
 ## Tests
 
 ```bash
-npm run test:run        # unit tests (Vitest)
+npm run test:run        # unit tests (Vitest) — shared/ + web/
 npm run e2e:chromium    # e2e tests (Playwright, Chromium)
 npm run lint            # ESLint
 ```

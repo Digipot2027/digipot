@@ -2,6 +2,21 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Repository-structuur (sinds traject 4)
+
+npm-workspaces monorepo. Draai alle commando's vanuit de root.
+
+| Map | Pakket | Inhoud |
+|---|---|---|
+| `web/` | `@digipot/web` | React/Vite webapp — `web/src/`, `web/e2e/`, `web/public/` |
+| `shared/` | `@digipot/shared` | Platformonafhankelijke logica in `shared/src/`, tests in `shared/test/` |
+
+**Regels voor `shared/`:** geen browser-API's (`window`, `document`, `navigator`, `localStorage`, `sessionStorage`), geen React/Sentry/PostHog/Supabase. ESLint dwingt dit af; tests draaien in Node. Importeer altijd via `@digipot/shared/<module>`, nooit met een relatief pad naar `shared/`.
+
+Platformspecifiek (blijft in `web/src/utils/`): `storage`, `deelLink`, `formulierBuffer`, `logFout`, `logMelding`.
+
+`.env.local` staat in de **root** (`web/vite.config.js` gebruikt `envDir: '..'`).
+
 ## Commands
 
 ```bash
@@ -10,7 +25,7 @@ npm run build     # Production build (outputs to dist/)
 npm run lint      # ESLint check
 npm run preview   # Preview production build locally
 npm run test      # Run tests in watch mode (Vitest)
-npm run test:run  # Run tests once (CI-mode)
+npm run test:run  # Run tests once (CI-mode) — shared/ + web/
 npm run test:ui   # Run tests with Vitest UI
 npm run e2e           # Alle 5 browsers (lokaal)
 npm run e2e:chromium  # Chromium only — snelste feedback
@@ -77,9 +92,9 @@ chmod +x .git/hooks/pre-push
 
 Overslaan bij noodgeval: `git push --no-verify` (documenteer waarom in de commit).
 
-**Test framework: Vitest + @testing-library/react + @testing-library/jest-dom** (`jsdom` environment, setup in `src/test/setup.js`).
+**Test framework: Vitest + @testing-library/react + @testing-library/jest-dom** (`web/`: `jsdom` environment, setup in `web/src/test/setup.js`; `shared/`: Node environment).
 
-Current test coverage (`src/test/`):
+Current test coverage (`shared/test/` voor berekenSaldi, formatBedrag, vertaalFout, valideer e.d.; overige in `web/src/test/`):
 - `berekenSaldi.test.js` — settlement calculation, all 5 reference scenarios (unit)
 - `berekenSaldi.regressie.test.js` — regression gaps: null transacties, unknown deelnemer_id, string bedragen (Supabase JSON), aandeel=ingelegd invariant, scenario D (five members, one inactive)
 - `formatBedrag.test.js` — currency formatting and parsing (unit)
@@ -114,7 +129,7 @@ Not yet covered: modal components (ModalDeelnemen, ModalTransactie, ModalAfmelde
 
 Key constraints: unique `(potje_id, naam)`, unique `(potje_id, device_id)`, `bedrag` between €0.01–€999.99, `naam` max 30 chars.
 
-Supabase credentials come from `.env.local` (`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`) and are validated at startup in `src/supabaseClient.js`.
+Supabase credentials come from `.env.local` (`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`) and are validated at startup in `web/src/supabaseClient.js`.
 
 ### Real-time sync
 
@@ -142,7 +157,7 @@ Na succesvol deelnemen navigeert `PaginaPotje` altijd naar `/potje/:id/storten`.
 
 ### Settlement calculation
 
-`src/utils/berekenSaldi.js` — inleg/factor-based model: verrekening = werkelijk betaald − ingelegd. For active members a factor is applied (total paid ÷ total contributed by actives). Inactive members always contribute their full inleg. Returns per-member `gestort` (contributed), `betaald` (paid to venue), `aandeel` (netto bijdrage), and `verrekening` (net balance).
+`shared/src/berekenSaldi.js` — inleg/factor-based model: verrekening = werkelijk betaald − ingelegd. For active members a factor is applied (total paid ÷ total contributed by actives). Inactive members always contribute their full inleg. Returns per-member `gestort` (contributed), `betaald` (paid to venue), `aandeel` (netto bijdrage), and `verrekening` (net balance).
 
 ### Modals
 
@@ -260,7 +275,7 @@ Een fout is pas afgehandeld wanneer:
 3. Een unit test is toegevoegd die aantoont dat de fout niet opnieuw kan optreden
 
 ### Implementatie
-Alle zichtbare fouten lopen via `src/utils/logFout.js`:
+Alle zichtbare fouten lopen via `web/src/utils/logFout.js`:
 - `logFout(error, context)` — logt naar Sentry met context, geeft vertaalde gebruikerstekst terug
 - Sentry is geconfigureerd in `main.jsx` (alleen actief in productie)
 - Fouten zonder Sentry-DSN worden alleen naar `console.error` geschreven
@@ -289,5 +304,5 @@ Bij elke wijziging in de code moet het functioneel ontwerp direct worden bijgewe
 ### Localization & error handling
 
 - All UI text is in Dutch (`nl-NL`)
-- `src/utils/formatBedrag.js` — formats/parses currency (accepts both `,` and `.` as decimal separator)
-- `src/utils/vertaalFout.js` — translates Supabase/network errors to Dutch user-facing messages
+- `shared/src/formatBedrag.js` — formats/parses currency (accepts both `,` and `.` as decimal separator)
+- `shared/src/vertaalFout.js` — translates Supabase/network errors to Dutch user-facing messages

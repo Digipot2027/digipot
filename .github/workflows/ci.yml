@@ -63,6 +63,7 @@ jobs:
 
       - name: Playwright browser-versie ophalen
         id: pw-version
+        working-directory: web
         run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
       - name: Playwright Chromium cache laden
@@ -74,12 +75,15 @@ jobs:
 
       - name: Playwright Chromium installeren (alleen bij cache miss)
         if: steps.pw-cache.outputs.cache-hit != 'true'
+        working-directory: web
         run: npx playwright install --with-deps chromium
 
       - name: Playwright system-deps installeren (altijd — libraries kunnen ontbreken)
+        working-directory: web
         run: npx playwright install-deps chromium
 
       - name: E2e tests draaien
+        working-directory: web
         run: npx playwright test --project=chromium
 
       - name: Playwright HTML-rapport uploaden bij falen
@@ -87,7 +91,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-rapport
-          path: playwright-report/
+          path: web/playwright-report/
           retention-days: 14
 
   deploy:
@@ -123,4 +127,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=digipot --branch=main
+          command: pages deploy web/dist --project-name=digipot --branch=main
