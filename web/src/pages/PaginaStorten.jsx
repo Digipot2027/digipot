@@ -9,9 +9,8 @@ import { metTimeout } from '@digipot/shared/requestTimeout'
 import { formatBedrag, parseBedrag } from '@digipot/shared/formatBedrag'
 import { slaagFormulierOp, laadFormulier, wisFormulier } from '../utils/formulierBuffer'
 import { beperkDecimalen, valideerBedragRealtime } from '@digipot/shared/valideer'
-import { STANDAARD_VALUTA, MAX_BEDRAG } from '@digipot/shared/constants'
+import { STANDAARD_VALUTA, MAX_BEDRAG, SNELBEDRAGEN } from '@digipot/shared/constants'
 
-const SNELBEDRAGEN = [5, 10, 20, 50]
 
 /**
  * Lucide-migratie (2026-04-24): ← → ChevronLeft, 🔄 → RotateCcw.

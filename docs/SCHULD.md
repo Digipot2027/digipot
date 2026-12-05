@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.12
+**Versie:** 1.13
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -596,7 +596,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 |---|---|
 | **Ernst** | Medium |
 | **Status** | 🔴 Open |
-| **Omschrijving** | De platformlaag van de app is met unit tests gedekt; de schermen Aanmaken en Overzicht en de hook `usePotje` (app) niet. De logica daarin komt uit `shared/` en is daar wel gedekt, maar navigatie, realtime-updates en toegankelijkheidslabels worden alleen handmatig getest via Expo Go. |
+| **Omschrijving** | De platformlaag en de schrijfacties van de app zijn met unit tests gedekt; de schermen en sheets (Aanmaken, Deelnemer, Storten, Overzicht, Eindafrekening, Betaling, Afmelden, Sluiten) en de hook `usePotje` (app) niet. De logica daarin komt uit `shared/` en is daar wel gedekt, maar navigatie, realtime-updates en toegankelijkheidslabels worden alleen handmatig getest via Expo Go. |
 | **Richting** | E2e met Maestro (simulator/toestel), bij voorkeur in CI na de eerste development build. Alternatief voor componenten: jest-expo + @testing-library/react-native. |
 
 ### I2 — Deellink en "Openen in de webversie" wijzen naar digipotapp.nl, dat nog niet live is
@@ -605,7 +605,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 |---|---|
 | **Ernst** | **Hoog** (blokkerend vóór de app buiten de eigen test komt) |
 | **Status** | 🔴 Open |
-| **Omschrijving** | De app bouwt elke link op `https://digipotapp.nl` (besluit traject 7). Op 2026-12-05 had het domein nog geen DNS. Een gedeelde link werkt dus pas als het domein aan het Cloudflare Pages-project "digipot" gekoppeld is. |
+| **Omschrijving** | De app bouwt elke deellink op `https://digipotapp.nl` (besluit traject 7). Op 2026-12-05 had het domein nog geen DNS. Een gedeelde link werkt dus pas als het domein aan het Cloudflare Pages-project "digipot" gekoppeld is. (Sinds traject 8 verwijst de app zelf niet meer naar de webversie; alleen genodigden zonder app gebruiken de link.) |
 | **Richting** | DNS naar Cloudflare, custom domain op Pages, `www` doorverwijzen; daarna testen met een gedeelde link. Later: universal links / App Links (`.well-known`). |
 
 ### I3 — Sentry-sourcemaps en Expo-plugin voor de app nog niet ingericht
@@ -634,6 +634,15 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Status** | 🔴 Open |
 | **Omschrijving** | CLAUDE.md schrijft het tandwiel voor op Aanmaken en Overzicht. De app heeft nog geen Instellingenschermen (S1–S4), dus het tandwiel ontbreekt. |
 | **Richting** | Toevoegen samen met S1–S4 in een volgend traject. |
+
+### I6 — Web gebruikt per klik een nieuwe idempotency-sleutel
+
+| | |
+|---|---|
+| **Ernst** | Laag |
+| **Status** | 🔴 Open |
+| **Omschrijving** | `PaginaStorten` (web) maakt bij elke klik een nieuwe `idempotency_key`. Na een time-out waarbij de eerste insert tóch is opgeslagen, boekt een tweede klik een dubbele storting. De app gebruikt één sleutel per bedrag-keuze en behandelt een duplicaat op de index als succes (`registreerTransactie`). Betalingen op web hebben helemaal geen sleutel. |
+| **Richting** | Web dezelfde aanpak geven, bij voorkeur via een gedeelde helper; meenemen in traject 10 (web afslanken). |
 
 ---
 
@@ -666,6 +675,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I3 — Sentry-sourcemaps app | Laag | 🔴 Open |
 | I4 — Moderate audit-meldingen Expo/Sentry-tooling | Laag | 🟡 Geaccepteerd |
 | I5 — Tandwiel/Instellingen ontbreekt in app | Laag | 🔴 Open |
+| I6 — Web: nieuwe idempotency-sleutel per klik | Laag | 🔴 Open |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -690,3 +700,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.10 | 2026-12-05 | H-sectie toegevoegd: H1 (kwetsbare dependencies, Hoog) afgelost; bijkomende bevinding Cloudflare Git-deploy omzeilt CI-gates. |
 | 1.11 | 2026-12-05 | H2 (PostHog/CSP) en H4 (health check uit) afgelost; H3 (instabiele e2e-tests) open opgenomen. |
 | 1.12 | 2026-12-05 | I-sectie toegevoegd (traject 7, native app): I1–I3 en I5 open, I4 geaccepteerd. |
+| 1.13 | 2026-12-05 | Traject 8: I1 en I2 bijgewerkt; I6 (web idempotency) toegevoegd. |

@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 5.9
+**Versie:** 6.0
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -108,32 +108,45 @@ Alle icons zijn voorzien van `aria-hidden="true"` — de toegankelijke naam zit 
 
 ## 14a. Native app (iOS en Android)
 
-*Toegevoegd in versie 5.9 (traject 7). Eerste versie, alleen te testen via Expo Go; nog niet in de App Store of Google Play.*
+*Toegevoegd in versie 5.9 (traject 7), uitgebreid in 6.0 (traject 8). Alleen te testen via Expo Go; nog niet in de App Store of Google Play.*
 
 ### Doel en positionering
 
-Naast de webversie komt er een native app voor iOS en Android. De webversie blijft bestaan als fallback voor genodigden zonder app: een gedeelde link opent altijd de webversie (zolang universal links / App Links nog niet bestaan). Berekeningen, validaties en foutmeldingen zijn in app en web identiek, omdat beide dezelfde gedeelde logica gebruiken.
+Naast de webversie komt er een native app voor iOS en Android. **Besluit 2026-12-05 (optie 2):** de app wordt de hoofdversie; de webversie wordt later afgeslankt tot alles onder een potje-link (Deelnemer, Storten, Overzicht met betaling/afmelden/sluiten, Eindafrekening) voor genodigden zonder app. Aanmaken en Instellingen verdwijnen dan van het web en `/` wordt een downloadpagina — pas nadat de app in de stores staat. Een gedeelde link opent tot die tijd de webversie (zolang universal links / App Links nog niet bestaan). Berekeningen, validaties en foutmeldingen zijn in app en web identiek, omdat beide dezelfde gedeelde logica gebruiken.
 
 App-naam onder het icoon: **Digipot**. Identificatie in de stores: `nl.digipotapp.app` (iOS bundle ID én Android package; definitief zodra de app in App Store Connect of Google Play is geregistreerd).
 
-### Wat de eerste versie kan
+### Wat de app kan
 
 | Scherm | In de app | Toelichting |
 |---|---|---|
-| 1 — Aanmaken | ✅ Volledig | Naam invoeren (max. 30 tekens, teller), zelfde validatie en foutmeldingen als web. Na aanmaken direct naar Overzicht. |
-| 4 — Overzicht | ✅ Alleen lezen, live | Naam, saldo in de pot, gemiddelde per actieve deelnemer (bij ≥ 2 actieven), deelnemerslijst met gestort en uitgegeven, badge "Afgemeld". Wijzigingen van anderen verschijnen direct. |
-| 2 — Deelnemer | ❌ Nog niet | Melding: meedoen kan in deze versie nog niet; knop "Openen in de webversie". |
-| 3 — Storten/Inleggen, Betaling, Afmelden, Pot sluiten | ❌ Nog niet | Knoppen ontbreken in deze versie. |
-| 5 — Eindafrekening | ❌ Nog niet | Bij een gesloten potje: melding + knop "Openen in de webversie". |
-| S1–S4 — Instellingen | ❌ Nog niet | Het tandwiel ontbreekt daarom nog op Aanmaken en Overzicht. |
+| 1 — Aanmaken | ✅ | Naam invoeren (max. 30 tekens, teller), zelfde validatie en meldingen als web. Daarna direct naar het potje. |
+| 2 — Deelnemer | ✅ (6.0) | Volledig scherm (web: modal). Naam kiezen; uniek binnen het potje, max. 30 tekens, max. 20 deelnemers. Na meedoen direct naar Storten. Wie een potje aanmaakt, komt hier ook eerst. |
+| 3 — Storten/Inleggen | ✅ (6.0) | Snelkeuze €5/€10/€20/€50 of ander bedrag (decimaal toetsenbord, max. 2 decimalen, max. €999,99). Bevestiging "✓ €X gestort", na 1,2 s terug naar Overzicht. |
+| 4 — Overzicht | ✅ | Saldo, gemiddelde per actieve deelnemer, deelnemerslijst, live bijgewerkt. Acties (6.0): Vrienden uitnodigen, Storten, Betaling (bottom sheet), Afmelden en Pot sluiten (bottom sheets met dezelfde teksten en waarschuwingen als web, incl. "laatste actieve deelnemer" en "achtergelaten bedrag"). |
+| 5 — Eindafrekening | ✅ (6.0) | Totalen, per deelnemer verrekening met uitklapbare transacties, vereffening en Tikkie-knop (opent de Tikkie-app, anders tikkie.me). Knop "Nieuw potje starten". |
+| S1–S4 — Instellingen | ❌ | Volgt in traject 9; het tandwiel ontbreekt tot dan. |
+
+De app verwijst niet meer naar de webversie (6.0): de knop "Openen in de webversie" en de melding "meedoen kan nog niet" zijn vervallen.
+
+### Regels die in de app identiek zijn aan web
+
+- Betaling alleen als het potje genoeg saldo heeft; afgemelde deelnemers kunnen niets meer invoeren; afmelden pas na een storting; alleen actieve deelnemers kunnen het potje sluiten. Bron: `@digipot/shared` (transactieregels, berekenSaldi) — dezelfde code als web.
+- Meldingen: *"Het potje heeft niet genoeg saldo. Maximaal beschikbaar: €X."*, *"Je hebt je afgemeld en kunt geen transacties meer invoeren."*, *"Dit potje is gesloten."*, *"Je doet niet mee aan dit potje."*, *"Kies een bedrag of voer een bedrag in."*, *"Het maximale bedrag per storting is €999,99."*
+
+### Dubbele boekingen
+
+Elke storting en betaling in de app krijgt een unieke sleutel per bedrag-keuze. Valt de verbinding weg na het versturen en tikt de gebruiker opnieuw, dan wordt de transactie nooit twee keer geboekt; was de eerste poging toch gelukt, dan ziet de gebruiker gewoon "gelukt".
 
 ### Gedrag dat afwijkt van web (native meerwaarde)
 
 - **Vrienden uitnodigen** opent het deelmenu van het toestel (WhatsApp, Signal, Berichten e.d.). De link is altijd `https://digipotapp.nl/potje/<id>`, ongeacht waar de app draait. Annuleren geeft geen melding; mislukt delen geeft *"Delen is niet gelukt. Probeer het opnieuw."*
 - **Omlaag trekken** op Overzicht ververst het potje.
 - **Terug naar de app**: komt de app terug op de voorgrond, dan wordt het potje opnieuw geladen, zodat wijzigingen die tijdens de achtergrond zijn gemist toch zichtbaar worden.
-- **Verbindingsbanner**: *"Verbinding verbroken. Gegevens worden niet bijgewerkt."* zolang de live-verbinding weg is. (Web: *"Wijzigingen worden niet opgeslagen"* — de app-versie kan nog niets wijzigen.)
+- **Verbindingsbanner**: *"Verbinding verbroken. Wijzigingen worden niet opgeslagen."* (gelijk aan web sinds 6.0); bij herstel *"Verbinding hersteld."*
+- **Voorlezen**: foutmeldingen, bevestigingen en de verbindingsbanner worden door VoiceOver (iOS) en TalkBack (Android) voorgelezen.
 - **Tekstgrootte** volgt de systeeminstelling van het toestel (Dynamic Type / Lettergrootte); er is (nog) geen eigen instelling zoals op web.
+- **Nieuw potje** kan altijd via Eindafrekening; vanuit Overzicht via de terugknop/-veeg van het toestel.
 - **Ongeldige link**: een potje-link met een ongeldig ID of een onbekende route toont *"Dit potje bestaat niet. Controleer de link."* met een knop "Nieuw potje maken".
 
 ### Identificatie en sessie
@@ -183,6 +196,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.0 | 2026-12-05 | **Native app — meedoen en transacties (traject 8, TO 9.3):** §14a uitgebreid met Deelnemer, Storten, Betaling, Afmelden, Pot sluiten en Eindafrekening in de app; verwijzingen naar de webversie uit de app verwijderd; idempotente stortingen en betalingen; voorlezen van meldingen op iOS. Besluit vastgelegd: app wordt hoofdversie, web later afgeslankt tot potje-links (na store-lancering). **Web:** geen functionele wijziging (transactieregels en snelkeuzebedragen uit `shared/`). | Native app (iOS/Android) |
 | 5.9 | 2026-12-05 | **Native app — eerste versie (traject 7, TO 9.2):** nieuwe §14a. Schermen Aanmaken (volledig) en Overzicht (alleen lezen, live) in een Expo/React Native-app voor iOS en Android, te testen via Expo Go. Delen via het native deelmenu met een vaste link op digipotapp.nl; omlaag trekken om te verversen; herladen bij terugkeer naar de voorgrond. Deelnemen, storten, betalen, afmelden, sluiten, eindafrekening en instellingen volgen later; tot dan verwijst de app naar de webversie. **Web:** geen functionele wijziging (gedeelde foutclassificatie en realtime-verwerking verplaatst naar `shared/`). | Native app (iOS/Android) |
 | 5.8 | 2026-12-05 | **Geen functionele wijziging (TO 9.1):** de gebruiksstatistiek (PostHog) haalt geen externe configuratie meer op. Voor gebruikers verandert niets; er verschijnt geen foutmelding meer in de browserconsole. Privacy: PostHog kan nu ook vanuit de projectinstellingen geen extra meetfuncties meer inschakelen. | Bugfix CSP-conflict |
 | 5.7 | 2026-12-05 | **Geen functionele wijziging — interne herstructurering (TO 9.0):** code verdeeld over `web/` en `shared/` als voorbereiding op de native app. Schermen, flows, validaties, berekeningen en foutmeldingen zijn ongewijzigd; alle 878 unit tests en de e2e-suite borgen dit. Impact voor gebruikers: geen. | Voorbereiding native app (iOS/Android) |

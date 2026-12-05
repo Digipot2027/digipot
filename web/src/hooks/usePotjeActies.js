@@ -7,6 +7,7 @@ import { metTimeout } from '@digipot/shared/requestTimeout'
 import { berekenSaldi, heeftGestort } from '@digipot/shared/berekenSaldi'
 import { formatBedrag } from '@digipot/shared/formatBedrag'
 import { STANDAARD_VALUTA } from '@digipot/shared/constants'
+import { controleerTransactie } from '@digipot/shared/transactieRegels'
 
 /**
  * usePotjeActies — alle schrijf-acties voor één potje.
@@ -70,13 +71,10 @@ export function usePotjeActies({
   // ── handleTransactie ─────────────────────────────────────────────────────────
 
   const handleTransactie = useCallback(async (type, bedrag) => {
-    if (!deelnemer?.id) throw new Error('DEELNEMER_ONTBREEKT')
-    if (deelnemer.actief === false) throw new Error('NIET_ACTIEF')
-
+    // Regels gedeeld met de app (traject 8): @digipot/shared/transactieRegels
     const saldi = berekenSaldi(deelnemers, transacties)
-    if (type === 'betaling' && bedrag > saldi.potSaldo) {
-      throw new Error(`SALDO_TE_LAAG:${saldi.potSaldo}`)
-    }
+    const regelFout = controleerTransactie({ deelnemer, type, bedrag, potSaldo: saldi.potSaldo })
+    if (regelFout) throw new Error(regelFout)
 
     const { error } = await metTimeout(supabase
       .from('transacties')
