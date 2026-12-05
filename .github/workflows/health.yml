@@ -69,33 +69,46 @@ jobs:
             'Prefer': 'return=representation',
           }
 
-          // INSERT — naam __healthcheck__ maakt rijen herkenbaar voor pg_cron cleanup
+          // INSERT — naam __healthcheck__ maakt rijen herkenbaar voor pg_cron cleanup.
+          // Traject 11 (I9): anon mag het potje daarna niet via SELECT teruglezen
+          // (geen deelnemer). Daarom: ID zelf maken, insert zonder representation,
+          // teruglezen via de RPC potje_voor_deelname — precies wat een genodigde doet.
+          const id = crypto.randomUUID()
           const ins = await fetch(`${url}/rest/v1/potjes`, {
             method: 'POST',
-            headers,
-            body: JSON.stringify({ naam: '__healthcheck__', status: 'open', valuta: 'EUR' }),
+            headers: { ...headers, Prefer: 'return=minimal' },
+            body: JSON.stringify({ id, naam: '__healthcheck__', status: 'open', valuta: 'EUR' }),
           })
           if (!ins.ok) {
             console.error('❌ INSERT mislukt:', ins.status, await ins.text())
             process.exit(1)
           }
-          const [potje] = await ins.json()
-          console.log(`✅ INSERT geslaagd: ${potje.id}`)
+          console.log(`✅ INSERT geslaagd: ${id}`)
 
-          // SELECT — verifieer dat het aangemaakte potje teruggelezen kan worden
-          const sel = await fetch(`${url}/rest/v1/potjes?id=eq.${potje.id}&select=id,naam,status`, {
+          // LEZEN via RPC
+          const rpc = await fetch(`${url}/rest/v1/rpc/potje_voor_deelname`, {
+            method: 'POST',
             headers,
+            body: JSON.stringify({ p_id: id }),
           })
-          if (!sel.ok) {
-            console.error('❌ SELECT mislukt:', sel.status, await sel.text())
+          if (!rpc.ok) {
+            console.error('❌ RPC mislukt:', rpc.status, await rpc.text())
             process.exit(1)
           }
-          const rows = await sel.json()
-          if (!rows.length || rows[0].id !== potje.id) {
-            console.error('❌ SELECT teruggegeven rij klopt niet:', JSON.stringify(rows))
+          const info = await rpc.json()
+          if (info?.potje?.id !== id) {
+            console.error('❌ RPC gaf niet het juiste potje:', JSON.stringify(info))
             process.exit(1)
           }
-          console.log(`✅ SELECT geslaagd: ${JSON.stringify(rows[0])}`)
+          console.log(`✅ LEZEN geslaagd: ${JSON.stringify(info.potje)}`)
+
+          // AFSCHERMING — een niet-deelnemer mag het potje NIET via SELECT zien (I9).
+          // Alleen controleren als stap B actief is; vóór stap B is dit nog open.
+          const sel = await fetch(`${url}/rest/v1/potjes?id=eq.${id}&select=id`, { headers })
+          const rijen = sel.ok ? await sel.json() : []
+          console.log(rijen.length === 0
+            ? '✅ Afscherming actief: potje niet zichtbaar via SELECT voor niet-deelnemer'
+            : 'ℹ️  Afscherming (I9 stap B) nog niet actief: potje zichtbaar via SELECT')
           console.log('✅ Supabase schrijf + lees werkt correct')
           EOF
         env:

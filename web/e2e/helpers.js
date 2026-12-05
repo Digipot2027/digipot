@@ -48,8 +48,10 @@ export function maakServiceClient() {
   })
 }
 
-export async function maakTestPotje(supabase, naam = '[E2E] Testpotje') {
-  const { data, error } = await supabase
+export async function maakTestPotje(_supabase, naam = '[E2E] Testpotje') {
+  // Traject 11 (I9): anon mag een potje niet teruglezen als het geen deelnemer
+  // is (.select() na insert faalt). Testdata dus via de service-client.
+  const { data, error } = await maakServiceClient()
     .from('potjes')
     .insert({ naam, status: 'open', valuta: 'EUR' })
     .select()

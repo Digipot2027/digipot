@@ -3,6 +3,7 @@ import { AppState } from 'react-native'
 import { supabase, sessieKlaar } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
+import { GAST_RPC, naarGastWeergave, isNietGevonden } from '@digipot/shared/gastToegang'
 import {
   voegDeelnemerToe, werkDeelnemerBij, voegTransactieToe, verwijderTransactie,
 } from '@digipot/shared/realtimeReducers'
@@ -50,6 +51,20 @@ export function usePotje(potjeId) {
         supabase.auth.getUser(),
       ])
 
+      // Traject 11 (I9): niet-deelnemers lezen via de RPC (namen, geen bedragen)
+      if (pe && isNietGevonden(pe)) {
+        const { data: info, error: ie } = await metTimeout(supabase.rpc(GAST_RPC, { p_id: potjeId }))
+        if (ie) throw ie
+        const gast = naarGastWeergave(info)
+        if (!gast) throw pe
+        if (!actief.current) return
+        setPotje(gast.potje)
+        setDeelnemers(gast.deelnemers)
+        setTransacties(gast.transacties)
+        setDeelnemer(null)
+        setFout('')
+        return
+      }
       if (pe) throw pe
       if (de) throw de
       if (te) throw te

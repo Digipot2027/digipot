@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
+import { GAST_RPC, naarGastWeergave, isNietGevonden } from '@digipot/shared/gastToegang'
 import {
   voegDeelnemerToe, werkDeelnemerBij, voegTransactieToe, verwijderTransactie,
 } from '@digipot/shared/realtimeReducers'
@@ -25,6 +26,9 @@ import {
  *
  * Fase 4 (2026-04-25): device_id-herkenning volledig verwijderd.
  * Deelnemer-herkenning uitsluitend via auth.uid() → user_id match.
+ *
+ * Traject 11 (2026-12-05): niet-deelnemers krijgen het potje via de RPC
+ * potje_voor_deelname (namen, geen bedragen) — zie @digipot/shared/gastToegang.
  *
  * Traject 7 (2026-12-05): reducers verplaatst naar @digipot/shared/realtimeReducers
  * (gedeeld met de native app).
@@ -55,6 +59,18 @@ export function usePotje(potjeId) {
         supabase.auth.getUser(),
       ])
 
+      // Traject 11 (I9): alleen deelnemers mogen een potje lezen. Geen rij
+      // (PGRST116) = bestaat niet óf je doet nog niet mee → gast-route via RPC.
+      if (pe && isNietGevonden(pe)) {
+        const { data: info, error: ie } = await metTimeout(supabase.rpc(GAST_RPC, { p_id: potjeId }))
+        if (ie) throw ie
+        const gast = naarGastWeergave(info)
+        if (!gast) throw pe
+        setPotje(gast.potje)
+        setDeelnemers(gast.deelnemers)
+        setTransacties(gast.transacties)
+        return
+      }
       if (pe) throw pe
       if (de) throw de
       if (te) throw te
