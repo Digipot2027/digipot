@@ -1,6 +1,7 @@
 -- 20261205000200_potjes_afschermen_b_policies.sql
 -- Traject 11 / SCHULD I9 — stap B: lezen alleen voor deelnemers.
 --
+-- Toegepast 2026-12-05 na de deploy. Aangevuld door 20261205000300 (eigen rij).
 -- PAS TOEPASSEN NA de deploy van web en app die potje_voor_deelname gebruiken
 -- (stap A + code). Terugdraaien: zie supabase/noodprocedures/potjes_afschermen_b_terugdraaien.sql.
 --
