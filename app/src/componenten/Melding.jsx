@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native'
 import { kleuren, maten } from '../thema'
+import { useAankondiging } from '../hooks/useAankondiging'
 
 const VARIANTEN = {
   info:  { achtergrond: kleuren.grijs100,    tekst: kleuren.grijs900, rand: kleuren.grijs200 },
@@ -13,6 +14,8 @@ const VARIANTEN = {
  */
 export default function Melding({ children, variant = 'info', dringend = false }) {
   const v = VARIANTEN[variant] ?? VARIANTEN.info
+  // iOS kent geen live regions: dringende meldingen expliciet laten voorlezen
+  useAankondiging(dringend && typeof children === 'string' ? children : null)
   return (
     <View
       accessibilityRole={dringend ? 'alert' : 'text'}

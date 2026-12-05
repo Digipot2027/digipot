@@ -19,7 +19,8 @@ import {
  *     dan events gemist zijn;
  *   - `herlaad()` voor pull-to-refresh.
  *
- * Alleen lezen: acties (storten, betalen, afmelden, sluiten) volgen later.
+ * Schrijfacties staan in acties/potjeActies.js; na deelnemen en afmelden
+ * werkt het scherm de lokale state bij via setDeelnemer/setDeelnemers.
  *
  * @param {string} potjeId - gevalideerde UUID
  */
@@ -126,5 +127,8 @@ export function usePotje(potjeId) {
     }
   }, [potjeId, laadData])
 
-  return { potje, deelnemers, transacties, deelnemer, laden, verversen, fout, online, herlaad }
+  return {
+    potje, deelnemers, transacties, deelnemer, laden, verversen, fout, online, herlaad,
+    setDeelnemer, setDeelnemers,
+  }
 }

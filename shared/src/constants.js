@@ -42,6 +42,9 @@ export const MAX_DEELNEMERS = 20
 /** Maximaal bedrag per transactie in EUR (overeenkomstig DB CHECK-constraint). */
 export const MAX_BEDRAG = 999.99
 
+/** Snelkeuzebedragen op het Storten-scherm (web en app). */
+export const SNELBEDRAGEN = Object.freeze([5, 10, 20, 50])
+
 // ── Valuta ───────────────────────────────────────────────────────────────────
 
 /**
