@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 5.8
+**Versie:** 5.9
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -23,6 +23,7 @@
 12. Instellingenscherm S4 — Profiel
 13. Scherm 404 — Pagina niet gevonden
 14. Dwarsdoorsnijdende functionaliteit
+14a. Native app (iOS en Android)
 15. Validaties en begrenzingen
 16. Uitgestelde functionaliteit
 17. Wijzigingslog
@@ -105,6 +106,48 @@ De applicatie gebruikt **Lucide React** (`lucide-react`) als icoonbibliotheek. A
 
 Alle icons zijn voorzien van `aria-hidden="true"` — de toegankelijke naam zit altijd op de omliggende knop via `aria-label` of zichtbare knoptekst.
 
+## 14a. Native app (iOS en Android)
+
+*Toegevoegd in versie 5.9 (traject 7). Eerste versie, alleen te testen via Expo Go; nog niet in de App Store of Google Play.*
+
+### Doel en positionering
+
+Naast de webversie komt er een native app voor iOS en Android. De webversie blijft bestaan als fallback voor genodigden zonder app: een gedeelde link opent altijd de webversie (zolang universal links / App Links nog niet bestaan). Berekeningen, validaties en foutmeldingen zijn in app en web identiek, omdat beide dezelfde gedeelde logica gebruiken.
+
+App-naam onder het icoon: **Digipot**. Identificatie in de stores: `nl.digipotapp.app` (iOS bundle ID én Android package; definitief zodra de app in App Store Connect of Google Play is geregistreerd).
+
+### Wat de eerste versie kan
+
+| Scherm | In de app | Toelichting |
+|---|---|---|
+| 1 — Aanmaken | ✅ Volledig | Naam invoeren (max. 30 tekens, teller), zelfde validatie en foutmeldingen als web. Na aanmaken direct naar Overzicht. |
+| 4 — Overzicht | ✅ Alleen lezen, live | Naam, saldo in de pot, gemiddelde per actieve deelnemer (bij ≥ 2 actieven), deelnemerslijst met gestort en uitgegeven, badge "Afgemeld". Wijzigingen van anderen verschijnen direct. |
+| 2 — Deelnemer | ❌ Nog niet | Melding: meedoen kan in deze versie nog niet; knop "Openen in de webversie". |
+| 3 — Storten/Inleggen, Betaling, Afmelden, Pot sluiten | ❌ Nog niet | Knoppen ontbreken in deze versie. |
+| 5 — Eindafrekening | ❌ Nog niet | Bij een gesloten potje: melding + knop "Openen in de webversie". |
+| S1–S4 — Instellingen | ❌ Nog niet | Het tandwiel ontbreekt daarom nog op Aanmaken en Overzicht. |
+
+### Gedrag dat afwijkt van web (native meerwaarde)
+
+- **Vrienden uitnodigen** opent het deelmenu van het toestel (WhatsApp, Signal, Berichten e.d.). De link is altijd `https://digipotapp.nl/potje/<id>`, ongeacht waar de app draait. Annuleren geeft geen melding; mislukt delen geeft *"Delen is niet gelukt. Probeer het opnieuw."*
+- **Omlaag trekken** op Overzicht ververst het potje.
+- **Terug naar de app**: komt de app terug op de voorgrond, dan wordt het potje opnieuw geladen, zodat wijzigingen die tijdens de achtergrond zijn gemist toch zichtbaar worden.
+- **Verbindingsbanner**: *"Verbinding verbroken. Gegevens worden niet bijgewerkt."* zolang de live-verbinding weg is. (Web: *"Wijzigingen worden niet opgeslagen"* — de app-versie kan nog niets wijzigen.)
+- **Tekstgrootte** volgt de systeeminstelling van het toestel (Dynamic Type / Lettergrootte); er is (nog) geen eigen instelling zoals op web.
+- **Ongeldige link**: een potje-link met een ongeldig ID of een onbekende route toont *"Dit potje bestaat niet. Controleer de link."* met een knop "Nieuw potje maken".
+
+### Identificatie en sessie
+
+Net als web logt de app anoniem in bij Supabase. De sessie en het device-ID staan in de beveiligde opslag van het toestel (iOS-sleutelhanger / Android Keystore), alleen op dit toestel. Wie de app en de webversie op hetzelfde toestel gebruikt, is voor Digipot twee verschillende gebruikers: een deelname via de webversie wordt in de app niet als "jij" herkend.
+
+### Validaties en meldingen
+
+Identiek aan web (zelfde bron): potjesnaam verplicht en max. 30 tekens; time-out na 10 seconden met *"Het verzoek duurde te lang. Controleer je verbinding en probeer het opnieuw."*; niet-bestaand of verwijderd potje met de bekende PGRST116-melding.
+
+### Privacy
+
+Sentry en PostHog volgen dezelfde regels als web: alleen buiten de ontwikkelomgeving, geen namen, bedragen of device-ID's. PostHog bewaart in de app geen eigen ID op het toestel; elke app-start telt als nieuwe anonieme gebruiker. Events uit de app zijn herkenbaar aan `platform: app`.
+
 ---
 
 ## 15. Validaties en begrenzingen
@@ -140,6 +183,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 5.9 | 2026-12-05 | **Native app — eerste versie (traject 7, TO 9.2):** nieuwe §14a. Schermen Aanmaken (volledig) en Overzicht (alleen lezen, live) in een Expo/React Native-app voor iOS en Android, te testen via Expo Go. Delen via het native deelmenu met een vaste link op digipotapp.nl; omlaag trekken om te verversen; herladen bij terugkeer naar de voorgrond. Deelnemen, storten, betalen, afmelden, sluiten, eindafrekening en instellingen volgen later; tot dan verwijst de app naar de webversie. **Web:** geen functionele wijziging (gedeelde foutclassificatie en realtime-verwerking verplaatst naar `shared/`). | Native app (iOS/Android) |
 | 5.8 | 2026-12-05 | **Geen functionele wijziging (TO 9.1):** de gebruiksstatistiek (PostHog) haalt geen externe configuratie meer op. Voor gebruikers verandert niets; er verschijnt geen foutmelding meer in de browserconsole. Privacy: PostHog kan nu ook vanuit de projectinstellingen geen extra meetfuncties meer inschakelen. | Bugfix CSP-conflict |
 | 5.7 | 2026-12-05 | **Geen functionele wijziging — interne herstructurering (TO 9.0):** code verdeeld over `web/` en `shared/` als voorbereiding op de native app. Schermen, flows, validaties, berekeningen en foutmeldingen zijn ongewijzigd; alle 878 unit tests en de e2e-suite borgen dit. Impact voor gebruikers: geen. | Voorbereiding native app (iOS/Android) |
 | 5.6 | 2026-12-05 | **Geen functionele wijziging — dependency-beveiligingsupdates (TO 8.10):** bibliotheken bijgewerkt om bekende kwetsbaarheden te verhelpen. Schermen, flows, validaties en berekeningen zijn ongewijzigd; unit tests en e2e borgen dit. | Security (SCHULD H1) |
