@@ -6,7 +6,7 @@
  * de app de deelnemer herkent via supabase.auth.getUser().
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient,
   maakTestPotje,

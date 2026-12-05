@@ -4,7 +4,7 @@
  * PW-8c fix: unieke UUID in pottitel om strict mode conflict te vermijden.
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient, maakTestPotje, maakDeelnemer,
   setAuthInBrowser, verwijderTestPotje, nieuweTestDeviceId,

@@ -6,7 +6,7 @@
  * 2026-04-26: undo verwijderd — PW-13a omgezet naar betaling-succes test.
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient, maakTestPotje, maakDeelnemer, maakTransactie,
   setAuthInBrowser, verwijderTestPotje, nieuweTestDeviceId, maakServiceClient,

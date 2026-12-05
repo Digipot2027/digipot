@@ -14,7 +14,7 @@
  * verschijnt correct — het sessie-injecteren verandert dat gedrag niet.
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient, maakTestPotje, maakDeelnemer,
   verwijderTestPotje, nieuweTestDeviceId, setAuthInBrowser,

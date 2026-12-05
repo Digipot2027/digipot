@@ -15,7 +15,7 @@
  * we exact de payload kunnen sturen die een aanvaller zou sturen.
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import { createClient } from '@supabase/supabase-js'
 import * as dotenv from 'dotenv'
 import { fileURLToPath } from 'url'

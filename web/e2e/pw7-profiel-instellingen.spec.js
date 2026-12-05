@@ -7,7 +7,7 @@
  * attribute-selector als fallback.
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 
 test.describe('PW-7: Profiel en Instellingen', () => {
   test.beforeEach(async ({ page }) => {

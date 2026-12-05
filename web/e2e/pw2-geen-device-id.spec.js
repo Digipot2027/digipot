@@ -6,7 +6,7 @@
  * dat de app correct opstart zonder crash, ongeacht auth-status.
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient, maakTestPotje, verwijderTestPotje,
 } from './helpers.js'
