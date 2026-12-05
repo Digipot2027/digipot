@@ -53,3 +53,6 @@ app/.expo/
 app/ios/
 app/android/
 app/expo-env.d.ts
+
+# Bestanden die Claude in de chat deelt (niet voor de repo)
+Claude outputs/

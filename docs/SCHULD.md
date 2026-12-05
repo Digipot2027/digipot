@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.15
+**Versie:** 1.16
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -613,7 +613,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Laag |
-| **Status** | 🔴 Open |
+| **Status** | ✅ Afgelost (traject 10: plugin, Metro-config; token als EAS-secret, zie docs/STORE.md) |
 | **Omschrijving** | In Expo Go is Sentry uit (`__DEV__`). Voor een store-build zijn de `@sentry/react-native/expo`-plugin, `getSentryExpoConfig` in Metro en het uploaden van sourcemaps nodig; anders zijn stack traces onleesbaar. Ook een apart Sentry-project + `APP_SENTRY_DSN`. |
 | **Richting** | Meenemen in het traject van de eerste EAS-build. |
 
@@ -654,6 +654,24 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Misbruik** | Profielnaam van iemand anders instellen → zijn potjes en verrekeningen in je eigen lijst. |
 | **Richting** | Zoeken op `user_id = auth.uid()`, zoals de app sinds traject 9 (`@digipot/shared/mijnPotjes` is al gedeeld). Meenemen in traject 11 (web afslanken), of eerder als losse fix. |
 
+### I8 — `transacties_log` had geen bewaartermijn
+
+| | |
+|---|---|
+| **Ernst** | Medium (AVG: opslagbeperking) |
+| **Status** | 🟡 Oplossing klaar, nog niet toegepast |
+| **Omschrijving** | Elke verwijderde transactie — ook bij het automatisch opruimen van potjes na 7 dagen — blijft onbeperkt in `transacties_log` staan (bedrag, tijdstip, pseudonieme ID's, geen namen). De privacyverklaring belooft maximaal 30 dagen. |
+| **Oplossing** | Migratie `20261205000000_transactielog_bewaartermijn.sql`: pg_cron verwijdert dagelijks regels ouder dan 30 dagen. Toepassen vóór de store-publicatie. |
+
+### I9 — Alle potjes zijn via de publieke API op te vragen (E7 opnieuw bekeken)
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | 🔴 Open |
+| **Omschrijving** | E7 (open SELECT) is eerder geaccepteerd. Met een app in de stores verandert de context: wie de publieke anon key uit de app haalt, kan álle potjes met namen en bedragen opvragen, niet alleen die waarvan hij de link heeft. De privacyverklaring formuleert het daarom voorzichtig ("iedereen met de link"), maar de techniek is ruimer. |
+| **Richting** | SELECT beperken tot potjes waarvan je het ID opvraagt (bijv. RPC `haal_potje(id)` of RLS die een lijst-query zonder `id`-filter weigert) en tot eigen deelnemers voor lijsten. Vóór of kort na de lancering. |
+
 ---
 
 ## Overzicht
@@ -682,11 +700,13 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | H4 — Health check uitgeschakeld | Medium | ✅ Afgelost |
 | I1 — App-schermen niet geautomatiseerd getest | Medium | 🔴 Open |
 | I2 — digipotapp.nl nog niet live (deellinks app) | Hoog | 🔴 Open |
-| I3 — Sentry-sourcemaps app | Laag | 🔴 Open |
+| I3 — Sentry-sourcemaps app | Laag | ✅ Afgelost |
 | I4 — Moderate audit-meldingen Expo/Sentry-tooling | Laag | 🟡 Geaccepteerd |
 | I5 — Tandwiel/Instellingen ontbreekt in app | Laag | ✅ Afgelost |
 | I6 — Web: nieuwe idempotency-sleutel per klik | Laag | 🔴 Open |
 | I7 — Web: Open/Gesloten potjes van naamgenoten | Medium | 🔴 Open |
+| I8 — Bewaartermijn transacties_log | Medium | 🟡 Oplossing klaar |
+| I9 — Alle potjes opvraagbaar via publieke API | Medium | 🔴 Open |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -714,3 +734,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.13 | 2026-12-05 | Traject 8: I1 en I2 bijgewerkt; I6 (web idempotency) toegevoegd. |
 | 1.14 | 2026-12-05 | Traject 9: I5 afgelost; I7 (web zoekt potjes op naam) toegevoegd. |
 | 1.15 | 2026-12-05 | H4: structurele waarborg tegen uitschakelen van geplande workflows (TO 9.5). |
+| 1.16 | 2026-12-05 | Traject 10: I3 afgelost; I8 (bewaartermijn controlelog, oplossing klaar) en I9 (alle potjes opvraagbaar) toegevoegd. |

@@ -122,6 +122,13 @@ jobs:
           VITE_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
           VITE_POSTHOG_HOST: ${{ secrets.VITE_POSTHOG_HOST }}
 
+      - name: Universal links / App Links (.well-known)
+        # Slaat bestanden over zolang de secrets nog niet bestaan (zie docs/STORE.md)
+        run: node scripts/genereer-well-known.js
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ANDROID_SHA256_FINGERPRINTS: ${{ secrets.ANDROID_SHA256_FINGERPRINTS }}
+
       - name: Deploy naar Cloudflare Pages
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd  # v3.14.1 — SEC-A9 SHA-pin
         with:

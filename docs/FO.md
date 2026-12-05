@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.2
+**Versie:** 6.3
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -163,6 +163,21 @@ Net als web logt de app anoniem in bij Supabase. De sessie en het device-ID staa
 
 Identiek aan web (zelfde bron): potjesnaam verplicht en max. 30 tekens; time-out na 10 seconden met *"Het verzoek duurde te lang. Controleer je verbinding en probeer het opnieuw."*; niet-bestaand of verwijderd potje met de bekende PGRST116-melding.
 
+### Uiterlijk en herkenbaarheid (6.3)
+
+- **App-icoon:** een glas vol eurobiljetten op een blauwe achtergrond. Op Android verkleind binnen de veilige zone van het ronde of afgeronde icoon.
+- **Opstartscherm:** hetzelfde glas op blauw (`#03299b`).
+- **Merkkleur blauw** (`#1d4ed8`): primaire knoppen, snelkeuzebedragen, laad- en verversindicator. Groen blijft voor betekenis: "geslaagd", "krijgt geld terug", open potje. Rood voor fouten en onomkeerbare acties.
+- **Instellingen** heeft twee extra rijen: **Privacyverklaring** en **Hulp en contact**; beide openen de webpagina in de browser.
+
+### Links naar de app (6.3, actief zodra de stores en digipotapp.nl live zijn)
+
+Een link `https://digipotapp.nl/potje/<id>` opent direct de app als die geïnstalleerd is (iOS universal links, Android App Links), anders de webversie.
+
+### Privacyverklaring en support (6.3)
+
+Webpagina's `/privacy` en `/support` (statisch, zonder scripts). Verwerkingsverantwoordelijke: Capica B.V., Woerden; contact digipot.galvanize197@passmail.com. De verklaring noemt: welke gegevens (potjenaam, deelnemernaam, bedragen, anonieme ID, foutmeldingen, statistiek), dat iedereen met de link een potje kan zien, bewaartermijnen (24 uur open, 7 dagen bewaard, controlelog max. 30 dagen), verwerkers (Supabase EU, Sentry EU, PostHog EU, Cloudflare), geen tracking of advertenties, rechten en klacht bij de AP.
+
 ### Privacy
 
 Sentry en PostHog volgen dezelfde regels als web: alleen buiten de ontwikkelomgeving, geen namen, bedragen of device-ID's. PostHog bewaart in de app geen eigen ID op het toestel; elke app-start telt als nieuwe anonieme gebruiker. Events uit de app zijn herkenbaar aan `platform: app`.
@@ -202,6 +217,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.3 | 2026-12-05 | **Store-gereed (traject 10, TO 9.6):** app-icoon en opstartscherm, merkkleur blauw in de app, privacyverklaring en supportpagina op de webversie (ook gelinkt in Instellingen), universal links / App Links voor potje-links. **Web:** nieuwe statische pagina's `/privacy` en `/support`; verder geen functionele wijziging. | Publicatie in App Store en Google Play |
 | 6.2 | 2026-12-05 | **Dagelijkse kwetsbaarhedencheck (TO 9.5):** §14 Monitoring aangevuld. Geen functionele wijziging. | Wens eigenaar |
 | 6.1 | 2026-12-05 | **Native app — Instellingen (traject 9, TO 9.4):** S1–S4 in de app met tandwiel op Aanmaken, Overzicht en Eindafrekening; Open/Gesloten potjes op basis van de eigen sessie; profielnaam vult Deelnemer vooraf in; tekstgrootte volgt de telefoon. **Web:** geen wijziging. | Native app (iOS/Android) |
 | 6.0 | 2026-12-05 | **Native app — meedoen en transacties (traject 8, TO 9.3):** §14a uitgebreid met Deelnemer, Storten, Betaling, Afmelden, Pot sluiten en Eindafrekening in de app; verwijzingen naar de webversie uit de app verwijderd; idempotente stortingen en betalingen; voorlezen van meldingen op iOS. Besluit vastgelegd: app wordt hoofdversie, web later afgeslankt tot potje-links (na store-lancering). **Web:** geen functionele wijziging (transactieregels en snelkeuzebedragen uit `shared/`). | Native app (iOS/Android) |

@@ -49,8 +49,8 @@ const stijlen = StyleSheet.create({
     justifyContent: 'center',
   },
   tekst: { fontSize: 17, fontWeight: '600', textAlign: 'center' },
-  // Groen-700 i.p.v. groen: 5.0:1 met witte tekst, ook bij kleinere tekst (WCAG 1.4.3)
-  primair: { backgroundColor: kleuren.groen700 },
+  // Merkkleur blauw: 6,7:1 met witte tekst (WCAG 1.4.3)
+  primair: { backgroundColor: kleuren.accent },
   primairTekst: { color: kleuren.wit },
   secundair: { backgroundColor: kleuren.grijs100, borderWidth: 1.5, borderColor: kleuren.grijs200 },
   secundairTekst: { color: kleuren.grijs900 },

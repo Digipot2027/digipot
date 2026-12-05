@@ -5,7 +5,7 @@ import { kleuren } from '../thema'
 export default function Laden({ label = 'Laden' }) {
   return (
     <SafeAreaView style={stijlen.scherm}>
-      <ActivityIndicator size="large" color={kleuren.groen700} accessibilityLabel={label} />
+      <ActivityIndicator size="large" color={kleuren.accent} accessibilityLabel={label} />
     </SafeAreaView>
   )
 }

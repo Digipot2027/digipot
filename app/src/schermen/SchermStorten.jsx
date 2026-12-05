@@ -205,12 +205,12 @@ const stijlen = StyleSheet.create({
   snelGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   snelKnop: {
     flexGrow: 1, flexBasis: '45%', minHeight: maten.aanraakMinimum, borderRadius: maten.radius,
-    backgroundColor: kleuren.groenLicht, borderWidth: 1.5, borderColor: '#86efac',
+    backgroundColor: kleuren.accentLicht, borderWidth: 1.5, borderColor: kleuren.accentRand,
     alignItems: 'center', justifyContent: 'center', paddingVertical: 10,
   },
-  snelKnopActief: { backgroundColor: kleuren.groen700, borderColor: kleuren.groen700 },
-  // groen-700 op groen-licht: 4,6:1 (web --groen-700)
-  snelTekst: { fontSize: 18, fontWeight: '600', color: kleuren.groen700 },
+  snelKnopActief: { backgroundColor: kleuren.accent, borderColor: kleuren.accent },
+  // accent op accentLicht: 5,5:1
+  snelTekst: { fontSize: 18, fontWeight: '600', color: kleuren.accent },
   snelTekstActief: { color: kleuren.wit },
   input: {
     minHeight: maten.aanraakMinimum, borderWidth: 1.5, borderColor: kleuren.grijs500, borderRadius: maten.radius,
