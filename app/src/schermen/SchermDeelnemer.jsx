@@ -2,7 +2,8 @@ import { useState, useRef } from 'react'
 import { View, Text, TextInput, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { valideerDeelnemerNaam } from '@digipot/shared/valideer'
-import { MAX_NAAM, MAX_DEELNEMERS } from '@digipot/shared/constants'
+import { MAX_NAAM, MAX_DEELNEMERS, PROFIEL_NAAM_KEY } from '@digipot/shared/constants'
+import { getItem } from '../utils/storage'
 import { logFout } from '../utils/logFout'
 import { logMelding } from '../utils/logMelding'
 import Kaart from '../componenten/Kaart'
@@ -17,7 +18,9 @@ import { kleuren, maten } from '../thema'
  * doorheen voordat het Overzicht verschijnt.
  */
 export default function SchermDeelnemer({ potje, deelnemers, onDeelnemen }) {
-  const [naam, setNaam] = useState('')
+  // Naam uit Profiel (S4) alvast invullen, net als web
+  const [profielNaam] = useState(() => getItem(PROFIEL_NAAM_KEY)?.trim() || '')
+  const [naam, setNaam] = useState(profielNaam)
   const [laden, setLaden] = useState(false)
   const [fout, setFout] = useState('')
   const bezigRef = useRef(false) // A17: dubbele submit
@@ -63,7 +66,7 @@ export default function SchermDeelnemer({ potje, deelnemers, onDeelnemen }) {
               placeholder="bijv. Jan"
               placeholderTextColor={kleuren.grijs500}
               maxLength={MAX_NAAM}
-              autoFocus
+              autoFocus={!profielNaam}
               autoCorrect={false}
               autoComplete="nickname"
               textContentType="nickname"
@@ -76,6 +79,9 @@ export default function SchermDeelnemer({ potje, deelnemers, onDeelnemen }) {
             <Text style={stijlen.teller} accessibilityLabel={`${naam.length} van ${MAX_NAAM} tekens`}>
               {naam.length}/{MAX_NAAM}
             </Text>
+            {profielNaam && !fout && naam === profielNaam ? (
+              <Text style={stijlen.hint}>Uit je profiel. Je kunt de naam aanpassen.</Text>
+            ) : null}
             <Foutmelding>{fout}</Foutmelding>
 
             <View style={stijlen.ruimte}>
@@ -101,6 +107,7 @@ const stijlen = StyleSheet.create({
     paddingHorizontal: 12, fontSize: 17, color: kleuren.grijs900, backgroundColor: kleuren.wit,
   },
   inputFout: { borderColor: kleuren.rood },
+  hint: { fontSize: 14, color: kleuren.grijs600, marginTop: 2 },
   teller: { alignSelf: 'flex-end', fontSize: 13, color: kleuren.grijs500, marginTop: 4 },
   ruimte: { marginTop: 16 },
 })

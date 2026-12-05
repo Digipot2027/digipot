@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.13
+**Versie:** 1.14
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -631,7 +631,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Laag |
-| **Status** | 🔴 Open |
+| **Status** | ✅ Afgelost (traject 9, TO 9.4) |
 | **Omschrijving** | CLAUDE.md schrijft het tandwiel voor op Aanmaken en Overzicht. De app heeft nog geen Instellingenschermen (S1–S4), dus het tandwiel ontbreekt. |
 | **Richting** | Toevoegen samen met S1–S4 in een volgend traject. |
 
@@ -643,6 +643,16 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Status** | 🔴 Open |
 | **Omschrijving** | `PaginaStorten` (web) maakt bij elke klik een nieuwe `idempotency_key`. Na een time-out waarbij de eerste insert tóch is opgeslagen, boekt een tweede klik een dubbele storting. De app gebruikt één sleutel per bedrag-keuze en behandelt een duplicaat op de index als succes (`registreerTransactie`). Betalingen op web hebben helemaal geen sleutel. |
 | **Richting** | Web dezelfde aanpak geven, bij voorkeur via een gedeelde helper; meenemen in traject 10 (web afslanken). |
+
+### I7 — Web Open/Gesloten potjes zoekt op naam en toont potjes van naamgenoten
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | 🔴 Open |
+| **Omschrijving** | `web/src/hooks/useMijnPotjes.js` zoekt deelnemers op `device_id` én met `ilike('naam', profielnaam)`. Sinds D21 wordt `device_id` niet meer gevuld, dus in de praktijk alleen op naam — over álle potjes. Wie als profielnaam "Jan" instelt, ziet de open en gesloten potjes van elke Jan, inclusief namen en bedragen. Er lekt niets wat via de open SELECT (E7) niet al op te vragen is, maar het is verwarrend en voelt als een datalek. |
+| **Misbruik** | Profielnaam van iemand anders instellen → zijn potjes en verrekeningen in je eigen lijst. |
+| **Richting** | Zoeken op `user_id = auth.uid()`, zoals de app sinds traject 9 (`@digipot/shared/mijnPotjes` is al gedeeld). Meenemen in traject 11 (web afslanken), of eerder als losse fix. |
 
 ---
 
@@ -674,8 +684,9 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I2 — digipotapp.nl nog niet live (deellinks app) | Hoog | 🔴 Open |
 | I3 — Sentry-sourcemaps app | Laag | 🔴 Open |
 | I4 — Moderate audit-meldingen Expo/Sentry-tooling | Laag | 🟡 Geaccepteerd |
-| I5 — Tandwiel/Instellingen ontbreekt in app | Laag | 🔴 Open |
+| I5 — Tandwiel/Instellingen ontbreekt in app | Laag | ✅ Afgelost |
 | I6 — Web: nieuwe idempotency-sleutel per klik | Laag | 🔴 Open |
+| I7 — Web: Open/Gesloten potjes van naamgenoten | Medium | 🔴 Open |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -701,3 +712,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.11 | 2026-12-05 | H2 (PostHog/CSP) en H4 (health check uit) afgelost; H3 (instabiele e2e-tests) open opgenomen. |
 | 1.12 | 2026-12-05 | I-sectie toegevoegd (traject 7, native app): I1–I3 en I5 open, I4 geaccepteerd. |
 | 1.13 | 2026-12-05 | Traject 8: I1 en I2 bijgewerkt; I6 (web idempotency) toegevoegd. |
+| 1.14 | 2026-12-05 | Traject 9: I5 afgelost; I7 (web zoekt potjes op naam) toegevoegd. |

@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.0
+**Versie:** 6.1
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -108,7 +108,7 @@ Alle icons zijn voorzien van `aria-hidden="true"` — de toegankelijke naam zit 
 
 ## 14a. Native app (iOS en Android)
 
-*Toegevoegd in versie 5.9 (traject 7), uitgebreid in 6.0 (traject 8). Alleen te testen via Expo Go; nog niet in de App Store of Google Play.*
+*Toegevoegd in versie 5.9 (traject 7), uitgebreid in 6.0 (traject 8) en 6.1 (traject 9). Alleen te testen via Expo Go; nog niet in de App Store of Google Play.*
 
 ### Doel en positionering
 
@@ -125,7 +125,10 @@ App-naam onder het icoon: **Digipot**. Identificatie in de stores: `nl.digipotap
 | 3 — Storten/Inleggen | ✅ (6.0) | Snelkeuze €5/€10/€20/€50 of ander bedrag (decimaal toetsenbord, max. 2 decimalen, max. €999,99). Bevestiging "✓ €X gestort", na 1,2 s terug naar Overzicht. |
 | 4 — Overzicht | ✅ | Saldo, gemiddelde per actieve deelnemer, deelnemerslijst, live bijgewerkt. Acties (6.0): Vrienden uitnodigen, Storten, Betaling (bottom sheet), Afmelden en Pot sluiten (bottom sheets met dezelfde teksten en waarschuwingen als web, incl. "laatste actieve deelnemer" en "achtergelaten bedrag"). |
 | 5 — Eindafrekening | ✅ (6.0) | Totalen, per deelnemer verrekening met uitklapbare transacties, vereffening en Tikkie-knop (opent de Tikkie-app, anders tikkie.me). Knop "Nieuw potje starten". |
-| S1–S4 — Instellingen | ❌ | Volgt in traject 9; het tandwiel ontbreekt tot dan. |
+| S1 — Instellingen | ✅ (6.1) | Via het tandwiel rechtsboven op Aanmaken, Overzicht en Eindafrekening. Rijen Open potjes, Gesloten potjes, Profiel (met ingestelde naam); onderaan het versienummer. |
+| S2 — Open potjes | ✅ (6.1) | Potjes waaraan je in de app meedoet: naam, aantal deelnemers, aanmaakdatum en "nog te besteden". Tik → potje. Lege staat met knop "Nieuw potje maken". Ververst bij openen en met omlaag trekken. |
+| S3 — Gesloten potjes | ✅ (6.1) | Afgeronde potjes (tot 7 dagen na sluiten) met jouw verrekening: "+€X terug" of "-€X bijbetalen". Tik → Eindafrekening. |
+| S4 — Profiel | ✅ (6.1) | Naam opslaan of verwijderen (max. 30 tekens); wordt vooraf ingevuld op Deelnemer met de hint *"Uit je profiel. Je kunt de naam aanpassen."* **Tekstgrootte:** geen eigen instelling; de app volgt de tekstgrootte van de telefoon, met een knop naar de telefooninstellingen. |
 
 De app verwijst niet meer naar de webversie (6.0): de knop "Openen in de webversie" en de melding "meedoen kan nog niet" zijn vervallen.
 
@@ -146,7 +149,8 @@ Elke storting en betaling in de app krijgt een unieke sleutel per bedrag-keuze. 
 - **Verbindingsbanner**: *"Verbinding verbroken. Wijzigingen worden niet opgeslagen."* (gelijk aan web sinds 6.0); bij herstel *"Verbinding hersteld."*
 - **Voorlezen**: foutmeldingen, bevestigingen en de verbindingsbanner worden door VoiceOver (iOS) en TalkBack (Android) voorgelezen.
 - **Tekstgrootte** volgt de systeeminstelling van het toestel (Dynamic Type / Lettergrootte); er is (nog) geen eigen instelling zoals op web.
-- **Nieuw potje** kan altijd via Eindafrekening; vanuit Overzicht via de terugknop/-veeg van het toestel.
+- **Nieuw potje** via Eindafrekening, via Open potjes (lege staat) of door terug te gaan naar Aanmaken.
+- **Welke potjes zijn "van mij"** (S2/S3): in de app alle potjes waaraan je met deze app-installatie meedoet (gekoppeld aan de anonieme sessie). Web zoekt op apparaat en profielnaam; daardoor kan web ook potjes van naamgenoten tonen (SCHULD I7).
 - **Ongeldige link**: een potje-link met een ongeldig ID of een onbekende route toont *"Dit potje bestaat niet. Controleer de link."* met een knop "Nieuw potje maken".
 
 ### Identificatie en sessie
@@ -196,6 +200,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.1 | 2026-12-05 | **Native app — Instellingen (traject 9, TO 9.4):** S1–S4 in de app met tandwiel op Aanmaken, Overzicht en Eindafrekening; Open/Gesloten potjes op basis van de eigen sessie; profielnaam vult Deelnemer vooraf in; tekstgrootte volgt de telefoon. **Web:** geen wijziging. | Native app (iOS/Android) |
 | 6.0 | 2026-12-05 | **Native app — meedoen en transacties (traject 8, TO 9.3):** §14a uitgebreid met Deelnemer, Storten, Betaling, Afmelden, Pot sluiten en Eindafrekening in de app; verwijzingen naar de webversie uit de app verwijderd; idempotente stortingen en betalingen; voorlezen van meldingen op iOS. Besluit vastgelegd: app wordt hoofdversie, web later afgeslankt tot potje-links (na store-lancering). **Web:** geen functionele wijziging (transactieregels en snelkeuzebedragen uit `shared/`). | Native app (iOS/Android) |
 | 5.9 | 2026-12-05 | **Native app — eerste versie (traject 7, TO 9.2):** nieuwe §14a. Schermen Aanmaken (volledig) en Overzicht (alleen lezen, live) in een Expo/React Native-app voor iOS en Android, te testen via Expo Go. Delen via het native deelmenu met een vaste link op digipotapp.nl; omlaag trekken om te verversen; herladen bij terugkeer naar de voorgrond. Deelnemen, storten, betalen, afmelden, sluiten, eindafrekening en instellingen volgen later; tot dan verwijst de app naar de webversie. **Web:** geen functionele wijziging (gedeelde foutclassificatie en realtime-verwerking verplaatst naar `shared/`). | Native app (iOS/Android) |
 | 5.8 | 2026-12-05 | **Geen functionele wijziging (TO 9.1):** de gebruiksstatistiek (PostHog) haalt geen externe configuratie meer op. Voor gebruikers verandert niets; er verschijnt geen foutmelding meer in de browserconsole. Privacy: PostHog kan nu ook vanuit de projectinstellingen geen extra meetfuncties meer inschakelen. | Bugfix CSP-conflict |

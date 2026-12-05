@@ -13,6 +13,7 @@ import { logFout } from '../utils/logFout'
 import { logMelding } from '../utils/logMelding'
 import Knop from '../componenten/Knop'
 import Kaart from '../componenten/Kaart'
+import Tandwiel from '../componenten/Tandwiel'
 import Foutmelding from '../componenten/Foutmelding'
 import SheetBetaling from '../sheets/SheetBetaling'
 import SheetAfmelden from '../sheets/SheetAfmelden'
@@ -103,7 +104,10 @@ export default function SchermOverzicht({
         refreshControl={<RefreshControl refreshing={verversen} onRefresh={herlaad} tintColor={kleuren.groen700} />}
       >
         <Kaart>
-          <Text style={stijlen.titel} accessibilityRole="header">{potje?.naam}</Text>
+          <View style={stijlen.kopRij}>
+            <Text style={stijlen.titel} accessibilityRole="header">{potje?.naam}</Text>
+            <Tandwiel />
+          </View>
           <Text style={stijlen.saldo}>{fmt(saldi.potSaldo)} in de pot</Text>
           {actieveDeelnemers.length > 1 && (
             <Text style={stijlen.gemiddelde}>{fmt(gemiddelde)} gemiddeld per persoon</Text>
@@ -216,7 +220,8 @@ const stijlen = StyleSheet.create({
   vul: { flex: 1 },
   banner: { backgroundColor: kleuren.rood, paddingVertical: 10, paddingHorizontal: 16 },
   bannerTekst: { color: kleuren.wit, fontSize: 15, textAlign: 'center' },
-  titel: { fontSize: 26, fontWeight: '700', color: kleuren.grijs900 },
+  kopRij: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  titel: { flexShrink: 1, fontSize: 26, fontWeight: '700', color: kleuren.grijs900 },
   saldo: { fontSize: 17, color: kleuren.grijs600, marginTop: 4 },
   gemiddelde: { fontSize: 15, color: kleuren.grijs600, marginTop: 2 },
   kop: { fontSize: 18, fontWeight: '600', color: kleuren.grijs900, marginBottom: 8 },

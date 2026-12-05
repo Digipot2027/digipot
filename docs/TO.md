@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.3
+**Versie:** 9.4
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -81,6 +81,7 @@ pg_cron (in Supabase DB)
 | UUID | expo-crypto (`randomUUID`) | ~58.0 |
 | Foutlogging | `@sentry/react-native` | ~8.28 |
 | Analytics | `posthog-react-native` | ^5.0 |
+| Iconen | `@expo/vector-icons` (Ionicons) | ^15.0 |
 | Backend-client | `@supabase/supabase-js` | ^2.104 |
 | Testen (unit) | Vitest (Node, native modules gemockt) | ^5.1 |
 
@@ -142,6 +143,7 @@ digipot/
 │   │   ├── foutClassificatie.js    ← naarError, bepaalFoutCode, isGebruikersFout (TO 9.2)
 │   │   ├── realtimeReducers.js     ← dedup/sortering realtime-events (TO 9.2)
 │   │   ├── transactieRegels.js     ← controleerTransactie, meldingVoorTransactieCode, isIdempotentieDuplicaat (TO 9.3)
+│   │   ├── mijnPotjes.js           ← verrijkMijnPotjes (saldo / mijn verrekening voor S2/S3, TO 9.4)
 │   │   ├── requestTimeout.js
 │   │   ├── tijdUtils.js
 │   │   ├── valideer.js
@@ -167,12 +169,12 @@ digipot/
     ├── vitest.config.mjs     ← Node, native modules gemockt
     ├── test/                 ← unit tests platformlaag
     └── src/
-        ├── app/              ← Expo Router-routes: _layout, index (Aanmaken), potje/[id]/index (SchermPotje), potje/[id]/storten, +not-found
-        ├── schermen/         ← SchermAanmaken, SchermPotje (kiest Deelnemer/Overzicht/Eindafrekening), SchermDeelnemer, SchermOverzicht, SchermStorten, SchermEindafrekening, SchermOngeldigeLink
+        ├── app/              ← Expo Router-routes: _layout, index (Aanmaken), potje/[id]/index (SchermPotje), potje/[id]/storten, instellingen/{index,open,gesloten,profiel}, +not-found
+        ├── schermen/         ← SchermAanmaken, SchermPotje (kiest Deelnemer/Overzicht/Eindafrekening), SchermDeelnemer, SchermOverzicht, SchermStorten, SchermEindafrekening, SchermOngeldigeLink, SchermInstellingen, SchermMijnPotjes (S2/S3), SchermProfiel
         ├── sheets/           ← SheetBetaling, SheetAfmelden, SheetSluiten (bottom sheets)
         ├── acties/           ← potjeActies: deelnemen, registreerTransactie, sluitPotje, meldAf (pure async, Supabase geïnjecteerd)
-        ├── componenten/      ← Knop, Kaart, Melding, Foutmelding, Toast, BottomSheet, Laden
-        ├── hooks/            ← usePotje (lezen + realtime), useAankondiging (VoiceOver)
+        ├── componenten/      ← Knop, Kaart, Melding, Foutmelding, Toast, BottomSheet, Laden, Kop, Tandwiel, NavRij
+        ├── hooks/            ← usePotje (lezen + realtime), useMijnPotjes (S2/S3), useAankondiging (VoiceOver)
         ├── config/omgeving.js← leest extra via expo-constants
         ├── utils/            ← platformlaag: storage, deviceId, logFout, logMelding, posthogConfig, sentry, deelLink, openTikkie, potjeIdUitRoute
         ├── supabaseClient.js
@@ -221,6 +223,8 @@ Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`,
 | `registreerTransactie` | `controleerTransactie` (shared) vóór de insert, incl. `POTJE_GESLOTEN`. Insert met `idempotency_key`; een fout op `transacties_idempotency_key_unique` telt als succes (`{ dubbel: true }`). Eén sleutel per bedrag-keuze; nieuwe sleutel na succes of ander bedrag. Web gebruikt nog een nieuwe sleutel per klik (SCHULD I6). |
 | `sluitPotje` | Alleen voor een actieve deelnemer; `update … eq(id) eq(status,'open')`. |
 | `meldAf` | `update … select().maybeSingle()`; `null` als het record weg is. Afmelden zonder storting is in de UI uitgeschakeld en in de DB geblokkeerd. |
+
+**Instellingen (TO 9.4):** routes `instellingen/index|open|gesloten|profiel`. Tandwiel (`@expo/vector-icons` Ionicons `settings-outline`) op Aanmaken, Overzicht en Eindafrekening, conform de schermtabel in CLAUDE.md. `useMijnPotjes` (app) zoekt eigen deelnemers met `eq('user_id', auth.uid())` — dezelfde sleutel als RLS en de deelnemerherkenning — en verrijkt via `@digipot/shared/mijnPotjes`. Geen realtime: herladen bij focus (`useFocusEffect`) en pull-to-refresh. Profielnaam onder `PROFIEL_NAAM_KEY` in SecureStore; Deelnemer leest hem bij openen. Geen `TEKSTGROOTTE_KEY` in de app: React Native schaalt tekst met de systeeminstelling (`allowFontScaling`, standaard aan); S4 linkt naar `Linking.openSettings()`.
 
 **Navigatie (TO 9.3):** `potje/[id]/index` rendert `SchermPotje`, dat net als web `PaginaPotje` kiest: gesloten → Eindafrekening, geen deelnemer → Deelnemer, anders Overzicht. Na deelnemen `router.push('/potje/<id>/storten')`; na een storting `router.back()`. Storten heeft een eigen `usePotje`; het Overzicht eronder blijft live via zijn eigen kanaal. Wordt het potje gesloten terwijl Storten open is, dan `router.replace` naar het potje (Eindafrekening). `potjeIdUitRoute()` valideert het ID op beide routes.
 
@@ -301,9 +305,9 @@ Alle events bevatten minimaal `{ component: '<naam>' }`. Events uit de app bevat
 
 **Unit/regressie:** Vitest + @testing-library/react + @testing-library/jest-dom, jsdom-omgeving.
 **E2e:** Playwright tegen lokale dev-server. `web/vite.config.js` sluit `e2e/**` uit van Vitest.
-**Drie testsuites:** `shared/` (Node, 19 bestanden / 372 tests), `web/` (jsdom, 43 bestanden / 578 tests) en `app/` (Node, native modules gemockt, 11 bestanden / 92 tests). `npm run test:run` in de root draait alle drie. Totaal 1042 tests (TO 9.3: +16 shared, +28 app; web ongewijzigd).
+**Drie testsuites:** `shared/` (Node, 20 bestanden / 377 tests), `web/` (jsdom, 43 bestanden / 578 tests) en `app/` (Node, native modules gemockt, 11 bestanden / 92 tests). `npm run test:run` in de root draait alle drie. Totaal 1047 tests (TO 9.4: +5 shared voor `mijnPotjes`; web en app ongewijzigd in aantal).
 
-**App — wat wel en niet met unit tests:** gedekt is de platformlaag (opslag incl. crash tijdens schrijven, device-ID, foutrouting, PII-vrije events, privacy-opties PostHog/Sentry, deellink iOS/Android/annuleren/ongeldig ID) en de config-allowlist (service_role nooit in de bundle). Sinds TO 9.3 ook de schrijfacties (`potjeActies`: sessie-eis, regelchecks vóór insert, idempotentie, sluiten alleen open en actief, afmelden), `openTikkie` en `potjeIdUitRoute`. Niet met unit tests gedekt: schermen en sheets (`Scherm*`, `Sheet*`) en `usePotje` (app). Reden: renderen vraagt een React Native-runtime (jest-expo) en de hook hangt aan Supabase Realtime; de logica erin (validatie, saldi, reducers, foutclassificatie) is al gedekt in `shared/`. Alternatief: e2e met Maestro op simulator/toestel in een volgend traject (SCHULD I1); tot dan handmatige test via Expo Go.
+**App — wat wel en niet met unit tests:** gedekt is de platformlaag (opslag incl. crash tijdens schrijven, device-ID, foutrouting, PII-vrije events, privacy-opties PostHog/Sentry, deellink iOS/Android/annuleren/ongeldig ID) en de config-allowlist (service_role nooit in de bundle). Sinds TO 9.3 ook de schrijfacties (`potjeActies`: sessie-eis, regelchecks vóór insert, idempotentie, sluiten alleen open en actief, afmelden), `openTikkie` en `potjeIdUitRoute`. Niet met unit tests gedekt: schermen en sheets (`Scherm*`, `Sheet*`), `usePotje` en `useMijnPotjes` (app) — de verrijking zelf is gedekt in `shared/`. Reden: renderen vraagt een React Native-runtime (jest-expo) en de hook hangt aan Supabase Realtime; de logica erin (validatie, saldi, reducers, foutclassificatie) is al gedekt in `shared/`. Alternatief: e2e met Maestro op simulator/toestel in een volgend traject (SCHULD I1); tot dan handmatige test via Expo Go.
 
 ### Teststrategie
 
@@ -311,7 +315,7 @@ Business logic en pure functies via unit tests — geen Supabase-mock, geen comp
 E2e-tests draaien tegen echte Supabase met `[E2E]`-prefix en cleanup via `afterEach`.
 Testprioriteit op basis van risico, niet op regelcoverage.
 
-### Unit/regressie — 1042 tests (shared 372, web 578, app 92)
+### Unit/regressie — 1047 tests (shared 377, web 578, app 92)
 
 | Categorie | Wat gedekt |
 |---|---|
@@ -543,6 +547,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.4 | 2026-12-05 | **Traject 9 — Instellingen in de app:** S1–S4 (routes `instellingen/*`), tandwiel op schermen 1, 4 en 5, `useMijnPotjes` (app) op `user_id`, `@digipot/shared/mijnPotjes` (nieuw, 5 tests), profielnaam vult Deelnemer vooraf in, tekstgrootte via systeeminstelling. Nieuwe dependency `@expo/vector-icons`. Bevinding web: naam-zoeken in `useMijnPotjes` toont potjes van naamgenoten (SCHULD I7). | Native app (iOS/Android) |
 | 9.3 | 2026-12-05 | **Traject 8 — meedoen en transacties in de app:** routes `potje/[id]/index` (SchermPotje → Deelnemer/Overzicht/Eindafrekening) en `potje/[id]/storten`; sheets Betaling, Afmelden, Pot sluiten; Eindafrekening met `openTikkie`. Schrijfacties in `app/src/acties/potjeActies.js` (getest met nep-Supabase). Idempotente stortingen en betalingen (één sleutel per bedrag-keuze, duplicaat op `transacties_idempotency_key_unique` = succes). VoiceOver-aankondigingen via `useAankondiging` (iOS kent geen live regions). Verwijzingen naar de webversie uit de app verwijderd. **Shared:** `transactieRegels` (nieuw), `SNELBEDRAGEN` in constants. **Web:** `usePotjeActies.handleTransactie` gebruikt `controleerTransactie` (zelfde fouten), `PaginaStorten` gebruikt `SNELBEDRAGEN`; geen gedragswijziging. 1042 tests. | Native app (iOS/Android) |
 | 9.2 | 2026-12-05 | **Native app — eerste versie (traject 7):** nieuwe workspace `app/` (`@digipot/app`, Expo SDK 58, Expo Router, React Native 0.88). Platformlaag met web-interface (§3a): Keychain/Keystore-opslag incl. sessie in delen met generatiewissel, Sentry React Native, PostHog RN met web-privacy + `persistence: memory`, native deelmenu met vaste link op digipotapp.nl. Schermen Aanmaken en Overzicht (lezen + realtime, pull-to-refresh, herladen bij voorgrond). Bundle ID / package `nl.digipotapp.app`. `app.config.js` met allowlist voor publieke config (service_role kan nooit in de bundle). **Shared:** `foutClassificatie`, `realtimeReducers` (verplaatst uit web, gedrag ongewijzigd) en `deelUrl` (nieuw). **Web:** `logFout` en `usePotje` gebruiken de gedeelde modules; `react`/`react-dom` exact 19.3.0 (één React-kopie in de monorepo). ESLint-blok en patronen-scan voor `app/`; `test:run` draait drie suites (998 tests). | Native app (iOS/Android) |
 | 9.1 | 2026-12-05 | **H2 afgelost — PostHog remote config botste met CSP (traject 6):** sinds posthog-js 1.457 (TO 8.10) vroeg de SDK bij elke paginalading `https://eu-assets.i.posthog.com/array/<token>/config` op; de CSP blokkeerde dat → console-fout op elke pagina. Opgelost zonder de CSP te verruimen: PostHog-config verhuisd naar `web/src/utils/posthogConfig.js` met `advanced_disable_flags: true` (geen remote config/flags) en `disable_external_dependency_loading: true` (geen extra scripts). `main.jsx` gebruikt `bouwPosthogConfig()`. Nieuwe test `posthogConfig.test.js` (PH-01 t/m PH-04). Netwerkgedrag van de SDK is niet unit-testbaar (posthog.init initialiseert niet in jsdom); verificatie na deploy in echte browser. Daarnaast: GitHub-workflow *Dagelijkse health check* stond uitgeschakeld en is weer geactiveerd. §17a bijgewerkt. | Console-fout op productie na TO 8.10 |

@@ -190,7 +190,7 @@ Het tandwiel staat rechtsboven op scherm 1 (Aanmaken) en scherm 4 (Overzicht). K
 
 | # | Schermnaam | Component | Route |
 |---|---|---|---|
-| S1 | **Instellingen** | `PaginaInstellingen` *(nieuw)* | `/instellingen` |
+| S1 | **Instellingen** | `PaginaInstellingen` (web), `SchermInstellingen` (app) | `/instellingen` |
 | S2 | **Open potjes** | `PaginaOpenPotjes` *(nieuw)* | `/instellingen/open` |
 | S3 | **Gesloten potjes** | `PaginaGeslotenPotjes` *(nieuw)* | `/instellingen/gesloten` |
 | S4 | **Profiel** | `PaginaProfiel` *(nieuw)* | `/instellingen/profiel` |
