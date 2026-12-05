@@ -101,7 +101,7 @@ export default function SchermOverzicht({
       )}
       <ScrollView
         contentContainerStyle={stijlen.inhoud}
-        refreshControl={<RefreshControl refreshing={verversen} onRefresh={herlaad} tintColor={kleuren.groen700} />}
+        refreshControl={<RefreshControl refreshing={verversen} onRefresh={herlaad} tintColor={kleuren.accent} />}
       >
         <Kaart>
           <View style={stijlen.kopRij}>

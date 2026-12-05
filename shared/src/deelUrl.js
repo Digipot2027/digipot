@@ -14,6 +14,12 @@ import { UUID_V4_PATROON } from './constants'
 /** Productie-URL van de webversie (zonder slash aan het eind). */
 export const PRODUCTIE_URL = 'https://digipotapp.nl'
 
+/** Privacyverklaring (vereist door App Store en Google Play). */
+export const PRIVACY_URL = `${PRODUCTIE_URL}/privacy`
+
+/** Supportpagina (vereist door de App Store). */
+export const SUPPORT_URL = `${PRODUCTIE_URL}/support`
+
 /**
  * Bouwt de publieke link naar een potje.
  *

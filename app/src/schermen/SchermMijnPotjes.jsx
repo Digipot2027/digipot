@@ -63,7 +63,7 @@ export default function SchermMijnPotjes({ status }) {
         contentContainerStyle={stijlen.inhoud}
         data={potjes}
         keyExtractor={p => p.id}
-        refreshControl={<RefreshControl refreshing={verversen} onRefresh={herlaad} tintColor={kleuren.groen700} />}
+        refreshControl={<RefreshControl refreshing={verversen} onRefresh={herlaad} tintColor={kleuren.accent} />}
         ListHeaderComponent={fout ? <Foutmelding>{fout}</Foutmelding> : null}
         ListEmptyComponent={fout ? null : (
           <Kaart>

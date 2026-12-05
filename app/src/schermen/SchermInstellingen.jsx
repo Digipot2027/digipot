@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react'
-import { Text, StyleSheet, ScrollView } from 'react-native'
+import { Text, StyleSheet, ScrollView, Linking } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter, useFocusEffect } from 'expo-router'
 import Constants from 'expo-constants'
 import { PROFIEL_NAAM_KEY } from '@digipot/shared/constants'
+import { PRIVACY_URL, SUPPORT_URL } from '@digipot/shared/deelUrl'
 import { getItem } from '../utils/storage'
 import Kop from '../componenten/Kop'
 import Kaart from '../componenten/Kaart'
@@ -29,6 +30,14 @@ export default function SchermInstellingen() {
           <NavRij icoon="person-outline" titel="Profiel"
             sub={profielNaam ? `Naam: ${profielNaam}` : 'Nog geen naam ingesteld'}
             onPress={() => router.push('/instellingen/profiel')} laatste />
+        </Kaart>
+        <Kaart>
+          <NavRij icoon="shield-checkmark-outline" titel="Privacyverklaring"
+            sub="Welke gegevens Digipot gebruikt" onPress={() => Linking.openURL(PRIVACY_URL)}
+            toegankelijkLabel="Privacyverklaring, opent in de browser" />
+          <NavRij icoon="help-circle-outline" titel="Hulp en contact"
+            sub="Vragen of problemen melden" onPress={() => Linking.openURL(SUPPORT_URL)}
+            toegankelijkLabel="Hulp en contact, opent in de browser" laatste />
         </Kaart>
         <Text style={stijlen.versie}>Digipot {Constants.expoConfig?.version ?? ''}</Text>
       </ScrollView>

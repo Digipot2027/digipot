@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.5
+**Versie:** 9.6
 **Datum:** 2026-12-05
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -82,6 +82,7 @@ pg_cron (in Supabase DB)
 | Foutlogging | `@sentry/react-native` | ~8.28 |
 | Analytics | `posthog-react-native` | ^5.0 |
 | Iconen | `@expo/vector-icons` (Ionicons) | ^15.0 |
+| Splash | `expo-splash-screen` | ~58.0 |
 | Backend-client | `@supabase/supabase-js` | ^2.104 |
 | Testen (unit) | Vitest (Node, native modules gemockt) | ^5.1 |
 
@@ -226,6 +227,24 @@ Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`,
 
 **Instellingen (TO 9.4):** routes `instellingen/index|open|gesloten|profiel`. Tandwiel (`@expo/vector-icons` Ionicons `settings-outline`) op Aanmaken, Overzicht en Eindafrekening, conform de schermtabel in CLAUDE.md. `useMijnPotjes` (app) zoekt eigen deelnemers met `eq('user_id', auth.uid())` — dezelfde sleutel als RLS en de deelnemerherkenning — en verrijkt via `@digipot/shared/mijnPotjes`. Geen realtime: herladen bij focus (`useFocusEffect`) en pull-to-refresh. Profielnaam onder `PROFIEL_NAAM_KEY` in SecureStore; Deelnemer leest hem bij openen. Geen `TEKSTGROOTTE_KEY` in de app: React Native schaalt tekst met de systeeminstelling (`allowFontScaling`, standaard aan); S4 linkt naar `Linking.openSettings()`.
 
+**Store-gereed (TO 9.6):**
+
+| Onderdeel | Waar | Toelichting |
+|---|---|---|
+| Iconen | `app/assets/icon.png` (1024², geen alfa), `adaptive-icon.png` (Android-voorgrond, 64% met zachte rand), `splash-icon.png` | Afgeleid van het aangeleverde ontwerp; afgeronde hoeken verwijderd (Apple rondt zelf af). Achtergrond `#03299b` = randkleur icoon. |
+| Splash | plugin `expo-splash-screen` (~58.0.15) | Afbeelding 240 px op `#03299b`. |
+| Privacy manifest | `app/config/privacyManifest.js` → `ios.privacyManifests` | Geen tracking; required-reason-API's (UserDefaults CA92.1, FileTimestamp C617.1, SystemBootTime 35F9.1, DiskSpace E174.1); verzamelde typen Name, UserID, OtherFinancialInfo (gekoppeld, functionaliteit), CrashData, PerformanceData (niet gekoppeld), ProductInteraction (niet gekoppeld, analyse). Gelijk aan de privacylabels in `docs/STORE.md`. |
+| Export compliance | `ios.infoPlist.ITSAppUsesNonExemptEncryption: false` | Alleen standaard-HTTPS. |
+| Geen Face ID | plugin `expo-secure-store` met `faceIDPermission: false` | Voorkomt `NSFaceIDUsageDescription` zonder gebruik. |
+| Universal links / App Links | `ios.associatedDomains: applinks:digipotapp.nl`; `android.intentFilters` (https, `digipotapp.nl`, `/potje/`, `autoVerify`) | Expo Router opent `/potje/<id>` direct. Serverkant: `scripts/genereer-well-known.js` schrijft in de deploy-job `web/dist/.well-known/apple-app-site-association` en `assetlinks.json` uit de secrets `APPLE_TEAM_ID` en `ANDROID_SHA256_FINGERPRINTS` (ontbreken = overslaan); inhoud via `@digipot/shared/wellKnown` (gevalideerd, getest). `_headers` zet `Content-Type: application/json`. |
+| Sentry | plugin `@sentry/react-native/expo` (org `beekelaar`, project `digipot-app`, `https://de.sentry.io/`) + `app/metro.config.js` met `getSentryExpoConfig` | Sourcemaps bij EAS-build via EAS-secret `SENTRY_AUTH_TOKEN`. |
+| EAS | `app/eas.json` | `appVersionSource: remote`; profielen `preview` (intern, Android-APK) en `production` (`autoIncrement`); submit met App Store Connect API-sleutel en Play-service-account via omgevingsvariabelen (`$ASC_API_KEY_PATH`, `$ASC_API_KEY_ISSUER_ID`, `$ASC_API_KEY_ID`, `$GOOGLE_SERVICE_ACCOUNT_KEY_PATH`) — geen geheimen in de repo. `owner: beekelaar`; project-ID via `EAS_PROJECT_ID`. |
+| Merkkleur | `app/src/thema.js` → `accent` `#1d4ed8`, `accentLicht`, `accentRand` | Contrast: wit op accent 6,7:1; accent op accentLicht 5,5:1; rand 3,7:1. |
+| Privacy/support | `web/public/privacy.html`, `support.html`; `PRIVACY_URL`/`SUPPORT_URL` in `@digipot/shared/deelUrl` | Statisch, geen scripts (CSP ongewijzigd). Cloudflare Pages serveert ze als `/privacy` en `/support` vóór de SPA-fallback. |
+| Bewaartermijn controlelog | `supabase/migrations/20261205000000_transactielog_bewaartermijn.sql` | pg_cron 03:45 UTC verwijdert `transacties_log` > 30 dagen. **Nog niet toegepast** (SCHULD I8). |
+
+Volledige checklist, storeteksten, review-notities en privacy-/Data safety-antwoorden: `docs/STORE.md`.
+
 **Navigatie (TO 9.3):** `potje/[id]/index` rendert `SchermPotje`, dat net als web `PaginaPotje` kiest: gesloten → Eindafrekening, geen deelnemer → Deelnemer, anders Overzicht. Na deelnemen `router.push('/potje/<id>/storten')`; na een storting `router.back()`. Storten heeft een eigen `usePotje`; het Overzicht eronder blijft live via zijn eigen kanaal. Wordt het potje gesloten terwijl Storten open is, dan `router.replace` naar het potje (Eindafrekening). `potjeIdUitRoute()` valideert het ID op beide routes.
 
 **Metro / monorepo:** Expo SDK ≥ 52 configureert Metro automatisch voor npm-workspaces; `@digipot/shared` wordt via de `exports`-map (`./*` → `./src/*.js`) opgelost. Geverifieerd met `expo export --platform ios` (bundel bouwt, 2857 modules).
@@ -305,7 +324,7 @@ Alle events bevatten minimaal `{ component: '<naam>' }`. Events uit de app bevat
 
 **Unit/regressie:** Vitest + @testing-library/react + @testing-library/jest-dom, jsdom-omgeving.
 **E2e:** Playwright tegen lokale dev-server. `web/vite.config.js` sluit `e2e/**` uit van Vitest.
-**Drie testsuites:** `shared/` (Node, 20 bestanden / 377 tests), `web/` (jsdom, 43 bestanden / 578 tests) en `app/` (Node, native modules gemockt, 11 bestanden / 92 tests). `npm run test:run` in de root draait alle drie. Totaal 1047 tests (TO 9.4: +5 shared voor `mijnPotjes`; web en app ongewijzigd in aantal).
+**Drie testsuites:** `shared/` (Node, 21 bestanden / 390 tests), `web/` (jsdom, 43 bestanden / 578 tests) en `app/` (Node, native modules gemockt, 12 bestanden / 104 tests). `npm run test:run` in de root draait alle drie. Totaal 1072 tests (TO 9.6: +13 shared voor `wellKnown`/pagina-URL's, +12 app voor de store-config en het privacy manifest).
 
 **App — wat wel en niet met unit tests:** gedekt is de platformlaag (opslag incl. crash tijdens schrijven, device-ID, foutrouting, PII-vrije events, privacy-opties PostHog/Sentry, deellink iOS/Android/annuleren/ongeldig ID) en de config-allowlist (service_role nooit in de bundle). Sinds TO 9.3 ook de schrijfacties (`potjeActies`: sessie-eis, regelchecks vóór insert, idempotentie, sluiten alleen open en actief, afmelden), `openTikkie` en `potjeIdUitRoute`. Niet met unit tests gedekt: schermen en sheets (`Scherm*`, `Sheet*`), `usePotje` en `useMijnPotjes` (app) — de verrijking zelf is gedekt in `shared/`. Reden: renderen vraagt een React Native-runtime (jest-expo) en de hook hangt aan Supabase Realtime; de logica erin (validatie, saldi, reducers, foutclassificatie) is al gedekt in `shared/`. Alternatief: e2e met Maestro op simulator/toestel in een volgend traject (SCHULD I1); tot dan handmatige test via Expo Go.
 
@@ -315,7 +334,7 @@ Business logic en pure functies via unit tests — geen Supabase-mock, geen comp
 E2e-tests draaien tegen echte Supabase met `[E2E]`-prefix en cleanup via `afterEach`.
 Testprioriteit op basis van risico, niet op regelcoverage.
 
-### Unit/regressie — 1047 tests (shared 377, web 578, app 92)
+### Unit/regressie — 1072 tests (shared 390, web 578, app 104)
 
 | Categorie | Wat gedekt |
 |---|---|
@@ -549,6 +568,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.6 | 2026-12-05 | **Traject 10 — store-gereed:** iconen en splash, privacy manifest, export compliance, geen Face ID, universal links / App Links (app-config + `.well-known` uit secrets via `@digipot/shared/wellKnown` en `scripts/genereer-well-known.js` in de deploy-job), Sentry-plugin + Metro-config, `eas.json`, merkkleur blauw, privacy- en supportpagina, migratie bewaartermijn `transacties_log` (nog niet toegepast). `docs/STORE.md` nieuw. | Publicatie App Store / Google Play |
 | 9.5 | 2026-12-05 | **Dagelijkse kwetsbaarhedencheck:** nieuwe workflow `beveiliging.yml` (npm audit, faalt bij high/critical) met job die de geplande workflows actief houdt. | Wens eigenaar; voorkomt herhaling H4 |
 | 9.4 | 2026-12-05 | **Traject 9 — Instellingen in de app:** S1–S4 (routes `instellingen/*`), tandwiel op schermen 1, 4 en 5, `useMijnPotjes` (app) op `user_id`, `@digipot/shared/mijnPotjes` (nieuw, 5 tests), profielnaam vult Deelnemer vooraf in, tekstgrootte via systeeminstelling. Nieuwe dependency `@expo/vector-icons`. Bevinding web: naam-zoeken in `useMijnPotjes` toont potjes van naamgenoten (SCHULD I7). | Native app (iOS/Android) |
 | 9.3 | 2026-12-05 | **Traject 8 — meedoen en transacties in de app:** routes `potje/[id]/index` (SchermPotje → Deelnemer/Overzicht/Eindafrekening) en `potje/[id]/storten`; sheets Betaling, Afmelden, Pot sluiten; Eindafrekening met `openTikkie`. Schrijfacties in `app/src/acties/potjeActies.js` (getest met nep-Supabase). Idempotente stortingen en betalingen (één sleutel per bedrag-keuze, duplicaat op `transacties_idempotency_key_unique` = succes). VoiceOver-aankondigingen via `useAankondiging` (iOS kent geen live regions). Verwijzingen naar de webversie uit de app verwijderd. **Shared:** `transactieRegels` (nieuw), `SNELBEDRAGEN` in constants. **Web:** `usePotjeActies.handleTransactie` gebruikt `controleerTransactie` (zelfde fouten), `PaginaStorten` gebruikt `SNELBEDRAGEN`; geen gedragswijziging. 1042 tests. | Native app (iOS/Android) |
