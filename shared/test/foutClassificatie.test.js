@@ -29,6 +29,9 @@ describe('bepaalFoutCode', () => {
   it.each([
     ['SALDO_TE_LAAG', 'SALDO_TE_LAAG'],
     ['NIET_ACTIEF', 'NIET_ACTIEF'],
+    ['NIET_GESTORT: afmelden kan pas na een storting', 'NIET_GESTORT'],
+    ['POTJE_GESLOTEN: afmelden kan alleen in een open potje', 'POTJE_GESLOTEN'],
+    ['duplicate key value violates unique constraint "deelnemers_potje_id_user_id_key"', 'DUPLICATE_DEELNEMER'],
     ['REQUEST_TIMEOUT', 'REQUEST_TIMEOUT'],
     ['duplicate key value violates unique constraint "deelnemers_potje_id_naam"', 'DUPLICATE_NAAM'],
     ['duplicate key value violates unique constraint "deelnemers_potje_id_device"', 'DUPLICATE_DEVICE'],
@@ -53,7 +56,7 @@ describe('bepaalFoutCode', () => {
 
 describe('isGebruikersFout', () => {
   it.each([
-    'SALDO_TE_LAAG', 'NIET_ACTIEF', 'REQUEST_TIMEOUT', 'duplicate key x', 'PGRST116',
+    'SALDO_TE_LAAG', 'NIET_ACTIEF', 'NIET_GESTORT', 'POTJE_GESLOTEN', 'REQUEST_TIMEOUT', 'duplicate key x', 'PGRST116',
     'row-level security', 'JSON object requested, multiple (or no) rows returned',
     'Cannot coerce the result to a single JSON object',
   ])('"%s" is een gebruikersfout (niet naar Sentry)', bericht => {

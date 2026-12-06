@@ -8,7 +8,7 @@
  *   Als gebruikGedeeldeUser = true (default): koppelt de gedeelde userId.
  *   Als gebruikGedeeldeUser = false: maakt een deelnemer zonder user_id (null).
  *   Dit is nodig voor tests die meerdere deelnemers per potje aanmaken —
- *   de partial unique index staat maar één deelnemer per userId per potje toe.
+ *   de partiële unieke index (potje_id, user_id) staat maar één deelnemer per userId per potje toe.
  */
 
 import { createClient } from '@supabase/supabase-js'
@@ -89,6 +89,23 @@ export async function maakDeelnemer(supabase, potjeId, naam, deviceId, gebruikGe
   if (error) throw new Error(`maakDeelnemer mislukt: ${error.message}`)
 
   return { deelnemer: data, session, deviceId }
+}
+
+/**
+ * Anon-client met de gedeelde sessie geladen — rechtstreeks tegen de API,
+ * zoals een aanvaller met een geldige anonieme sessie dat zou doen.
+ * Gebruikt door de security-specs (PW-15).
+ */
+export async function maakSessieClient() {
+  const { session } = laadGedeeldeSessie()
+  const client = createClient(SUPABASE_URL, ANON_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+  await client.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+  })
+  return client
 }
 
 export async function setAuthInBrowser(page, session) {

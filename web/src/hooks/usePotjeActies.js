@@ -8,6 +8,7 @@ import { berekenSaldi, heeftGestort } from '@digipot/shared/berekenSaldi'
 import { formatBedrag } from '@digipot/shared/formatBedrag'
 import { STANDAARD_VALUTA } from '@digipot/shared/constants'
 import { controleerTransactie } from '@digipot/shared/transactieRegels'
+import { sluitPotjeInDatabase, meldAfInDatabase } from '@digipot/shared/potjeSchrijfacties'
 
 /**
  * usePotjeActies — alle schrijf-acties voor één potje.
@@ -18,6 +19,8 @@ import { controleerTransactie } from '@digipot/shared/transactieRegels'
  * Fase 4 (2026-04-25): device_id volledig verwijderd uit handleDeelnemen.
  * D21 afgelost (2026-04-26): device_id kolom nullable, INSERT zonder device_id.
  * UX (2026-04-26): undo-functionaliteit verwijderd.
+ * Traject 12 (2026-12-06): sluiten en afmelden via de RPC's sluit_potje en
+ * meld_af (@digipot/shared/potjeSchrijfacties); de database zet de tijd.
  */
 
 export function usePotjeActies({
@@ -96,16 +99,7 @@ export function usePotjeActies({
   const handleSluiten = useCallback(async () => {
     if (!deelnemer?.id) throw new Error('DEELNEMER_ONTBREEKT')
 
-    const { error } = await metTimeout(supabase
-      .from('potjes')
-      .update({
-        status: 'gesloten',
-        gesloten_op: new Date().toISOString(),
-        gesloten_door: deelnemer.id,
-      })
-      .eq('id', potjeId)
-      .eq('status', 'open'))
-    if (error) throw error
+    await sluitPotjeInDatabase(supabase, potjeId)
     logMelding('succes_potje_gesloten', { component: 'usePotjeActies' })
     setModaal(null)
   }, [potjeId, deelnemer, setModaal])
@@ -124,13 +118,7 @@ export function usePotjeActies({
 
     setAfmeldenLaden(true)
     try {
-      const { data, error } = await metTimeout(supabase
-        .from('deelnemers')
-        .update({ actief: false, afgemeld_op: new Date().toISOString() })
-        .eq('id', deelnemer.id)
-        .select()
-        .maybeSingle())
-      if (error) throw error
+      const data = await meldAfInDatabase(supabase, deelnemer.id)
 
       if (!data) {
         toonToast('Afmelden mislukt. Je deelnemersprofiel is niet meer beschikbaar.', 'fout')

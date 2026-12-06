@@ -1,7 +1,7 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.18
-**Datum:** 2026-12-05
+**Versie:** 1.19
+**Datum:** 2026-12-06
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
 
@@ -477,7 +477,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Laag |
-| **Status** | 🔴 Open (SEC-A10) |
+| **Status** | ✅ Afgelost (traject 12, 2026-12-06): directe UPDATE op `deelnemers` is ingetrokken; afmelden via RPC `meld_af` kan maar één keer per deelnemer |
 | **Omschrijving** | Onbeperkt afmelden → realtime-broadcast spam naar abonnees op het kanaal. |
 | **Oplossing** | Rate-limit op `deelnemers_update`: max 30 updates per minuut per `auth.uid()`. |
 
@@ -674,6 +674,33 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Omschrijving** | E7 (open SELECT) is eerder geaccepteerd. Met een app in de stores verandert de context: wie de publieke anon key uit de app haalt, kan álle potjes met namen en bedragen opvragen, niet alleen die waarvan hij de link heeft. De privacyverklaring formuleert het daarom voorzichtig ("iedereen met de link"), maar de techniek is ruimer. |
 | **Richting** | SELECT beperken tot potjes waarvan je het ID opvraagt (bijv. RPC `haal_potje(id)` of RLS die een lijst-query zonder `id`-filter weigert) en tot eigen deelnemers voor lijsten. Vóór of kort na de lancering. |
 
+### I11 — Schrijfrechten: deelnemer kan de eindafrekening sturen
+
+| | |
+|---|---|
+| **Ernst** | Hoog |
+| **Status** | 🟡 In uitvoering (traject 12): stap A (RPC's) en code klaar; stap B (rechten intrekken) na deploy |
+| **Omschrijving** | UPDATE op `potjes` en `deelnemers` stond voor anon/authenticated op alle kolommen open. Wie sloot, koos zelf `gesloten_op`/`gesloten_door`; een deelnemer kon ook ná sluiting `actief`, `afgemeld_op`, `aangemaakt_op` en `potje_id` van zijn eigen record wijzigen. Daarmee verschuift `wasActiefOp()` en dus ieders verrekening; ook heractivatie en verhuizen naar een (gesloten) potje waren mogelijk. "Afmelden alleen na storten" werd alleen in de UI afgedwongen. Gevonden in de review van 2026-12-05. |
+| **Oplossing** | RPC's `sluit_potje(p_potje_id)` en `meld_af(p_deelnemer_id)` (SECURITY DEFINER) dwingen de regels af en zetten de tijd met `now()`; UPDATE op beide tabellen ingetrokken. Migraties `20261206000000` (A) en `20261206000100` (B). |
+
+### I12 — DELETE op transacties na verwijderen undo
+
+| | |
+|---|---|
+| **Ernst** | Hoog |
+| **Status** | 🟡 In uitvoering (traject 12, stap B) |
+| **Omschrijving** | Undo is op 2026-04-26 uit de UI gehaald, maar grant en policy `transacties_delete` bleven bestaan. De saldotrigger (V2) werkt alleen bij INSERT: een eigen storting verwijderen ná een betaling liet het potje negatief achter en verlaagde de eigen inleg (en dus het eigen aandeel) naar nul. |
+| **Oplossing** | DELETE-grant en -policy ingetrokken (migratie `20261206000100`). Transacties zijn nu onveranderlijk. |
+
+### I13 — INSERT op alle kolommen
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | 🟡 In uitvoering (traject 12, stap B) |
+| **Omschrijving** | De client kon `aangemaakt_op` meesturen; met een datum in het verleden telt een transactie niet mee in de rate-limit (laatste minuut) — en bij `deelnemers` stuurde dat `wasActiefOp()`, net als `actief`/`afgemeld_op`. (De review noemde ook een ontbrekende unieke deelnemer per sessie; die bestaat al als partiële index `deelnemers_potje_id_user_id_key` sinds fase 2 — bevinding vervallen, bevestigd door e2e T12-E6.) |
+| **Oplossing** | INSERT-grants op kolomniveau: `potjes (id, naam, status, valuta)`, `deelnemers (id, potje_id, naam, user_id)`, `transacties (potje_id, deelnemer_id, type, bedrag, idempotency_key)`. Migratie `20261206000100`. Nog open: anonieme sessies zijn gratis, dus de rate-limit per sessie blijft te omzeilen met nieuwe sessies (zie E6; captcha op anonieme aanmelding is een optie). |
+
 ---
 
 ## Overzicht
@@ -690,7 +717,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | E6 — Geen rate-limit potjes_insert | Medium | 🔴 Open |
 | E7 — Open SELECT op alle tabellen | Medium | ✅ Afgelost (traject 11) |
 | E8 — Unicode bidi in namen | Medium | 🔴 Open |
-| E9 — Geen rate-limit deelnemers_update | Laag | 🔴 Open |
+| E9 — Geen rate-limit deelnemers_update | Laag | ✅ Afgelost (traject 12: geen UPDATE meer) |
 | E10 — Referrer-Policy | Laag | 🔴 Open |
 | F1 — Geen expliciete GRANTs in migratiepad | Hoog | ✅ Afgelost |
 | G1 — SECURITY DEFINER functies aanroepbaar via REST | Hoog | ✅ Afgelost |
@@ -709,6 +736,9 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I7 — Web: Open/Gesloten potjes van naamgenoten | Medium | ✅ Afgelost (via I9: RLS toont alleen eigen potjes) |
 | I8 — Bewaartermijn transacties_log | Medium | ✅ Afgelost (toegepast 2026-12-05) |
 | I9 — Alle potjes opvraagbaar via publieke API | Medium | ✅ Afgelost |
+| I11 — Schrijfrechten: eindafrekening te sturen | Hoog | 🟡 In uitvoering (traject 12) |
+| I12 — DELETE op transacties | Hoog | 🟡 In uitvoering (traject 12) |
+| I13 — INSERT op alle kolommen | Medium | 🟡 In uitvoering (traject 12) |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -739,3 +769,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.16 | 2026-12-05 | Traject 10: I3 afgelost; I8 (bewaartermijn controlelog, oplossing klaar) en I9 (alle potjes opvraagbaar) toegevoegd. |
 | 1.17 | 2026-12-05 | I8 afgelost (migratie toegepast). I9 in uitvoering (traject 11, stap A toegepast). |
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
+| 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |

@@ -18,6 +18,20 @@ export function vertaalFout(error) {
   if (bericht.includes('duplicate key') && bericht.includes('deelnemers_potje_id_device'))
     return 'Je lijkt al mee te doen. Kies je naam om verder te gaan.'
 
+  // Traject 12: één deelnemer per sessie per potje (UNIQUE potje_id, user_id)
+  if (bericht.includes('duplicate key') && bericht.includes('deelnemers_potje_id_user_id'))
+    return 'Je doet al mee aan dit potje. Ververs de pagina.'
+
+  // Traject 12: foutcodes van de RPC's sluit_potje en meld_af
+  if (bericht.includes('NIET_GESTORT'))
+    return 'Je kunt je pas afmelden als je hebt gestort.'
+
+  if (bericht.includes('NIET_ACTIEF'))
+    return 'Je bent afgemeld en kunt dit potje niet meer wijzigen.'
+
+  if (bericht.includes('POTJE_GESLOTEN'))
+    return 'Dit potje is al gesloten en kan niet meer worden gewijzigd.'
+
   if (bericht.includes('potjes') && bericht.includes('gesloten'))
     return 'Dit potje is al gesloten en kan niet meer worden gewijzigd.'
 

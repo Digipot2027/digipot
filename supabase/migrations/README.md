@@ -23,6 +23,18 @@ Alle databasemigraties voor Digipot, geordend op tijdstempel (Supabase CLI-conve
 | `20260426000100_sec_a2_deelnemers_insert_eigenaar_check.sql` | ✅ Actief | SEC-A2: `deelnemers_insert` met `user_id = auth.uid()` eigenaarcheck |
 | `20260427000000_is_mijn_deelnemer_function.sql` | ✅ Actief | SEC-A3: helper-functie `is_mijn_deelnemer()` — Fase 4 definitief |
 | `20260427000100_rls_fase4_consolidatie.sql` | ✅ Actief | SEC-A3: volledige RLS-policy-set Fase 4 — vervangt alle obsolete migraties |
+| `20260514000000_healthcheck_cleanup.sql` | ✅ Actief | Dagelijks opruimen van `__healthcheck__`-potjes |
+| `20260530000000_data_api_grants.sql` | ✅ Actief | Expliciete Data API-grants (aangescherpt in traject 12) |
+| `20260530000100_drop_push_subscriptions.sql` | ✅ Actief | Tabel `push_subscriptions` verwijderd |
+| `20260614000000_revoke_execute_security_definer_functies.sql` | ✅ Actief | EXECUTE op SECURITY DEFINER-functies ingetrokken |
+| `20260614000100_revoke_public_execute_security_definer_functies.sql` | ✅ Actief | Idem voor PUBLIC |
+| `20261205000000_transactielog_bewaartermijn.sql` | ✅ Actief | I8: `transacties_log` na 30 dagen opruimen |
+| `20261205000100_potjes_afschermen_a_hulpfuncties.sql` | ✅ Actief | Traject 11 A: schema `rls`, RPC `potje_voor_deelname` |
+| `20261205000200_potjes_afschermen_b_policies.sql` | ✅ Actief | Traject 11 B: lezen alleen voor deelnemers |
+| `20261205000300_potjes_afschermen_c_eigen_deelnemer.sql` | ✅ Actief | Traject 11 C: eigen deelnemer-rij altijd zichtbaar |
+| `20261205203839_anonieme_gebruikers_opruimen.sql` | ✅ Actief | I10: anonieme gebruikers zonder deelname na 30 dagen weg (bestand teruggezet in traject 12) |
+| `20261206000000_schrijfrechten_a_rpcs.sql` | ✅ Actief | Traject 12 A: RPC's `sluit_potje`, `meld_af` |
+| `20261206000100_schrijfrechten_b_rechten.sql` | ⏳ Na deploy | Traject 12 B: geen UPDATE/DELETE meer, kolomrechten op INSERT |
 
 ## Obsolete migraties
 

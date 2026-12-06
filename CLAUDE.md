@@ -128,11 +128,13 @@ Not yet covered: modal components (ModalDeelnemen, ModalTransactie, ModalAfmelde
 
 ### Supabase tables
 
-- `potjes` — pot records (`id`, `naam`, `status`, `gesloten_op`, `gesloten_door`)
-- `deelnemers` — participants (`id`, `potje_id`, `naam`, `device_id`, `aangemaakt_op`)
-- `transacties` — transactions (`id`, `potje_id`, `deelnemer_id`, `type`, `bedrag`, `aangemaakt_op`)
+- `potjes` — pot records (`id`, `naam`, `status`, `valuta`, `aangemaakt_op`, `gesloten_op`, `gesloten_door`)
+- `deelnemers` — participants (`id`, `potje_id`, `naam`, `user_id`, `actief`, `afgemeld_op`, `aangemaakt_op`; `device_id` legacy, NULL)
+- `transacties` — transactions (`id`, `potje_id`, `deelnemer_id`, `type`, `bedrag`, `idempotency_key`, `aangemaakt_op`)
 
-Key constraints: unique `(potje_id, naam)`, unique `(potje_id, device_id)`, `bedrag` between €0.01–€999.99, `naam` max 30 chars.
+Key constraints: unique `(potje_id, naam)`, unique `(potje_id, user_id)` (partiële index, `user_id IS NOT NULL`), `bedrag` between €0.01–€999.99, `naam` max 30 chars, max 20 deelnemers (trigger).
+
+**Rechten (traject 11 + 12, zie TO 9.7 en 9.10):** lezen alleen voor deelnemers (niet-deelnemers via RPC `potje_voor_deelname`). Schrijven: alleen INSERT op vaste kolommen; **geen UPDATE of DELETE** voor anon/authenticated. Sluiten via RPC `sluit_potje`, afmelden via RPC `meld_af` (`@digipot/shared/potjeSchrijfacties`); de database zet tijdstippen met `now()`. Nooit een tijdstip of status van de client vertrouwen.
 
 Supabase credentials come from `.env.local` (`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`) and are validated at startup in `web/src/supabaseClient.js`.
 
@@ -142,7 +144,7 @@ Supabase credentials come from `.env.local` (`VITE_SUPABASE_URL` + `VITE_SUPABAS
 
 ### User identification
 
-No authentication. Each device gets a `crypto.randomUUID()` stored in localStorage as `digipot_device_id`. This is matched against `deelnemers.device_id` to identify the current user.
+Supabase anonymous auth: elk apparaat krijgt een anonieme sessie (`bootstrapAnonAuth`). De eigen deelnemer is de rij met `deelnemers.user_id = auth.uid()`; RLS werkt op `auth.uid()`. `digipot_device_id` bestaat nog in localStorage maar wordt niet meer voor identificatie of RLS gebruikt.
 
 ### localStorage keys
 
@@ -231,8 +233,9 @@ Het tandwiel staat rechtsboven op scherm 1 (Aanmaken) en scherm 4 (Overzicht). K
 ### Systeemregels
 
 - **V2 (primaire beveiliging)** — databasetrigger blokkeert elke betaling waarbij `SUM(betalingen) > SUM(stortingen)` voor dat potje
-- **Afmelden alleen mogelijk als `gestort > 0`** — afgedwongen in UI én database
-- **Geen heractivatie** — afmelden is definitief
+- **Afmelden alleen mogelijk als `gestort > 0`** — afgedwongen in UI én database (RPC `meld_af`, `NIET_GESTORT`)
+- **Geen heractivatie** — afmelden is definitief (RPC `meld_af`; geen UPDATE-recht op `deelnemers`)
+- **Transacties zijn onveranderlijk** — geen UPDATE of DELETE (traject 12)
 - **Minimaal 2 deelnemers** per potje
 
 ### Uitgesloten scenario's
