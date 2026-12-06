@@ -210,3 +210,21 @@ describe('vertaalFout — SEC-A8: JWT-matcher niet te breed', () => {
     expect(result).not.toBe('Sessie verlopen. Ververs de pagina.')
   })
 })
+
+// ── Traject 12: foutcodes van sluit_potje / meld_af en UNIQUE (potje_id, user_id) ──
+
+describe('vertaalFout — traject 12', () => {
+  it.each([
+    ['NIET_GESTORT: afmelden kan pas na een storting', 'Je kunt je pas afmelden als je hebt gestort.'],
+    ['NIET_ACTIEF: je bent al afgemeld', 'Je bent afgemeld en kunt dit potje niet meer wijzigen.'],
+    ['POTJE_GESLOTEN: afmelden kan alleen in een open potje', 'Dit potje is al gesloten en kan niet meer worden gewijzigd.'],
+    ['duplicate key value violates unique constraint "deelnemers_potje_id_user_id_key"', 'Je doet al mee aan dit potje. Ververs de pagina.'],
+  ])('%s', (bericht, verwacht) => {
+    expect(vertaalFout(new Error(bericht))).toBe(verwacht)
+  })
+
+  it('naambotsing gaat nog steeds vóór de nieuwe codes', () => {
+    expect(vertaalFout(new Error('duplicate key value violates unique constraint "deelnemers_potje_id_naam_key"')))
+      .toBe('Deze naam is al bezet in dit potje. Kies een andere naam.')
+  })
+})

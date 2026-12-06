@@ -16,6 +16,7 @@ function nepSupabase({ resultaat = { error: null }, userId = 'user-1' } = {}) {
     log,
     keten,
     from: vi.fn(tabel => { log.push(['from', tabel]); return keten }),
+    rpc: vi.fn((naam, args) => { log.push(['rpc', naam, args]); return keten }),
     auth: { getUser: vi.fn(async () => ({ data: { user: userId ? { id: userId } : null } })) },
   }
 }
@@ -75,35 +76,42 @@ describe('registreerTransactie', () => {
 })
 
 describe('sluitPotje', () => {
-  it('sluit alleen een open potje en legt vast wie sloot', async () => {
+  it('sluit via de RPC sluit_potje — geen directe UPDATE, geen tijd van het toestel (traject 12)', async () => {
     const sb = nepSupabase()
     await sluitPotje({ supabase: sb, potjeId: 'p1', deelnemer: ik })
-    const update = sb.log.find(r => r[0] === 'update')[1]
-    expect(update).toMatchObject({ status: 'gesloten', gesloten_door: 'd1' })
-    expect(sb.log).toContainEqual(['eq', 'id', 'p1'])
-    expect(sb.log).toContainEqual(['eq', 'status', 'open'])
+    expect(sb.log).toContainEqual(['rpc', 'sluit_potje', { p_potje_id: 'p1' }])
+    expect(sb.keten.update).not.toHaveBeenCalled()
+    expect(sb.from).not.toHaveBeenCalled()
   })
   it('weigert een afgemelde deelnemer (FO 4.8)', async () => {
-    await expect(sluitPotje({ supabase: nepSupabase(), potjeId: 'p1', deelnemer: { id: 'd1', actief: false } }))
+    const sb = nepSupabase()
+    await expect(sluitPotje({ supabase: sb, potjeId: 'p1', deelnemer: { id: 'd1', actief: false } }))
       .rejects.toThrow('NIET_ACTIEF')
+    expect(sb.rpc).not.toHaveBeenCalled()
   })
   it('weigert zonder deelnemer', async () => {
     await expect(sluitPotje({ supabase: nepSupabase(), potjeId: 'p1', deelnemer: null })).rejects.toThrow('DEELNEMER_ONTBREEKT')
+  })
+  it('gooit een databaseweigering door', async () => {
+    const fout = { message: 'NIET_ACTIEF: alleen een actieve deelnemer kan het potje sluiten' }
+    await expect(sluitPotje({ supabase: nepSupabase({ resultaat: { error: fout } }), potjeId: 'p1', deelnemer: ik }))
+      .rejects.toBe(fout)
   })
 })
 
 describe('meldAf', () => {
   beforeEach(() => vi.useRealTimers())
-  it('geeft het bijgewerkte record terug', async () => {
+  it('meldt af via de RPC meld_af en geeft het bijgewerkte record terug (traject 12)', async () => {
     const sb = nepSupabase({ resultaat: { data: { id: 'd1', actief: false }, error: null } })
     expect(await meldAf({ supabase: sb, deelnemer: ik })).toEqual({ id: 'd1', actief: false })
-    expect(sb.log.find(r => r[0] === 'update')[1]).toMatchObject({ actief: false })
+    expect(sb.log).toContainEqual(['rpc', 'meld_af', { p_deelnemer_id: 'd1' }])
+    expect(sb.keten.update).not.toHaveBeenCalled()
   })
   it('geeft null als het record niet meer bestaat', async () => {
     expect(await meldAf({ supabase: nepSupabase({ resultaat: { data: null, error: null } }), deelnemer: ik })).toBeNull()
   })
-  it('gooit een Supabase-fout door', async () => {
-    const fout = { message: 'x' }
+  it('gooit een Supabase-fout door (bijv. NIET_GESTORT)', async () => {
+    const fout = { message: 'NIET_GESTORT: afmelden kan pas na een storting' }
     await expect(meldAf({ supabase: nepSupabase({ resultaat: { error: fout } }), deelnemer: ik })).rejects.toBe(fout)
   })
 })

@@ -1,5 +1,6 @@
 import { metTimeout } from '@digipot/shared/requestTimeout'
 import { controleerTransactie, isIdempotentieDuplicaat } from '@digipot/shared/transactieRegels'
+import { sluitPotjeInDatabase, meldAfInDatabase } from '@digipot/shared/potjeSchrijfacties'
 
 /**
  * Schrijfacties op één potje (app) — equivalent van web usePotjeActies.
@@ -59,18 +60,11 @@ export async function registreerTransactie({
   return { dubbel: false }
 }
 
-/** Sluit het potje (alleen als het nog open is). */
+/** Sluit het potje (alleen als het nog open is). Via RPC sluit_potje (traject 12). */
 export async function sluitPotje({ supabase, potjeId, deelnemer }) {
   if (!deelnemer?.id) throw new Error('DEELNEMER_ONTBREEKT')
   if (deelnemer.actief === false) throw new Error('NIET_ACTIEF')
-  const { error } = await metTimeout(
-    supabase
-      .from('potjes')
-      .update({ status: 'gesloten', gesloten_op: new Date().toISOString(), gesloten_door: deelnemer.id })
-      .eq('id', potjeId)
-      .eq('status', 'open')
-  )
-  if (error) throw error
+  await sluitPotjeInDatabase(supabase, potjeId)
 }
 
 /**
@@ -79,14 +73,5 @@ export async function sluitPotje({ supabase, potjeId, deelnemer }) {
  */
 export async function meldAf({ supabase, deelnemer }) {
   if (!deelnemer?.id) throw new Error('DEELNEMER_ONTBREEKT')
-  const { data, error } = await metTimeout(
-    supabase
-      .from('deelnemers')
-      .update({ actief: false, afgemeld_op: new Date().toISOString() })
-      .eq('id', deelnemer.id)
-      .select()
-      .maybeSingle()
-  )
-  if (error) throw error
-  return data ?? null
+  return meldAfInDatabase(supabase, deelnemer.id)
 }

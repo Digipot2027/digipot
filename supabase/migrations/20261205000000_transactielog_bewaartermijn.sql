@@ -10,7 +10,7 @@
 -- Oplossing: dagelijks (03:45 UTC) logregels ouder dan 30 dagen verwijderen.
 -- 30 dagen is genoeg om een fout of misbruik na te gaan.
 --
--- NOG NIET TOEGEPAST: toepassen na akkoord eigenaar, vóór de app de store in gaat.
+-- Toegepast in productie op 2026-12-05 (cron-job digipot-transactielog-opschonen actief).
 
 CREATE SCHEMA IF NOT EXISTS internal;
 

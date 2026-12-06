@@ -1,13 +1,26 @@
 /**
  * e2e/pw11-realtime-sluiting.spec.js — PW-11: Realtime sluiting
  * Fase 4 update: identiteitsherkenning via auth.uid() / setAuthInBrowser().
+ * Traject 12: sluiten als testopzet via de service-client (anon mag geen UPDATE meer).
  */
 
 import { test, expect } from './fixtures.js'
 import {
   maakSupabaseClient, maakTestPotje, maakDeelnemer, maakTransactie,
-  setAuthInBrowser, verwijderTestPotje, nieuweTestDeviceId,
+  setAuthInBrowser, verwijderTestPotje, nieuweTestDeviceId, maakServiceClient,
 } from './helpers.js'
+
+/**
+ * Sluit het potje buiten de browser om ("een ander toestel sluit").
+ * Traject 12: anon heeft geen UPDATE meer op potjes; dit is testopzet, dus via
+ * de service-client. Sluiten door een deelnemer zelf test PW-11c via de UI.
+ */
+async function sluitViaDatabaseVoor(potjeId, deelnemerId) {
+  const { error } = await maakServiceClient().from('potjes')
+    .update({ status: 'gesloten', gesloten_op: new Date().toISOString(), gesloten_door: deelnemerId })
+    .eq('id', potjeId)
+  if (error) throw new Error(`sluiten (testopzet) mislukt: ${error.message}`)
+}
 
 test.describe('PW-11: Realtime sluiting', () => {
   let supabase, potje, deelnemer, session, deviceId
@@ -35,7 +48,7 @@ test.describe('PW-11: Realtime sluiting', () => {
 
   test('PW-11a: potje gesloten via DB terwijl op overzicht → eindafrekeningscherm verschijnt', async ({ page }) => {
     await openOverzicht(page)
-    await supabase.from('potjes').update({ status: 'gesloten', gesloten_op: new Date().toISOString(), gesloten_door: deelnemer.id }).eq('id', potje.id)
+    await sluitViaDatabaseVoor(potje.id, deelnemer.id)
     await expect(page.getByText(/verrekening|bijbetalen|ontvangt|Eindafrekening|afsluiten/i).first()).toBeVisible({ timeout: 12000 })
     const body = await page.textContent('body')
     expect(body).not.toContain('row-level security')
@@ -46,7 +59,7 @@ test.describe('PW-11: Realtime sluiting', () => {
     await setAuthInBrowser(page, session)
     await page.goto(`/potje/${potje.id}/storten`)
     await expect(page.getByRole('group', { name: 'Standaardbedragen' })).toBeVisible({ timeout: 8000 })
-    await supabase.from('potjes').update({ status: 'gesloten', gesloten_op: new Date().toISOString(), gesloten_door: deelnemer.id }).eq('id', potje.id)
+    await sluitViaDatabaseVoor(potje.id, deelnemer.id)
     await page.waitForTimeout(1500)
     await page.getByRole('button', { name: '€ 10,00' }).click()
     await page.getByRole('button', { name: 'Storten →' }).click()
@@ -69,7 +82,7 @@ test.describe('PW-11: Realtime sluiting', () => {
   })
 
   test('PW-11d: stortenpagina bij gesloten potje → storten geblokkeerd', async ({ page }) => {
-    await supabase.from('potjes').update({ status: 'gesloten', gesloten_op: new Date().toISOString(), gesloten_door: deelnemer.id }).eq('id', potje.id)
+    await sluitViaDatabaseVoor(potje.id, deelnemer.id)
 
     await page.goto('/')
     await setAuthInBrowser(page, session)

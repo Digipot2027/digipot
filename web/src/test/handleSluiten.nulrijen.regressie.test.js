@@ -28,9 +28,12 @@
  *   HS-03  handleSluiten: UPDATE 0 rijen (potje al gesloten) → geen error, setModaal(null)
  *   HS-04  handleSluiten: DB-error → gooit door naar try/catch aanroeper
  *   HS-05  race-condition tijdlijn: A sluit, B probeert ook → beide calls gedocumenteerd
- *   HS-06  UPDATE-payload bevat gesloten_op als ISO string
- *   HS-07  UPDATE-payload bevat gesloten_door als deelnemer.id
- *   HS-08  gesloten_op is maximaal enkele seconden afwijkend van werkelijk tijdstip
+ *
+ * Traject 12 (2026-12-06): sluiten loopt nu via de RPC sluit_potje. Die is in de
+ * database idempotent (al gesloten → geen fout), dus HS-02 t/m HS-05 gelden
+ * ongewijzigd. HS-06/07/08 (payload met gesloten_op/gesloten_door van de client)
+ * zijn vervallen: de database zet beide zelf. Zie shared/test/potjeSchrijfacties.test.js
+ * en e2e PW-15.
  */
 
 import { describe, it, expect, vi } from 'vitest'
@@ -59,17 +62,6 @@ function verwerkSluitenResultaat({ error }, { setModaal }) {
   // GEDOCUMENTEERD GAT: count wordt niet gecheckt.
   // Bij count=0 (potje al gesloten door andere deelnemer) wordt setModaal(null)
   // aangeroepen zonder feedback aan de gebruiker.
-}
-
-// ── Payload-constructie ───────────────────────────────────────────────────────
-
-function maakSluitenPayload(deelnemer) {
-  const gesloten_op = new Date().toISOString()
-  return {
-    status: 'gesloten',
-    gesloten_op,
-    gesloten_door: deelnemer.id,
-  }
 }
 
 // ── HS-01: guard deelnemer null (al gedekt in kritiek-3, hier als regressie) ──
@@ -180,39 +172,3 @@ describe('handleSluiten — HS-05: race-condition tijdlijn gedocumenteerd', () =
   })
 })
 
-// ── HS-06 t/m HS-08: UPDATE-payload validatie ────────────────────────────────
-
-describe('handleSluiten — HS-06/07/08: UPDATE-payload correctheid', () => {
-  const deelnemer = { id: 'd1', naam: 'Alice' }
-  const ISO_PATROON = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/
-
-  it('HS-06: gesloten_op is een geldige ISO 8601 datetime string', () => {
-    const payload = maakSluitenPayload(deelnemer)
-    expect(typeof payload.gesloten_op).toBe('string')
-    expect(ISO_PATROON.test(payload.gesloten_op)).toBe(true)
-  })
-
-  it('HS-07: gesloten_door is het id van de aanroepende deelnemer', () => {
-    const payload = maakSluitenPayload(deelnemer)
-    expect(payload.gesloten_door).toBe('d1')
-  })
-
-  it('HS-07b: gesloten_door is niet de naam maar het id', () => {
-    const payload = maakSluitenPayload(deelnemer)
-    expect(payload.gesloten_door).not.toBe('Alice')
-    expect(payload.gesloten_door).toBe(deelnemer.id)
-  })
-
-  it('HS-08: gesloten_op wijkt maximaal 1 seconde af van aanroepmoment', () => {
-    const voor = Date.now()
-    const payload = maakSluitenPayload(deelnemer)
-    const na = Date.now()
-    const verschil = Math.abs(new Date(payload.gesloten_op).getTime() - voor)
-    expect(verschil).toBeLessThanOrEqual(na - voor + 100) // 100ms marge voor traagheid
-  })
-
-  it('HS-06b: status in payload is altijd "gesloten"', () => {
-    const payload = maakSluitenPayload(deelnemer)
-    expect(payload.status).toBe('gesloten')
-  })
-})

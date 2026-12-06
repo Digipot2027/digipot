@@ -1,7 +1,7 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.9
-**Datum:** 2026-12-05
+**Versie:** 9.10
+**Datum:** 2026-12-06
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
 
@@ -222,8 +222,8 @@ Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`,
 |---|---|
 | `deelnemen` | Weigert zonder anonieme sessie (vóór de insert, i.p.v. een RLS-fout). Insert met client-UUID (expo-crypto) en `user_id = auth.uid()` (SEC-A2). |
 | `registreerTransactie` | `controleerTransactie` (shared) vóór de insert, incl. `POTJE_GESLOTEN`. Insert met `idempotency_key`; een fout op `transacties_idempotency_key_unique` telt als succes (`{ dubbel: true }`). Eén sleutel per bedrag-keuze; nieuwe sleutel na succes of ander bedrag. Web gebruikt nog een nieuwe sleutel per klik (SCHULD I6). |
-| `sluitPotje` | Alleen voor een actieve deelnemer; `update … eq(id) eq(status,'open')`. |
-| `meldAf` | `update … select().maybeSingle()`; `null` als het record weg is. Afmelden zonder storting is in de UI uitgeschakeld en in de DB geblokkeerd. |
+| `sluitPotje` | Alleen voor een actieve deelnemer; RPC `sluit_potje` via `@digipot/shared/potjeSchrijfacties` (traject 12, TO 9.10). |
+| `meldAf` | RPC `meld_af` via `@digipot/shared/potjeSchrijfacties`, `maybeSingle()`; `null` als het record niet (meer) van deze sessie is. Afmelden zonder storting is in de UI uitgeschakeld en in de DB geblokkeerd (`NIET_GESTORT`). |
 
 **Instellingen (TO 9.4):** routes `instellingen/index|open|gesloten|profiel`. Tandwiel (`@expo/vector-icons` Ionicons `settings-outline`) op Aanmaken, Overzicht en Eindafrekening, conform de schermtabel in CLAUDE.md. `useMijnPotjes` (app) zoekt eigen deelnemers met `eq('user_id', auth.uid())` — dezelfde sleutel als RLS en de deelnemerherkenning — en verrijkt via `@digipot/shared/mijnPotjes`. Geen realtime: herladen bij focus (`useFocusEffect`) en pull-to-refresh. Profielnaam onder `PROFIEL_NAAM_KEY` in SecureStore; Deelnemer leest hem bij openen. Geen `TEKSTGROOTTE_KEY` in de app: React Native schaalt tekst met de systeeminstelling (`allowFontScaling`, standaard aan); S4 linkt naar `Linking.openSettings()`.
 
@@ -237,6 +237,18 @@ Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`,
 | Volgorde | Stap A toepassen → code deployen (web via CI, app via Expo) → stap B toepassen → health check en e2e controleren. |
 | Health check | Insert met eigen UUID en `return=minimal`, teruglezen via de RPC, en meldt of afscherming actief is (SELECT als niet-deelnemer leeg). |
 | E2e | `maakTestPotje` gebruikt de service-client (anon kan een potje waarvan hij geen deelnemer is niet teruglezen). |
+
+**Schrijfrechten afschermen (TO 9.10, traject 12, SCHULD I11–I13):**
+
+| Onderdeel | Inhoud |
+|---|---|
+| Stap A | RPC `public.sluit_potje(p_potje_id uuid) → void` en `public.meld_af(p_deelnemer_id uuid) → SETOF deelnemers`, beide `SECURITY DEFINER`, `search_path` vast, EXECUTE alleen voor anon/authenticated. `sluit_potje`: aanroeper moet actieve deelnemer zijn (`user_id = auth.uid()`), anders `NIET_ACTIEF`; zet `status`, `gesloten_op = now()`, `gesloten_door` = eigen deelnemer; idempotent (al gesloten → geen fout). `meld_af`: alleen eigen record (anders leeg resultaat), `FOR UPDATE`; weigert `NIET_ACTIEF` (al afgemeld), `POTJE_GESLOTEN`, `NIET_GESTORT` (geen storting); zet `actief = false`, `afgemeld_op = now()`. `trg_sluit_potje_bij_laatste_afmelding` werkt ongewijzigd. Migratie `20261206000000`. |
+| Stap B | Geen UPDATE meer op `potjes` en `deelnemers` (policies `potjes_update_sluiten` en `deelnemers_update` verwijderd); geen DELETE op `transacties` (policy `transacties_delete` verwijderd). INSERT op kolomniveau: `potjes (id, naam, status, valuta)`, `deelnemers (id, potje_id, naam, user_id)`, `transacties (potje_id, deelnemer_id, type, bedrag, idempotency_key)` — de client kan geen `aangemaakt_op`, `actief` of `afgemeld_op` meer zetten. `UNIQUE (potje_id, user_id)` op `deelnemers`. Migratie `20261206000100`; noodprocedure `supabase/noodprocedures/schrijfrechten_b_terugdraaien.sql`. |
+| Clients | `@digipot/shared/potjeSchrijfacties`: `sluitPotjeInDatabase(supabase, potjeId)` en `meldAfInDatabase(supabase, deelnemerId)` — Supabase-client als parameter, zodat `shared/` vrij blijft van Supabase. Web `usePotjeActies` en app `potjeActies` gebruiken beide; de controles in de UI (alleen actief, eerst storten) blijven voor directe feedback. |
+| Foutcodes | `NIET_ACTIEF`, `NIET_GESTORT`, `POTJE_GESLOTEN` en `duplicate key … deelnemers_potje_id_user_id_key` in `vertaalFout` en `foutClassificatie` (gebruikersfout, niet naar Sentry; PostHog-codes `NIET_GESTORT`, `POTJE_GESLOTEN`, `DUPLICATE_DEELNEMER`). |
+| Volgorde | Stap A toepassen → code deployen (web via CI, app via Expo) → stap B toepassen → e2e PW-15 en health check. |
+| E2e | PW-15 (`pw15-sec-schrijfrechten.spec.js`): zes aanvallen via de API met een geldige sessie (moeten 42501/23505 geven) en de regels van beide RPC's. PW-11 sluit als testopzet via de service-client. Helper `maakSessieClient()`. |
+| Bekend | `is_mijn_deelnemer` staat nog in `public` (G3, geaccepteerd). Rate-limit per anonieme sessie blijft te omzeilen met nieuwe sessies (E6/I13). |
 
 **Store-gereed (TO 9.6):**
 
@@ -411,6 +423,7 @@ In de GitHub Actions e2e-job draait Playwright in CI-modus:
 | `maakSupabaseClient(deviceId?)` | Client met optionele `x-device-id` header |
 | `maakTestPotje(supabase, naam)` | Potje met `[E2E]`-prefix (max 30 tekens) |
 | `maakDeelnemer(supabase, potjeId, naam, deviceId)` | Deelnemer aanmaken |
+| `maakSessieClient()` | Anon-client met de gedeelde sessie, voor aanvallen via de API (PW-15) |
 | `maakTransactie(potjeId, deelnemerId, type, bedrag, deviceId)` | Transactie mét RLS-header |
 | `verwijderTestPotje(supabase, potjeId)` | Cleanup via CASCADE |
 | `wachtOpToastMetTekst(page, tekst, timeout?)` | Toast met specifieke tekst |
@@ -581,6 +594,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.10 | 2026-12-06 | **Traject 12 — schrijfrechten afschermen (I11–I13):** RPC's `sluit_potje` en `meld_af` (stap A); UPDATE op `potjes`/`deelnemers` en DELETE op `transacties` ingetrokken, INSERT op kolomniveau, `UNIQUE (potje_id, user_id)` (stap B, na deploy). `@digipot/shared/potjeSchrijfacties` (nieuw); web en app sluiten en melden af via de RPC's. E2e PW-15. Ontbrekend migratiebestand `20261205203839_anonieme_gebruikers_opruimen.sql` teruggezet; migratie-README bijgewerkt. | Security (review 2026-12-05) |
 | 9.9 | 2026-12-05 | **H3 — stabiele e2e:** fixture `e2e/fixtures.js` blokkeert anonieme aanmelding in testcontexten (eerste poging met storageState teruggedraaid). | Betrouwbare CI |
 | 9.8 | 2026-12-05 | **Traject 11 afgerond:** stap B toegepast na deploy; correctie stap C (eigen deelnemer-rij zichtbaar, gevonden door e2e SA2-E3). Health check bevestigt afscherming. SCHULD I9, I7 en E7 afgelost. | Privacy/security |
 | 9.7 | 2026-12-05 | **Traject 11 — potjes afschermen (I9):** schema `rls` met hulpfuncties, RPC `potje_voor_deelname`, `controleer_max_deelnemers` als SECURITY DEFINER (stap A, toegepast); policies alleen-deelnemers (stap B, na deploy). `@digipot/shared/gastToegang` (nieuw); `usePotje` web en app met gast-route; health check en e2e-helper aangepast. | Privacy/security |
