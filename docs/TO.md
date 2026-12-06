@@ -247,7 +247,7 @@ Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`,
 | Clients | `@digipot/shared/potjeSchrijfacties`: `sluitPotjeInDatabase(supabase, potjeId)` en `meldAfInDatabase(supabase, deelnemerId)` — Supabase-client als parameter, zodat `shared/` vrij blijft van Supabase. Web `usePotjeActies` en app `potjeActies` gebruiken beide; de controles in de UI (alleen actief, eerst storten) blijven voor directe feedback. |
 | Foutcodes | `NIET_ACTIEF`, `NIET_GESTORT`, `POTJE_GESLOTEN` en `duplicate key … deelnemers_potje_id_user_id_key` in `vertaalFout` en `foutClassificatie` (gebruikersfout, niet naar Sentry; PostHog-codes `NIET_GESTORT`, `POTJE_GESLOTEN`, `DUPLICATE_DEELNEMER`). |
 | Volgorde | Stap A toepassen → code deployen (web via CI, app via Expo) → stap B toepassen → e2e PW-15 en health check. |
-| E2e | PW-15 (`pw15-sec-schrijfrechten.spec.js`): zes aanvallen via de API met een geldige sessie (moeten 42501/23505 geven; T12-E6 borgt de bestaande unieke index) en de regels van beide RPC's. PW-11 sluit als testopzet via de service-client. Helper `maakSessieClient()`. |
+| E2e | PW-15 (`pw15-sec-schrijfrechten.spec.js`): zes aanvallen via de API met een geldige sessie (moeten 42501/23505 geven; T12-E6 borgt de bestaande unieke index) en de regels van beide RPC's. PW-11 sluit als testopzet via de service-client; PW-11b sloot het potje daarvoor niet echt (anon zonder sessie, 0 rijen) en is herschreven: na sluiting geen storting meer mogelijk, gecontroleerd in de database. Helper `maakSessieClient()`. |
 | Bekend | `is_mijn_deelnemer` staat nog in `public` (G3, geaccepteerd). Rate-limit per anonieme sessie blijft te omzeilen met nieuwe sessies (E6/I13). |
 
 **Store-gereed (TO 9.6):**
