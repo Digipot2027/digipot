@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.10
+**Versie:** 9.11
 **Datum:** 2026-12-06
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -594,6 +594,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.11 | 2026-12-06 | **Docs:** SCHULD I10 vastgelegd (pg_cron `digipot-anonieme-gebruikers-opschonen`, `internal.verwijder_oude_anonieme_gebruikers()`); `web/public/privacy.html` versie 1.1 noemt de bewaartermijn. Geen codewijziging. | AVG-transparantie |
 | 9.10 | 2026-12-06 | **Traject 12 — schrijfrechten afschermen (I11–I13):** RPC's `sluit_potje` en `meld_af` (stap A); UPDATE op `potjes`/`deelnemers` en DELETE op `transacties` ingetrokken, INSERT op kolomniveau (stap B, na deploy). `@digipot/shared/potjeSchrijfacties` (nieuw); web en app sluiten en melden af via de RPC's. E2e PW-15. Ontbrekend migratiebestand `20261205203839_anonieme_gebruikers_opruimen.sql` teruggezet; migratie-README bijgewerkt. | Security (review 2026-12-05) |
 | 9.9 | 2026-12-05 | **H3 — stabiele e2e:** fixture `e2e/fixtures.js` blokkeert anonieme aanmelding in testcontexten (eerste poging met storageState teruggedraaid). | Betrouwbare CI |
 | 9.8 | 2026-12-05 | **Traject 11 afgerond:** stap B toegepast na deploy; correctie stap C (eigen deelnemer-rij zichtbaar, gevonden door e2e SA2-E3). Health check bevestigt afscherming. SCHULD I9, I7 en E7 afgelost. | Privacy/security |

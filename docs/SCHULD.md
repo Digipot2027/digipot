@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.19
+**Versie:** 1.20
 **Datum:** 2026-12-06
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -665,6 +665,15 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Omschrijving** | Elke verwijderde transactie — ook bij het automatisch opruimen van potjes na 7 dagen — blijft onbeperkt in `transacties_log` staan (bedrag, tijdstip, pseudonieme ID's, geen namen). De privacyverklaring belooft maximaal 30 dagen. |
 | **Oplossing** | Migratie `20261205000000_transactielog_bewaartermijn.sql`: pg_cron verwijdert dagelijks regels ouder dan 30 dagen. Toepassen vóór de store-publicatie. |
 
+### I10 — Anonieme gebruikers hadden geen bewaartermijn
+
+| | |
+|---|---|
+| **Ernst** | Medium (AVG: opslagbeperking) |
+| **Status** | ✅ Afgelost (migratie toegepast 2026-12-05; pg_cron-job `digipot-anonieme-gebruikers-opschonen` actief, 03:50 UTC) |
+| **Omschrijving** | Elke bezoeker krijgt een anonieme Supabase-gebruiker (`auth.users`). Potjes en deelnemers verdwijnen na 7 dagen, maar de anonieme gebruikers bleven onbeperkt staan. |
+| **Oplossing** | `internal.verwijder_oude_anonieme_gebruikers()`: verwijdert dagelijks max. 500 anonieme gebruikers ouder dan 30 dagen die nergens deelnemer zijn. Migratie `20261205203839_anonieme_gebruikers_opruimen.sql` (bestand pas in traject 12 in de repo gezet). Privacyverklaring 1.1 (2026-12-06) noemt de termijn. |
+
 ### I9 — Alle potjes zijn via de publieke API op te vragen (E7 opnieuw bekeken)
 
 | | |
@@ -735,6 +744,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I6 — Web: nieuwe idempotency-sleutel per klik | Laag | 🔴 Open |
 | I7 — Web: Open/Gesloten potjes van naamgenoten | Medium | ✅ Afgelost (via I9: RLS toont alleen eigen potjes) |
 | I8 — Bewaartermijn transacties_log | Medium | ✅ Afgelost (toegepast 2026-12-05) |
+| I10 — Bewaartermijn anonieme gebruikers | Medium | ✅ Afgelost (toegepast 2026-12-05) |
 | I9 — Alle potjes opvraagbaar via publieke API | Medium | ✅ Afgelost |
 | I11 — Schrijfrechten: eindafrekening te sturen | Hoog | 🟡 In uitvoering (traject 12) |
 | I12 — DELETE op transacties | Hoog | 🟡 In uitvoering (traject 12) |
@@ -770,3 +780,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.17 | 2026-12-05 | I8 afgelost (migratie toegepast). I9 in uitvoering (traject 11, stap A toegepast). |
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
+| 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |

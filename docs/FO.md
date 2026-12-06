@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.5
+**Versie:** 6.6
 **Datum:** 2026-12-06
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -201,7 +201,7 @@ De regels hieronder golden al in de schermen; sinds traject 12 dwingt de databas
 
 ### Privacyverklaring en support (6.3)
 
-Webpagina's `/privacy` en `/support` (statisch, zonder scripts). Verwerkingsverantwoordelijke: Capica B.V., Woerden; contact digipot.galvanize197@passmail.com. De verklaring noemt: welke gegevens (potjenaam, deelnemernaam, bedragen, anonieme ID, foutmeldingen, statistiek), dat iedereen met de link een potje kan zien, bewaartermijnen (24 uur open, 7 dagen bewaard, controlelog max. 30 dagen), verwerkers (Supabase EU, Sentry EU, PostHog EU, Cloudflare), geen tracking of advertenties, rechten en klacht bij de AP.
+Webpagina's `/privacy` en `/support` (statisch, zonder scripts). Verwerkingsverantwoordelijke: Capica B.V., Woerden; contact digipot.galvanize197@passmail.com. De verklaring noemt: welke gegevens (potjenaam, deelnemernaam, bedragen, anonieme ID, foutmeldingen, statistiek), dat iedereen met de link een potje kan zien, bewaartermijnen (24 uur open, 7 dagen bewaard, controlelog max. 30 dagen, anonieme gebruikers-ID na 30 dagen zonder deelname weg — versie 1.1), verwerkers (Supabase EU, Sentry EU, PostHog EU, Cloudflare), geen tracking of advertenties, rechten en klacht bij de AP.
 
 ### Privacy
 
@@ -242,6 +242,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.6 | 2026-12-06 | **Privacyverklaring 1.1:** bewaartermijn van de anonieme gebruikers-ID toegevoegd (30 dagen, daarna verwijderd als je nergens meer deelnemer bent). Geen wijziging in de app. | AVG-transparantie (SCHULD I10) |
 | 6.5 | 2026-12-06 | **Wie wat mag wijzigen (traject 12, TO 9.10):** sluiten en afmelden via de database met servertijd; afmelden alleen na storten en eenmalig; transacties definitief; vier nieuwe foutmeldingen. Geen wijziging in de flows. | Security (SCHULD I11–I13): eindafrekening was via de API te beïnvloeden |
 | 6.4 | 2026-12-05 | **Potjes afschermen (traject 11, TO 9.7):** lezen alleen voor deelnemers; wie de link heeft ziet naam en deelnemers (geen bedragen) om mee te doen. Privacyverklaring hierop aangepast. Geen zichtbare wijziging in de flows. | Privacy/security (SCHULD I9, I7) |
 | 6.3 | 2026-12-05 | **Store-gereed (traject 10, TO 9.6):** app-icoon en opstartscherm, merkkleur blauw in de app, privacyverklaring en supportpagina op de webversie (ook gelinkt in Instellingen), universal links / App Links voor potje-links. **Web:** nieuwe statische pagina's `/privacy` en `/support`; verder geen functionele wijziging. | Publicatie in App Store en Google Play |
