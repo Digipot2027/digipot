@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.11
+**Versie:** 9.12
 **Datum:** 2026-12-06
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -390,6 +390,21 @@ Testprioriteit op basis van risico, niet op regelcoverage.
 | `pw12-twee-devices.spec.js` | PW-12a..d | Twee devices zelfde potje, realtime sync, naamconflict, afmelding zichtbaar |
 | `pw13-undo-en-afmelden.spec.js` | PW-13a..e | Undo flow, undo na afmelden, betaling bij saldo=0, geblokkeerde undo |
 
+### Testomgeving (TO 9.12, traject 13)
+
+E2e-tests draaien **nooit** tegen productie. Aanleiding: op 2026-12-06 liep de productie-instantie (Free/Nano, 0,5 GB RAM) vol door drie e2e-runs na elkaar (swap, IOwait, API-time-outs ~50 min, herstart nodig).
+
+| Onderdeel | Inhoud |
+|---|---|
+| Testproject | Supabase **Digipot-test**, ref `xmeekhevvgagbcxdkvuy`, eu-west-1, Free. Alleen voor e2e; geen echte gegevens. |
+| Schema | `supabase/basisschema/basisschema.sql` — volledig schema (tabellen, constraints, indexen, functies, triggers, RLS, rechten, realtime, opruimjobs) gegenereerd uit de catalogus van productie, stand na traject 12. Op het testproject vergeleken met productie per onderdeel (kolommen, indexen, policies, triggers, tabel-/kolom-/functierechten, realtime, functies: identiek; `potjes_valuta_whitelist` inhoudelijk gelijk, andere cast-notatie). Niet opgenomen: edge-function-aanroepen (pg_net/Vault) en de health-check-opruimjob. |
+| Bewaking | `web/e2e/omgeving.js` → `laadE2eOmgeving()`, aangeroepen in `playwright.config.js` en `global-setup.js`: laadt `.env.e2e.local` (root, override) en **stopt** als `VITE_SUPABASE_URL` de productie-ref bevat, of als de sleutels niet kloppen: anon-sleutel moet rol `anon`, service-sleutel rol `service_role` hebben, beide van hetzelfde project als de URL (omgewisselde sleutels zouden de web met service-rechten laten testen). Meldingen noemen de secret, nooit de sleutel. Unittest `web/src/test/e2eOmgeving.test.js` (9 gevallen). |
+| CI | E2e-job leest `secrets.E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_SUPABASE_SERVICE_ROLE_KEY`. Build/deploy en health check blijven op de productie-secrets. |
+| Lokaal | `.env.e2e.local` in de root (genegeerd via `.env.*.local`) met de drie waarden van het testproject; zonder dit bestand weigert `npm run e2e*` (en dus de pre-push hook) als `.env.local` naar productie wijst. |
+| Wakker houden | `health.yml` doet dagelijks één RPC-aanroep op het testproject (Free-projecten pauzeren na 7 dagen zonder activiteit); geeft een waarschuwing, geen fout. |
+| Migraties | Volgorde: **eerst testproject, dan productie** (ook stap A/B-patronen). Een migratie die op test faalt, gaat niet naar productie. |
+| Auth | Testproject: e-mail/wachtwoord aan (global-setup maakt per run een testgebruiker via de Admin API), anonieme aanmelding aan (zoals productie). |
+
 ### Browsers
 
 | Browser | Project | Apparaat |
@@ -594,6 +609,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.12 | 2026-12-06 | **Traject 13 — aparte testomgeving:** Supabase-project Digipot-test; `supabase/basisschema/basisschema.sql` (volledig schema uit productie, op test geverifieerd); `web/e2e/omgeving.js` weigert productie in e2e; CI-e2e op `E2E_SUPABASE_*`-secrets; health check houdt testproject wakker. §18 Testomgeving. | Storing 2026-12-06: e2e legde productie plat (SCHULD I14) |
 | 9.11 | 2026-12-06 | **Docs:** SCHULD I10 vastgelegd (pg_cron `digipot-anonieme-gebruikers-opschonen`, `internal.verwijder_oude_anonieme_gebruikers()`); `web/public/privacy.html` versie 1.1 noemt de bewaartermijn. Geen codewijziging. | AVG-transparantie |
 | 9.10 | 2026-12-06 | **Traject 12 — schrijfrechten afschermen (I11–I13):** RPC's `sluit_potje` en `meld_af` (stap A); UPDATE op `potjes`/`deelnemers` en DELETE op `transacties` ingetrokken, INSERT op kolomniveau (stap B, na deploy). `@digipot/shared/potjeSchrijfacties` (nieuw); web en app sluiten en melden af via de RPC's. E2e PW-15. Ontbrekend migratiebestand `20261205203839_anonieme_gebruikers_opruimen.sql` teruggezet; migratie-README bijgewerkt. | Security (review 2026-12-05) |
 | 9.9 | 2026-12-05 | **H3 — stabiele e2e:** fixture `e2e/fixtures.js` blokkeert anonieme aanmelding in testcontexten (eerste poging met storageState teruggedraaid). | Betrouwbare CI |

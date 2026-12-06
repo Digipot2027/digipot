@@ -37,6 +37,25 @@ jobs:
 
           echo "✅ Supabase REST bereikbaar"
 
+      - name: Testproject wakker houden (Digipot-test)
+        # Traject 13: Free-projecten pauzeren na 7 dagen zonder activiteit.
+        # Eén leesverzoek per dag houdt het e2e-testproject actief. Faalt niet
+        # hard: een gepauzeerd testproject is geen productieprobleem.
+        env:
+          E2E_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$E2E_URL" ]; then echo "::warning::Secret E2E_SUPABASE_URL ontbreekt"; exit 0; fi
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: $E2E_KEY" -H "Authorization: Bearer $E2E_KEY" \
+            "$E2E_URL/rest/v1/rpc/potje_voor_deelname" \
+            -H "Content-Type: application/json" \
+            -d '{"p_id":"00000000-0000-4000-8000-000000000000"}')
+          echo "Testproject status: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "::warning::Testproject niet bereikbaar (status $STATUS) — mogelijk gepauzeerd. Herstel via het Supabase-dashboard."
+          fi
+
       - name: App bereikbaarheid
         # Verifieert: Cloudflare Pages serveert de app
         run: |

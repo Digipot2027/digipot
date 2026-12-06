@@ -58,7 +58,13 @@ Alle migraties zijn reeds uitgevoerd in productie via Supabase MCP `apply_migrat
 Deze map dient als versiebeheer en documentatie.
 
 Bij toekomstige migraties: voeg een nieuw bestand toe met timestamp-prefix
-`YYYYMMDD000000_beschrijving.sql` en voer uit via Supabase MCP `apply_migration`.
+`YYYYMMDD000000_beschrijving.sql` en voer uit via Supabase MCP `apply_migration` —
+**eerst op het testproject Digipot-test (`xmeekhevvgagbcxdkvuy`), daarna pas op
+productie** (traject 13).
+
+**Lege database opbouwen:** deze map kan dat niet (de basistabellen zijn ooit via
+het dashboard gemaakt). Gebruik `supabase/basisschema/basisschema.sql` (volledig
+schema, stand 2026-12-06) en daarna de migraties van ná die datum.
 
 ## Veiligheid
 
