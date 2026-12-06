@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.20
+**Versie:** 1.21
 **Datum:** 2026-12-06
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -710,6 +710,16 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Omschrijving** | De client kon `aangemaakt_op` meesturen; met een datum in het verleden telt een transactie niet mee in de rate-limit (laatste minuut) — en bij `deelnemers` stuurde dat `wasActiefOp()`, net als `actief`/`afgemeld_op`. (De review noemde ook een ontbrekende unieke deelnemer per sessie; die bestaat al als partiële index `deelnemers_potje_id_user_id_key` sinds fase 2 — bevinding vervallen, bevestigd door e2e T12-E6.) |
 | **Oplossing** | INSERT-grants op kolomniveau: `potjes (id, naam, status, valuta)`, `deelnemers (id, potje_id, naam, user_id)`, `transacties (potje_id, deelnemer_id, type, bedrag, idempotency_key)`. Migratie `20261206000100`. Nog open: anonieme sessies zijn gratis, dus de rate-limit per sessie blijft te omzeilen met nieuwe sessies (zie E6; captcha op anonieme aanmelding is een optie). |
 
+### I14 — E2e-tests draaiden tegen productie
+
+| | |
+|---|---|
+| **Ernst** | Hoog |
+| **Status** | 🟡 In uitvoering (traject 13): testproject en schema klaar; afgelost zodra de E2E-secrets staan en CI groen is op het testproject |
+| **Omschrijving** | Alle e2e-runs (CI per PR én per merge, plus de lokale pre-push hook) schreven naar de productiedatabase. Op 2026-12-06 liep de productie-instantie (Free/Nano, 0,5 GB) daardoor vol: swap, IOwait, API-time-outs (522/504) van ca. 10:03 tot 10:51 NL-tijd, pas opgelost door een herstart. Daarnaast konden migraties alleen op productie worden uitgeprobeerd. |
+| **Oplossing** | Supabase-project Digipot-test met `supabase/basisschema/basisschema.sql`; `web/e2e/omgeving.js` weigert de productie-URL; CI-e2e op `E2E_SUPABASE_*`-secrets; migraties eerst op test. Zie TO §18 Testomgeving. |
+| **Nog open** | Productie draait op Free/Nano zonder marge. Vóór de store-lancering opschalen overwegen (Pro + Micro, 1 GB). |
+
 ---
 
 ## Overzicht
@@ -749,6 +759,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I11 — Schrijfrechten: eindafrekening te sturen | Hoog | 🟡 In uitvoering (traject 12) |
 | I12 — DELETE op transacties | Hoog | 🟡 In uitvoering (traject 12) |
 | I13 — INSERT op alle kolommen | Medium | 🟡 In uitvoering (traject 12) |
+| I14 — E2e-tests tegen productie | Hoog | 🟡 In uitvoering (traject 13) |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -781,3 +792,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.21 | 2026-12-06 | I14 toegevoegd (e2e tegen productie, storing 2026-12-06); traject 13 in uitvoering. |

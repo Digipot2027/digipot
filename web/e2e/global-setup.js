@@ -18,6 +18,7 @@ import * as dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import { dirname, resolve } from 'path'
 import { writeFileSync, mkdirSync } from 'fs'
+import { laadE2eOmgeving } from './omgeving.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: resolve(__dirname, '../../.env.local') })
@@ -27,6 +28,7 @@ const ANON_KEY     = process.env.VITE_SUPABASE_ANON_KEY
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 export default async function globalSetup() {
+  laadE2eOmgeving() // traject 13: nooit tegen productie (ook als de config omzeild wordt)
   const service = createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   })

@@ -97,6 +97,10 @@ chmod +x .git/hooks/pre-push
 
 Overslaan bij noodgeval: `git push --no-verify` (documenteer waarom in de commit).
 
+**E2e nooit tegen productie (traject 13):** e2e draait tegen het Supabase-testproject **Digipot-test** (`xmeekhevvgagbcxdkvuy`). Lokaal: zet de drie waarden van het testproject in `.env.e2e.local` (root; `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). `web/e2e/omgeving.js` stopt de run als de URL naar productie wijst. In CI: secrets `E2E_SUPABASE_*`.
+
+**Migraties:** eerst op Digipot-test, dan op productie. Een lege database bouw je op met `supabase/basisschema/basisschema.sql`.
+
 **Test framework: Vitest + @testing-library/react + @testing-library/jest-dom** (`web/`: `jsdom` environment, setup in `web/src/test/setup.js`; `shared/`: Node environment).
 
 Current test coverage (`shared/test/` voor berekenSaldi, formatBedrag, vertaalFout, valideer e.d.; overige in `web/src/test/`):

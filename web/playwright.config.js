@@ -1,4 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
+import { laadE2eOmgeving } from './e2e/omgeving.js'
+
+// Traject 13: e2e alleen tegen het testproject — stopt hier als de URL naar
+// productie wijst. Laadt .env.e2e.local vóór de webserver en de tests starten.
+laadE2eOmgeving()
 
 const isCI = !!process.env.CI
 
