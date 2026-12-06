@@ -55,5 +55,51 @@ export function laadE2eOmgeving(env = process.env, { laadBestand = true } = {}) 
       'secrets E2E_SUPABASE_URL / E2E_SUPABASE_ANON_KEY / E2E_SUPABASE_SERVICE_ROLE_KEY.'
     )
   }
+  controleerSleutels(env, url)
   return url
+}
+
+/** Project-ref uit een Supabase-URL (https://<ref>.supabase.co), anders null. */
+function refUitUrl(url) {
+  const m = /^https:\/\/([a-z0-9]+)\.supabase\.co/.exec(url)
+  return m ? m[1] : null
+}
+
+/** Claims uit een legacy Supabase-JWT, of null als het geen JWT is. Toont nooit de sleutel. */
+function jwtClaims(sleutel) {
+  const delen = String(sleutel ?? '').trim().split('.')
+  if (delen.length !== 3 || !delen[0].startsWith('eyJ')) return null
+  try {
+    return JSON.parse(Buffer.from(delen[1], 'base64url').toString('utf8'))
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Controleert of anon- en service-sleutel bij elkaar en bij de URL horen.
+ * Voorkomt dat de web in de tests met service-rechten draait (RLS-tests
+ * bewijzen dan niets) of dat global-setup met de anon-sleutel faalt.
+ * Nieuwe sleutels (sb_publishable_/sb_secret_) worden alleen op prefix gecontroleerd.
+ */
+function controleerSleutels(env, url) {
+  const ref = refUitUrl(url)
+  const fouten = []
+  const regels = [
+    ['VITE_SUPABASE_ANON_KEY', 'anon', 'sb_publishable_', 'E2E_SUPABASE_ANON_KEY'],
+    ['SUPABASE_SERVICE_ROLE_KEY', 'service_role', 'sb_secret_', 'E2E_SUPABASE_SERVICE_ROLE_KEY'],
+  ]
+  for (const [naam, rol, prefix, secret] of regels) {
+    const waarde = String(env[naam] ?? '').trim()
+    if (!waarde) { fouten.push(`${naam} ontbreekt (CI-secret ${secret})`); continue }
+    if (waarde.startsWith('sb_')) {
+      if (!waarde.startsWith(prefix)) fouten.push(`${naam} is geen ${prefix}…-sleutel (CI-secret ${secret})`)
+      continue
+    }
+    const claims = jwtClaims(waarde)
+    if (!claims) { fouten.push(`${naam} is geen geldige Supabase-sleutel (CI-secret ${secret})`); continue }
+    if (claims.role !== rol) fouten.push(`${naam} heeft rol "${claims.role}", verwacht "${rol}" (CI-secret ${secret})`)
+    if (ref && claims.ref && claims.ref !== ref) fouten.push(`${naam} hoort bij project ${claims.ref}, URL bij ${ref} (CI-secret ${secret})`)
+  }
+  if (fouten.length) throw new Error('E2e: sleutels kloppen niet:\n- ' + fouten.join('\n- '))
 }
