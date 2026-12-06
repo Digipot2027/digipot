@@ -17,9 +17,6 @@
 --   I13  INSERT stond op alle kolommen open: aangemaakt_op meegeven omzeilde
 --        de rate-limit (telt alleen de laatste minuut) en sturde wasActiefOp();
 --        bij deelnemers ook actief/afgemeld_op. → Kolomrechten.
---        Plus: één deelnemer per sessie per potje (UNIQUE potje_id, user_id);
---        de oude UNIQUE (potje_id, device_id) beschermt niet meer nu device_id
---        NULL is.
 
 -- ── potjes ───────────────────────────────────────────────────────────────────
 DROP POLICY IF EXISTS potjes_update_sluiten ON public.potjes;
@@ -37,10 +34,9 @@ REVOKE UPDATE ON public.deelnemers FROM anon, authenticated;
 REVOKE INSERT ON public.deelnemers FROM anon, authenticated;
 GRANT INSERT (id, potje_id, naam, user_id) ON public.deelnemers TO anon, authenticated;
 
-ALTER TABLE public.deelnemers
-  DROP CONSTRAINT IF EXISTS deelnemers_potje_id_user_id_key;
-ALTER TABLE public.deelnemers
-  ADD CONSTRAINT deelnemers_potje_id_user_id_key UNIQUE (potje_id, user_id);
+-- Eén deelnemer per sessie per potje bestaat al: partiële unieke index
+-- deelnemers_potje_id_user_id_key (potje_id, user_id) WHERE user_id IS NOT NULL
+-- (fase 2, 2026-04-25). Geen wijziging nodig.
 
 -- ── transacties ──────────────────────────────────────────────────────────────
 DROP POLICY IF EXISTS transacties_delete ON public.transacties;
@@ -55,7 +51,7 @@ COMMENT ON TABLE public.potjes IS
   'Geen UPDATE/DELETE: sluiten via RPC sluit_potje.';
 COMMENT ON TABLE public.deelnemers IS
   'GRANT (traject 12, 2026-12-06): SELECT; INSERT op (id, potje_id, naam, user_id). '
-  'Geen UPDATE/DELETE: afmelden via RPC meld_af. UNIQUE (potje_id, user_id).';
+  'Geen UPDATE/DELETE: afmelden via RPC meld_af. Unieke index (potje_id, user_id) sinds fase 2.';
 COMMENT ON TABLE public.transacties IS
   'GRANT (traject 12, 2026-12-06): SELECT; INSERT op (potje_id, deelnemer_id, type, bedrag, idempotency_key). '
   'Immutable: geen UPDATE, geen DELETE.';

@@ -12,7 +12,7 @@
  *   T12-E3  eigen storting DELETEn                                → 42501
  *   T12-E4  transactie INSERTen met eigen aangemaakt_op           → 42501
  *   T12-E5  deelnemer INSERTen met actief/afgemeld_op             → 42501
- *   T12-E6  tweede deelnemer met dezelfde sessie in één potje     → 23505
+ *   T12-E6  tweede deelnemer met dezelfde sessie in één potje     → 23505 (bestaande index, borging)
  *
  * Regels in de RPC's (moeten gelden):
  *   T12-R1  meld_af zonder storting                → NIET_GESTORT

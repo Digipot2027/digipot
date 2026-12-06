@@ -192,7 +192,7 @@ De regels hieronder golden al in de schermen; sinds traject 12 dwingt de databas
 - **Afmelden** kan alleen voor jezelf, alleen in een open potje, alleen als je hebt gestort, en maar één keer (geen heractivatie). Het afmeldmoment is de tijd van de server.
 - **Na sluiten** verandert er niets meer aan deelnemers of transacties; de eindafrekening ligt vast.
 - **Transacties** zijn definitief: een storting of betaling kan niet worden verwijderd of gewijzigd.
-- **Eén deelnemer per apparaat-sessie** per potje.
+- **Eén deelnemer per apparaat-sessie** per potje (gold al sinds fase 2; nu ook als foutmelding vertaald).
 - Voor de gebruiker verandert er niets in de flows. Nieuwe meldingen (alleen bij afwijkend gebruik of een race met een ander toestel):
   - *"Je kunt je pas afmelden als je hebt gestort."*
   - *"Je bent afgemeld en kunt dit potje niet meer wijzigen."*
@@ -242,7 +242,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
-| 6.5 | 2026-12-06 | **Wie wat mag wijzigen (traject 12, TO 9.10):** sluiten en afmelden via de database met servertijd; afmelden alleen na storten en eenmalig; transacties definitief; één deelnemer per sessie per potje; vier nieuwe foutmeldingen. Geen wijziging in de flows. | Security (SCHULD I11–I13): eindafrekening was via de API te beïnvloeden |
+| 6.5 | 2026-12-06 | **Wie wat mag wijzigen (traject 12, TO 9.10):** sluiten en afmelden via de database met servertijd; afmelden alleen na storten en eenmalig; transacties definitief; vier nieuwe foutmeldingen. Geen wijziging in de flows. | Security (SCHULD I11–I13): eindafrekening was via de API te beïnvloeden |
 | 6.4 | 2026-12-05 | **Potjes afschermen (traject 11, TO 9.7):** lezen alleen voor deelnemers; wie de link heeft ziet naam en deelnemers (geen bedragen) om mee te doen. Privacyverklaring hierop aangepast. Geen zichtbare wijziging in de flows. | Privacy/security (SCHULD I9, I7) |
 | 6.3 | 2026-12-05 | **Store-gereed (traject 10, TO 9.6):** app-icoon en opstartscherm, merkkleur blauw in de app, privacyverklaring en supportpagina op de webversie (ook gelinkt in Instellingen), universal links / App Links voor potje-links. **Web:** nieuwe statische pagina's `/privacy` en `/support`; verder geen functionele wijziging. | Publicatie in App Store en Google Play |
 | 6.2 | 2026-12-05 | **Dagelijkse kwetsbaarhedencheck (TO 9.5):** §14 Monitoring aangevuld. Geen functionele wijziging. | Wens eigenaar |

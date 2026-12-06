@@ -8,8 +8,7 @@
  *   Als gebruikGedeeldeUser = true (default): koppelt de gedeelde userId.
  *   Als gebruikGedeeldeUser = false: maakt een deelnemer zonder user_id (null).
  *   Dit is nodig voor tests die meerdere deelnemers per potje aanmaken —
- *   de unique constraint (potje_id, user_id) staat maar één deelnemer per userId per potje toe
- *   (traject 12).
+ *   de partiële unieke index (potje_id, user_id) staat maar één deelnemer per userId per potje toe.
  */
 
 import { createClient } from '@supabase/supabase-js'

@@ -132,7 +132,7 @@ Not yet covered: modal components (ModalDeelnemen, ModalTransactie, ModalAfmelde
 - `deelnemers` — participants (`id`, `potje_id`, `naam`, `user_id`, `actief`, `afgemeld_op`, `aangemaakt_op`; `device_id` legacy, NULL)
 - `transacties` — transactions (`id`, `potje_id`, `deelnemer_id`, `type`, `bedrag`, `idempotency_key`, `aangemaakt_op`)
 
-Key constraints: unique `(potje_id, naam)`, unique `(potje_id, user_id)`, `bedrag` between €0.01–€999.99, `naam` max 30 chars, max 20 deelnemers (trigger).
+Key constraints: unique `(potje_id, naam)`, unique `(potje_id, user_id)` (partiële index, `user_id IS NOT NULL`), `bedrag` between €0.01–€999.99, `naam` max 30 chars, max 20 deelnemers (trigger).
 
 **Rechten (traject 11 + 12, zie TO 9.7 en 9.10):** lezen alleen voor deelnemers (niet-deelnemers via RPC `potje_voor_deelname`). Schrijven: alleen INSERT op vaste kolommen; **geen UPDATE of DELETE** voor anon/authenticated. Sluiten via RPC `sluit_potje`, afmelden via RPC `meld_af` (`@digipot/shared/potjeSchrijfacties`); de database zet tijdstippen met `now()`. Nooit een tijdstip of status van de client vertrouwen.
 

@@ -40,5 +40,3 @@ CREATE POLICY transacties_delete ON public.transacties
     )
     AND rls.potje_is_open(potje_id)
   );
-
--- De UNIQUE (potje_id, user_id) mag blijven staan: geen client maakt dubbele deelnemers.

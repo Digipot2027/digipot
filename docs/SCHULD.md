@@ -692,14 +692,14 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Omschrijving** | Undo is op 2026-04-26 uit de UI gehaald, maar grant en policy `transacties_delete` bleven bestaan. De saldotrigger (V2) werkt alleen bij INSERT: een eigen storting verwijderen ná een betaling liet het potje negatief achter en verlaagde de eigen inleg (en dus het eigen aandeel) naar nul. |
 | **Oplossing** | DELETE-grant en -policy ingetrokken (migratie `20261206000100`). Transacties zijn nu onveranderlijk. |
 
-### I13 — INSERT op alle kolommen en geen unieke deelnemer per sessie
+### I13 — INSERT op alle kolommen
 
 | | |
 |---|---|
 | **Ernst** | Medium |
 | **Status** | 🟡 In uitvoering (traject 12, stap B) |
-| **Omschrijving** | (1) De client kon `aangemaakt_op` meesturen; met een datum in het verleden telt een transactie niet mee in de rate-limit (laatste minuut) — en bij `deelnemers` stuurde dat `wasActiefOp()`, net als `actief`/`afgemeld_op`. (2) `UNIQUE (potje_id, device_id)` beschermt niet meer sinds `device_id` NULL is: één sessie kon tot 20 deelnemers in één potje zetten en het potje voor anderen vullen. |
-| **Oplossing** | INSERT-grants op kolomniveau: `potjes (id, naam, status, valuta)`, `deelnemers (id, potje_id, naam, user_id)`, `transacties (potje_id, deelnemer_id, type, bedrag, idempotency_key)`. `UNIQUE (potje_id, user_id)` op `deelnemers`. Migratie `20261206000100`. Nog open: anonieme sessies zijn gratis, dus de rate-limit per sessie blijft te omzeilen met nieuwe sessies (zie E6; captcha op anonieme aanmelding is een optie). |
+| **Omschrijving** | De client kon `aangemaakt_op` meesturen; met een datum in het verleden telt een transactie niet mee in de rate-limit (laatste minuut) — en bij `deelnemers` stuurde dat `wasActiefOp()`, net als `actief`/`afgemeld_op`. (De review noemde ook een ontbrekende unieke deelnemer per sessie; die bestaat al als partiële index `deelnemers_potje_id_user_id_key` sinds fase 2 — bevinding vervallen, bevestigd door e2e T12-E6.) |
+| **Oplossing** | INSERT-grants op kolomniveau: `potjes (id, naam, status, valuta)`, `deelnemers (id, potje_id, naam, user_id)`, `transacties (potje_id, deelnemer_id, type, bedrag, idempotency_key)`. Migratie `20261206000100`. Nog open: anonieme sessies zijn gratis, dus de rate-limit per sessie blijft te omzeilen met nieuwe sessies (zie E6; captcha op anonieme aanmelding is een optie). |
 
 ---
 
@@ -738,7 +738,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I9 — Alle potjes opvraagbaar via publieke API | Medium | ✅ Afgelost |
 | I11 — Schrijfrechten: eindafrekening te sturen | Hoog | 🟡 In uitvoering (traject 12) |
 | I12 — DELETE op transacties | Hoog | 🟡 In uitvoering (traject 12) |
-| I13 — INSERT op alle kolommen / geen unieke deelnemer per sessie | Medium | 🟡 In uitvoering (traject 12) |
+| I13 — INSERT op alle kolommen | Medium | 🟡 In uitvoering (traject 12) |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
