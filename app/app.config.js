@@ -21,8 +21,11 @@ const BUNDLE_ID = 'nl.digipotapp.app'
 const DOMEIN = 'digipotapp.nl'
 /** Randkleur van het icoon: achtergrond voor Android-icoon en splash. */
 const MERK_ACHTERGROND = '#03299b'
-/** Na `eas init` (zie docs/STORE.md) hier het project-ID invullen of EAS_PROJECT_ID zetten. */
-const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID
+/**
+ * EAS-project @beekelaar/digipot (aangemaakt met `eas init` op 2026-12-09). Vast in de
+ * config omdat EAS een dynamische config niet zelf kan bijwerken; geen geheim.
+ */
+const EAS_PROJECT_ID = '5c71b738-8db5-4def-816c-bea8f630dacf'
 
 module.exports = ({ config }) => ({
   ...config,
@@ -78,6 +81,6 @@ module.exports = ({ config }) => ({
   extra: {
     ...config.extra,
     ...bouwPubliekeConfig(process.env),
-    ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
+    eas: { projectId: EAS_PROJECT_ID },
   },
 })
