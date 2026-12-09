@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.7
+**Versie:** 6.8
 **Datum:** 2026-12-09
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -242,6 +242,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.8 | 2026-12-09 | **App gekoppeld aan het Expo-buildproject (TO 9.13).** Geen wijziging voor de gebruiker. | Voorbereiding publicatie |
 | 6.7 | 2026-12-09 | **Apple-team vastgelegd voor publicatie (TO 9.12):** de iOS-app wordt ingediend onder het team van Capica B.V. Geen wijziging voor de gebruiker. | Voorbereiding App Store-publicatie |
 | 6.6 | 2026-12-06 | **Privacyverklaring 1.1:** bewaartermijn van de anonieme gebruikers-ID toegevoegd (30 dagen, daarna verwijderd als je nergens meer deelnemer bent). Geen wijziging in de app. | AVG-transparantie (SCHULD I10) |
 | 6.5 | 2026-12-06 | **Wie wat mag wijzigen (traject 12, TO 9.10):** sluiten en afmelden via de database met servertijd; afmelden alleen na storten en eenmalig; transacties definitief; vier nieuwe foutmeldingen. Geen wijziging in de flows. | Security (SCHULD I11–I13): eindafrekening was via de API te beïnvloeden |

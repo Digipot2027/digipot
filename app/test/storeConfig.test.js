@@ -42,6 +42,11 @@ describe('app.config — store-eisen', () => {
       'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.SYSTEM_ALERT_WINDOW',
     ]))
   })
+  it('is gekoppeld aan EAS-project @beekelaar/digipot, ook zonder omgevingsvariabele', () => {
+    expect(cfg.owner).toBe('beekelaar')
+    expect(cfg.slug).toBe('digipot')
+    expect(cfg.extra.eas.projectId).toBe('5c71b738-8db5-4def-816c-bea8f630dacf')
+  })
   it('neemt de service_role-sleutel niet op', () => {
     expect(JSON.stringify(cfg)).not.toContain('GEHEIM')
   })

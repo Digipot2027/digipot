@@ -1,6 +1,6 @@
 # Digipot in de App Store en Google Play
 
-**Versie:** 1.2 — 2026-12-09 (Team ID ingevuld; ascAppId-stap toegevoegd)
+**Versie:** 1.3 — 2026-12-09 (Team ID en EAS-project-ID ingevuld; ascAppId-stap toegevoegd)
 
 Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit document beschrijft wat je nog moet invullen of aanklikken.
 
@@ -10,9 +10,9 @@ Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit
 
 ### Eenmalig: Expo / EAS
 1. `npm install -g eas-cli` en `eas login` (account **beekelaar**).
-2. In `app/`: `eas init` → noteer het project-ID. Zet het als `EAS_PROJECT_ID` in `.env.local` én in de EAS-omgevingsvariabelen (stap 3).
+2. ~~`eas init`~~ — gedaan op 2026-12-09: project @beekelaar/digipot, ID `5c71b738-8db5-4def-816c-bea8f630dacf`, vast in `app/app.config.js`.
 3. EAS-omgevingsvariabelen voor `preview` en `production` (`eas env:create`, zichtbaarheid **plain text** tenzij anders vermeld):
-   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, `APP_SENTRY_DSN`, `EAS_PROJECT_ID`
+   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, `APP_SENTRY_DSN`
    - `SENTRY_AUTH_TOKEN` — **secret** (Sentry → Settings → Auth Tokens → organisatietoken met `project:releases`). Voor het uploaden van sourcemaps.
    - **Nooit** `SUPABASE_SERVICE_ROLE_KEY` (de app weigert te bouwen als de anon key een geheime sleutel blijkt).
 
