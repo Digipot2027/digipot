@@ -3,7 +3,7 @@ playwright-report/
 test-results/*
 !test-results/e2e-resultaat.json
 test-results/
-e2e/.auth/
+**/e2e/.auth/
 
 # Build output
 dist/

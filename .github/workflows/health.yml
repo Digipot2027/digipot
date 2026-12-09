@@ -6,6 +6,11 @@ on:
     - cron: '0 8 * * *'
   workflow_dispatch: # handmatig triggeren mogelijk
 
+# Securityreview 2026-12-09 (L4): GITHUB_TOKEN alleen leesrechten; deze
+# workflow leest alleen en schrijft niets naar de repo.
+permissions:
+  contents: read
+
 jobs:
   health:
     name: Supabase + app bereikbaarheid

@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.13
+**Versie:** 9.14
 **Datum:** 2026-12-09
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -250,6 +250,16 @@ Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`,
 | E2e | PW-15 (`pw15-sec-schrijfrechten.spec.js`): zes aanvallen via de API met een geldige sessie (moeten 42501/23505 geven; T12-E6 borgt de bestaande unieke index) en de regels van beide RPC's. PW-11 sluit als testopzet via de service-client; PW-11b sloot het potje daarvoor niet echt (anon zonder sessie, 0 rijen) en is herschreven: na sluiting geen storting meer mogelijk, gecontroleerd in de database. Helper `maakSessieClient()`. |
 | Bekend | `is_mijn_deelnemer` staat nog in `public` (G3, geaccepteerd). Rate-limit per anonieme sessie blijft te omzeilen met nieuwe sessies (E6/I13). |
 
+**Securityreview 2026-12-09 (TO 9.14, traject 13):**
+
+| Onderdeel | Inhoud |
+|---|---|
+| Vergrendeling (M2) | `controleer_potsaldo` (V2) en `controleer_max_deelnemers` nemen vóór het tellen `pg_advisory_xact_lock(1 resp. 2, hashtext(potje_id))`. Zonder lock zagen twee gelijktijdige INSERTs (READ COMMITTED) elkaars rij niet: potsaldo onder nul of meer dan 20 deelnemers. Lock per potje, vrijgegeven bij commit/rollback; geen UPDATE-recht op `potjes` nodig. `controleer_potsaldo` blijft SECURITY INVOKER (de aanroeper is deelnemer en ziet via RLS alle transacties van het potje); `search_path` nu `public, pg_temp`. Bekend: de rate-limit in `transacties_insert` (policy, max. 10/min) telt nog zonder lock; overschrijding is beperkt tot het aantal gelijktijdige verzoeken en raakt geen saldo. |
+| Naamregels (L1, E8) | CHECK `deelnemers_naam_opgeschoond` en `potjes_naam_opgeschoond`: `naam = btrim(naam)` en geen `[[:cntrl:]]`, U+200B–U+200F, U+202A–U+202E, U+2066–U+2069, U+FEFF. Unieke index `deelnemers_potje_id_naam_lower_key (potje_id, lower(naam))` naast de bestaande `(potje_id, naam)`. Clients: `bevatOngeldigeTekens()` in `@digipot/shared/valideer` (zelfde tekenklasse, ook C1-besturingstekens), gebruikt door `valideerPotjeNaam` en `valideerDeelnemerNaam`; `vertaalFout` vertaalt `naam_opgeschoond`. Migratie `20261209000000`; noodprocedure `supabase/noodprocedures/securityreview_terugdraaien.sql` (alleen naamregels). |
+| Repo en CI (M4, L4) | `.gitignore`: `**/e2e/.auth/` (het oude patroon `e2e/.auth/` gold alleen in de root, niet voor `web/e2e/.auth/sessie.json`). `ci.yml` en `health.yml`: `permissions: contents: read`. |
+| E2e | PW-16 (`pw16-sec-securityreview.spec.js`): 5 rondes met twee gelijktijdige betalingen (precies één slaagt) en vijf naamregels via de API. Vereist migratie `20261209000000`. |
+| Volgorde | Migratie toepassen → PR mergen (PW-16 faalt zonder migratie). Geen clientwijziging nodig voor de lock; de naamvalidatie in de client geeft alleen eerder een melding. |
+
 **Store-gereed (TO 9.6):**
 
 | Onderdeel | Waar | Toelichting |
@@ -357,12 +367,12 @@ Business logic en pure functies via unit tests — geen Supabase-mock, geen comp
 E2e-tests draaien tegen echte Supabase met `[E2E]`-prefix en cleanup via `afterEach`.
 Testprioriteit op basis van risico, niet op regelcoverage.
 
-### Unit/regressie — 1072 tests (shared 390, web 578, app 104)
+### Unit/regressie — 1116 tests (shared 434, web 573, app 109)
 
 | Categorie | Wat gedekt |
 |---|---|
 | Berekenlogica | Alle 5 referentiescenario's, nullcases, stringbedragen, tijdgrenzen |
-| Validatie | `valideerPotjeNaam`, `valideerDeelnemerNaam`, `valideerTransactieBedrag`, `beperkDecimalen` — alle paden en grenzen incl. decimalen-beperking |
+| Validatie | `valideerPotjeNaam`, `valideerDeelnemerNaam`, `valideerTransactieBedrag`, `beperkDecimalen`, `bevatOngeldigeTekens` — alle paden en grenzen incl. decimalen-beperking en verboden tekens (TO 9.14) |
 | Foutvertaling | Alle matchers incl. RLS/42501, PGRST116, JWT, netwerk |
 | Foutlogging | Sentry-routing, plain objects, gebruikersfout-uitsluitingen incl. RLS |
 | Tijdlabel | `tijdLabel()` en `volledigTijdLabel()` — vandaag/eerder, uit `tijdUtils.js` |
@@ -372,7 +382,7 @@ Testprioriteit op basis van risico, niet op regelcoverage.
 | Gedeeld (TO 9.2) | `foutClassificatie`, `realtimeReducers`, `deelUrl` (incl. weigering van niet-UUID-invoer) |
 | Regressie fixes | Kritiek-1/2/3, Hoog-4/5/6, Issue 7/8/9/10, medium- en lage bevindingen 2026-04-16 |
 
-### E2e — 230 tests (227 passed, 3 skipped)
+### E2e — 237 tests (230 t/m TO 9.13, 7 nieuw in PW-16)
 
 | Bestand | Scenario's | Wat gedekt |
 |---|---|---|
@@ -389,6 +399,7 @@ Testprioriteit op basis van risico, niet op regelcoverage.
 | `pw11-realtime-sluiting.spec.js` | PW-11a..d | Realtime sluiting op overzicht en stortenscherm, handmatig sluiten |
 | `pw12-twee-devices.spec.js` | PW-12a..d | Twee devices zelfde potje, realtime sync, naamconflict, afmelding zichtbaar |
 | `pw13-undo-en-afmelden.spec.js` | PW-13a..e | Undo flow, undo na afmelden, betaling bij saldo=0, geblokkeerde undo |
+| `pw16-sec-securityreview.spec.js` | T13-R1, T13-N1..N6 | Gelijktijdige betalingen (vergrendeling V2), naamregels in de database (TO 9.14) |
 
 ### Browsers
 
@@ -594,6 +605,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.14 | 2026-12-09 | **Securityreview 2026-12-09 — fixes M2, M4, L1, L4 (traject 13):** advisory lock per potje in `controleer_potsaldo` en `controleer_max_deelnemers` (race: saldo onder nul / >20 deelnemers); CHECK-constraints op potje- en deelnemernamen (getrimd, geen controle-/zero-width-/bidi-tekens) en unieke index op `lower(naam)` per potje; `bevatOngeldigeTekens()` in `shared/valideer` en vertaling in `vertaalFout`; `.gitignore` dekt `web/e2e/.auth/`; CI-workflows met `permissions: contents: read`. Migratie `20261209000000`, noodprocedure, unit tests VT-01..10 en VF-NO-01..04, e2e PW-16. SCHULD 1.21. | Securityreview 2026-12-09 (rapport in projectbestanden) |
 | 9.13 | 2026-12-09 | **EAS-project gekoppeld:** `eas init` maakte @beekelaar/digipot aan; `app/app.config.js` zet `extra.eas.projectId` nu vast i.p.v. via de omgevingsvariabele `EAS_PROJECT_ID` (die verviel). Zonder ID faalde `eas build`. Test in `storeConfig.test.js`. | Voorbereiding iOS/Android-build |
 | 9.12 | 2026-12-09 | **Apple Team ID:** `app/eas.json` → `submit.production.ios.appleTeamId` = `J6P3R2FVUJ` (Capica B.V.). Test in `app/test/storeConfig.test.js` borgt Team ID-formaat en dat de ASC API-sleutel alleen via omgevingsvariabelen komt. | Voorbereiding iOS-submit |
 | 9.11 | 2026-12-06 | **Docs:** SCHULD I10 vastgelegd (pg_cron `digipot-anonieme-gebruikers-opschonen`, `internal.verwijder_oude_anonieme_gebruikers()`); `web/public/privacy.html` versie 1.1 noemt de bewaartermijn. Geen codewijziging. | AVG-transparantie |

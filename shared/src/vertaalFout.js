@@ -35,6 +35,10 @@ export function vertaalFout(error) {
   if (bericht.includes('potjes') && bericht.includes('gesloten'))
     return 'Dit potje is al gesloten en kan niet meer worden gewijzigd.'
 
+  // Traject 13 (L1): naam met spaties rondom of verboden tekens (CHECK *_naam_opgeschoond)
+  if (bericht.includes('naam_opgeschoond'))
+    return 'De naam bevat tekens die niet zijn toegestaan.'
+
   if (bericht.includes('check_violation') && bericht.includes('bedrag'))
     return 'Voer een bedrag in tussen €0,01 en €999,99.'
 
