@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main, acceptatie]
 
+# Securityreview 2026-12-09 (L4): GITHUB_TOKEN alleen leesrechten. Deploy
+# gebruikt een eigen Cloudflare-token; geen job schrijft naar de repo.
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Unit tests

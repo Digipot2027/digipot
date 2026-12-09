@@ -42,11 +42,30 @@ export function beperkDecimalen(waarde) {
 }
 
 /**
+ * Tekens die nooit in een naam mogen (traject 13, SCHULD E8/L1): controletekens,
+ * zero-width-tekens en bidi-richtingstekens. Daarmee kan een naam er in de lijst
+ * anders uitzien dan hij is (bijv. 'Anna' gevolgd door een onzichtbaar teken).
+ * Zelfde tekenklasse als de CHECK-constraints *_naam_opgeschoond in de database.
+ */
+// eslint-disable-next-line no-control-regex
+const ONGELDIGE_NAAMTEKENS = /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/
+
+/**
+ * Geeft true als de naam een teken bevat dat niet is toegestaan.
+ * @param {string} naam
+ * @returns {boolean}
+ */
+export function bevatOngeldigeTekens(naam) {
+  return ONGELDIGE_NAAMTEKENS.test(String(naam ?? ''))
+}
+
+/**
  * Valideert de naam van een nieuw potje.
  *
  * Volgorde van checks (identiek aan de volgorde in PaginaNieuwPotje):
  *   1. Naam mag niet leeg zijn (na trim)
- *   2. Naam mag maximaal maxNaam tekens zijn (na trim)
+ *   2. Geen controle-, zero-width- of bidi-tekens (traject 13)
+ *   3. Naam mag maximaal maxNaam tekens zijn (na trim)
  *
  * @param {string} naam - De ingevoerde naam (nog niet getrimd)
  * @param {Object} [opties]
@@ -58,6 +77,10 @@ export function valideerPotjeNaam(naam, { maxNaam = 30 } = {}) {
 
   if (!naamTrimmed) {
     return 'Geef het potje een naam.'
+  }
+
+  if (bevatOngeldigeTekens(naamTrimmed)) {
+    return 'De naam bevat tekens die niet zijn toegestaan.'
   }
 
   if (naamTrimmed.length > maxNaam) {
@@ -72,6 +95,7 @@ export function valideerPotjeNaam(naam, { maxNaam = 30 } = {}) {
  *
  * Volgorde van checks (identiek aan de oorspronkelijke volgorde in ModalDeelnemen):
  *   1. Naam mag niet leeg zijn (na trim)
+ *   1a. Geen controle-, zero-width- of bidi-tekens (traject 13)
  *   2. Naam mag maximaal MAX_NAAM tekens zijn (na trim)
  *   3. Potje mag maximaal MAX_DEELNEMERS deelnemers hebben
  *   4. Naam mag niet al bezet zijn (case-insensitief)
@@ -88,6 +112,10 @@ export function valideerDeelnemerNaam(naam, deelnemers, { maxNaam = 30, maxDeeln
 
   if (!naamTrimmed) {
     return 'Vul je naam in om deel te nemen.'
+  }
+
+  if (bevatOngeldigeTekens(naamTrimmed)) {
+    return 'Je naam bevat tekens die niet zijn toegestaan.'
   }
 
   if (naamTrimmed.length > maxNaam) {

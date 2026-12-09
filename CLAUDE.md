@@ -132,7 +132,7 @@ Not yet covered: modal components (ModalDeelnemen, ModalTransactie, ModalAfmelde
 - `deelnemers` — participants (`id`, `potje_id`, `naam`, `user_id`, `actief`, `afgemeld_op`, `aangemaakt_op`; `device_id` legacy, NULL)
 - `transacties` — transactions (`id`, `potje_id`, `deelnemer_id`, `type`, `bedrag`, `idempotency_key`, `aangemaakt_op`)
 
-Key constraints: unique `(potje_id, naam)`, unique `(potje_id, user_id)` (partiële index, `user_id IS NOT NULL`), `bedrag` between €0.01–€999.99, `naam` max 30 chars, max 20 deelnemers (trigger).
+Key constraints: unique `(potje_id, naam)` én `(potje_id, lower(naam))`, naam getrimd zonder controle-/zero-width-/bidi-tekens (CHECK `*_naam_opgeschoond`, traject 13), unique `(potje_id, user_id)` (partiële index, `user_id IS NOT NULL`), `bedrag` between €0.01–€999.99, `naam` max 30 chars, max 20 deelnemers (trigger).
 
 **Rechten (traject 11 + 12, zie TO 9.7 en 9.10):** lezen alleen voor deelnemers (niet-deelnemers via RPC `potje_voor_deelname`). Schrijven: alleen INSERT op vaste kolommen; **geen UPDATE of DELETE** voor anon/authenticated. Sluiten via RPC `sluit_potje`, afmelden via RPC `meld_af` (`@digipot/shared/potjeSchrijfacties`); de database zet tijdstippen met `now()`. Nooit een tijdstip of status van de client vertrouwen.
 
@@ -232,7 +232,7 @@ Het tandwiel staat rechtsboven op scherm 1 (Aanmaken) en scherm 4 (Overzicht). K
 
 ### Systeemregels
 
-- **V2 (primaire beveiliging)** — databasetrigger blokkeert elke betaling waarbij `SUM(betalingen) > SUM(stortingen)` voor dat potje
+- **V2 (primaire beveiliging)** — databasetrigger blokkeert elke betaling waarbij `SUM(betalingen) > SUM(stortingen)` voor dat potje; advisory lock per potje voorkomt dat gelijktijdige betalingen samen het saldo overschrijden (traject 13)
 - **Afmelden alleen mogelijk als `gestort > 0`** — afgedwongen in UI én database (RPC `meld_af`, `NIET_GESTORT`)
 - **Geen heractivatie** — afmelden is definitief (RPC `meld_af`; geen UPDATE-recht op `deelnemers`)
 - **Transacties zijn onveranderlijk** — geen UPDATE of DELETE (traject 12)

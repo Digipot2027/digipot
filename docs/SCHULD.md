@@ -1,7 +1,7 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.20
-**Datum:** 2026-12-06
+**Versie:** 1.21
+**Datum:** 2026-12-09
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
 
@@ -232,8 +232,9 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Kritiek |
-| **Status** | ✅ Afgelost (TO v4.7, 2026-04-20, SEC-CRIT) |
-| **Omschrijving** | Een migratiebestand bevatte plaintext credentials. Gecensureerd; credentials geroteerd. |
+| **Status** | ✅ Afgelost (TO v4.7, 2026-04-20, SEC-CRIT; aangevuld 2026-12-09) |
+| **Omschrijving** | Een migratiebestand bevatte plaintext credentials (`supabase-migratie-stap23-cron-secret.sql`, commit `edb2a62`: legacy `service_role`-JWT en CRON_SECRET). Gecensureerd; CRON_SECRET vervangen. De JWT blijft in de publieke git-geschiedenis staan. |
+| **Verificatie (2026-12-09)** | Legacy JWT secret staat in het Supabase-dashboard op *Revoked*; legacy anon/service_role-sleutels zijn uitgeschakeld; de CRON_SECRET in de Vault wijkt af van de gelekte waarde. Beide gelekte waarden zijn waardeloos. Geschiedenis herschrijven is niet nodig. |
 
 ---
 
@@ -466,7 +467,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | 🔴 Open (SEC-A8) |
+| **Status** | ✅ Afgelost (traject 13, 2026-12-09: CHECK `*_naam_opgeschoond` + `bevatOngeldigeTekens()`) |
 | **Omschrijving** | Potje- en deelnemernamen kunnen `\u202E` (RTL override), `\u200B` (ZWSP) en andere bidi-control characters bevatten. Geen XSS, wel social engineering via misleidende tabtitels. |
 | **Oplossing** | Strip `[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]` in `valideerPotjeNaam`/`valideerDeelnemerNaam`. Aanvullend DB-CHECK-constraint via `regexp_replace`. |
 
@@ -688,7 +689,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Hoog |
-| **Status** | 🟡 In uitvoering (traject 12): stap A (RPC's) en code klaar; stap B (rechten intrekken) na deploy |
+| **Status** | ✅ Afgelost (traject 12; stap B toegepast, geverifieerd in productie 2026-12-09) |
 | **Omschrijving** | UPDATE op `potjes` en `deelnemers` stond voor anon/authenticated op alle kolommen open. Wie sloot, koos zelf `gesloten_op`/`gesloten_door`; een deelnemer kon ook ná sluiting `actief`, `afgemeld_op`, `aangemaakt_op` en `potje_id` van zijn eigen record wijzigen. Daarmee verschuift `wasActiefOp()` en dus ieders verrekening; ook heractivatie en verhuizen naar een (gesloten) potje waren mogelijk. "Afmelden alleen na storten" werd alleen in de UI afgedwongen. Gevonden in de review van 2026-12-05. |
 | **Oplossing** | RPC's `sluit_potje(p_potje_id)` en `meld_af(p_deelnemer_id)` (SECURITY DEFINER) dwingen de regels af en zetten de tijd met `now()`; UPDATE op beide tabellen ingetrokken. Migraties `20261206000000` (A) en `20261206000100` (B). |
 
@@ -697,7 +698,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Hoog |
-| **Status** | 🟡 In uitvoering (traject 12, stap B) |
+| **Status** | ✅ Afgelost (traject 12, stap B toegepast; geverifieerd 2026-12-09) |
 | **Omschrijving** | Undo is op 2026-04-26 uit de UI gehaald, maar grant en policy `transacties_delete` bleven bestaan. De saldotrigger (V2) werkt alleen bij INSERT: een eigen storting verwijderen ná een betaling liet het potje negatief achter en verlaagde de eigen inleg (en dus het eigen aandeel) naar nul. |
 | **Oplossing** | DELETE-grant en -policy ingetrokken (migratie `20261206000100`). Transacties zijn nu onveranderlijk. |
 
@@ -706,9 +707,67 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | 🟡 In uitvoering (traject 12, stap B) |
+| **Status** | ✅ Afgelost (traject 12, stap B toegepast; geverifieerd 2026-12-09) |
 | **Omschrijving** | De client kon `aangemaakt_op` meesturen; met een datum in het verleden telt een transactie niet mee in de rate-limit (laatste minuut) — en bij `deelnemers` stuurde dat `wasActiefOp()`, net als `actief`/`afgemeld_op`. (De review noemde ook een ontbrekende unieke deelnemer per sessie; die bestaat al als partiële index `deelnemers_potje_id_user_id_key` sinds fase 2 — bevinding vervallen, bevestigd door e2e T12-E6.) |
 | **Oplossing** | INSERT-grants op kolomniveau: `potjes (id, naam, status, valuta)`, `deelnemers (id, potje_id, naam, user_id)`, `transacties (potje_id, deelnemer_id, type, bedrag, idempotency_key)`. Migratie `20261206000100`. Nog open: anonieme sessies zijn gratis, dus de rate-limit per sessie blijft te omzeilen met nieuwe sessies (zie E6; captcha op anonieme aanmelding is een optie). |
+
+---
+
+## J — Securityreview 2026-12-09
+
+Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
+
+### J1 — Race condition in saldocontrole en maximum deelnemers (M2)
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | ✅ Afgelost (traject 13, migratie `20261209000000`, TO 9.14) |
+| **Omschrijving** | `controleer_potsaldo` (V2) en `controleer_max_deelnemers` telden zonder vergrendeling; twee gelijktijdige INSERTs passeerden beide. Potsaldo kon onder nul, of een 21e deelnemer erbij. |
+| **Oplossing** | `pg_advisory_xact_lock` per potje vóór het tellen. E2e PW-16 T13-R1. |
+| **Restpunt** | Rate-limit in policy `transacties_insert` telt nog zonder lock (laag risico, raakt geen saldo). |
+
+### J2 — E2e-tests draaien tegen de productiedatabase (M1)
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | 🔴 Open |
+| **Omschrijving** | CI-e2e gebruikt dezelfde `VITE_SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` als productie. Op 2026-12-09 stonden 92 testgebruikers met e-mail en wachtwoord in productie; de opruimjob ruimt alleen anonieme gebruikers op en de teardown draait niet bij een afgebroken run. |
+| **Richting** | E2e naar project Digipot-test met eigen secrets; testgebruikers in productie verwijderen. |
+
+### J3 — Deellink is een toegangssleutel zonder rollen (M3)
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | 🟡 Uitgesteld (ontwerpkeuze, na afronding app-flow) |
+| **Omschrijving** | Wie de link heeft, kan meedoen; elke actieve deelnemer kan het potje sluiten en betalingen registreren tot het volledige potsaldo (V2 kijkt naar het potje, niet naar de eigen inleg). |
+| **Richting** | Minimaal sluiten pas na eigen storting en melding bij nieuwe deelnemers; of een beheerdersrol voor de maker. |
+
+### J4 — Sessiebestand e2e niet uitgesloten van git (M4)
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | ✅ Afgelost (traject 13: `.gitignore` `**/e2e/.auth/`) |
+| **Omschrijving** | `e2e/.auth/` gold alleen in de root; `web/e2e/.auth/sessie.json` (tokens van een productietestgebruiker) kon met `git add .` in de publieke repo belanden. |
+
+### J5 — Edge Functions en dubbele lifecycle-jobs (L2)
+
+| | |
+|---|---|
+| **Ernst** | Laag |
+| **Status** | 🔴 Open |
+| **Omschrijving** | `lifecycle-sluiten`/`-verwijderen`/`-keepalive` (verify_jwt uit) vergelijken `x-cron-secret` niet in constante tijd, geven databasefoutteksten terug, staan niet in de repo en gebruiken de legacy `SUPABASE_SERVICE_ROLE_KEY`. Sluiten en verwijderen gebeurt ook al direct in SQL via pg_cron. |
+| **Richting** | Edge-cronjobs en functies opheffen (SQL-jobs doen hetzelfde). |
+
+### J6 — CI-workflows zonder expliciete rechten (L4)
+
+| | |
+|---|---|
+| **Ernst** | Laag |
+| **Status** | ✅ Afgelost (traject 13: `permissions: contents: read` in `ci.yml` en `health.yml`) |
 
 ---
 
@@ -725,7 +784,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | E5 — Onnodig brede privileges | Hoog | ✅ Afgelost |
 | E6 — Geen rate-limit potjes_insert | Medium | 🔴 Open |
 | E7 — Open SELECT op alle tabellen | Medium | ✅ Afgelost (traject 11) |
-| E8 — Unicode bidi in namen | Medium | 🔴 Open |
+| E8 — Unicode bidi in namen | Medium | ✅ Afgelost (traject 13) |
 | E9 — Geen rate-limit deelnemers_update | Laag | ✅ Afgelost (traject 12: geen UPDATE meer) |
 | E10 — Referrer-Policy | Laag | 🔴 Open |
 | F1 — Geen expliciete GRANTs in migratiepad | Hoog | ✅ Afgelost |
@@ -746,9 +805,15 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | I8 — Bewaartermijn transacties_log | Medium | ✅ Afgelost (toegepast 2026-12-05) |
 | I10 — Bewaartermijn anonieme gebruikers | Medium | ✅ Afgelost (toegepast 2026-12-05) |
 | I9 — Alle potjes opvraagbaar via publieke API | Medium | ✅ Afgelost |
-| I11 — Schrijfrechten: eindafrekening te sturen | Hoog | 🟡 In uitvoering (traject 12) |
-| I12 — DELETE op transacties | Hoog | 🟡 In uitvoering (traject 12) |
-| I13 — INSERT op alle kolommen | Medium | 🟡 In uitvoering (traject 12) |
+| I11 — Schrijfrechten: eindafrekening te sturen | Hoog | ✅ Afgelost (traject 12) |
+| I12 — DELETE op transacties | Hoog | ✅ Afgelost (traject 12) |
+| I13 — INSERT op alle kolommen | Medium | ✅ Afgelost (traject 12) |
+| J1 — Race saldocontrole / max. deelnemers | Medium | ✅ Afgelost (traject 13) |
+| J2 — E2e tegen productie | Medium | 🔴 Open |
+| J3 — Deellink zonder rollen | Medium | 🟡 Uitgesteld |
+| J4 — e2e-sessiebestand niet in .gitignore | Medium | ✅ Afgelost (traject 13) |
+| J5 — Edge Functions / dubbele lifecycle-jobs | Laag | 🔴 Open |
+| J6 — CI-workflows zonder expliciete rechten | Laag | ✅ Afgelost (traject 13) |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
 | Alle C-items (C1–C3) | — | ✅ Afgelost |
@@ -781,3 +846,4 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.21 | 2026-12-09 | Securityreview 2026-12-09: J-sectie (J1, J4, J6 afgelost in traject 13; J2, J5 open; J3 uitgesteld). E8 afgelost. I11–I13 op afgelost gezet (stap B was al toegepast). A19 aangevuld met verificatie dat het legacy JWT secret is ingetrokken. |

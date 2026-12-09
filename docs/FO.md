@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.8
+**Versie:** 6.9
 **Datum:** 2026-12-09
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -163,7 +163,7 @@ Net als web logt de app anoniem in bij Supabase. De sessie en het device-ID staa
 
 ### Validaties en meldingen
 
-Identiek aan web (zelfde bron): potjesnaam verplicht en max. 30 tekens; time-out na 10 seconden met *"Het verzoek duurde te lang. Controleer je verbinding en probeer het opnieuw."*; niet-bestaand of verwijderd potje met de bekende PGRST116-melding.
+Identiek aan web (zelfde bron): potjesnaam verplicht, max. 30 tekens en zonder onzichtbare of richtingstekens (6.9); time-out na 10 seconden met *"Het verzoek duurde te lang. Controleer je verbinding en probeer het opnieuw."*; niet-bestaand of verwijderd potje met de bekende PGRST116-melding.
 
 ### Uiterlijk en herkenbaarheid (6.3)
 
@@ -198,6 +198,17 @@ De regels hieronder golden al in de schermen; sinds traject 12 dwingt de databas
   - *"Je bent afgemeld en kunt dit potje niet meer wijzigen."*
   - *"Dit potje is al gesloten en kan niet meer worden gewijzigd."*
   - *"Je doet al mee aan dit potje. Ververs de pagina."*
+
+### Namen en gelijktijdige acties (6.9, traject 13)
+
+Deze regels dwingt sinds de securityreview van 2026-12-09 ook de database af, zodat ze niet via de technische interface te omzeilen zijn.
+
+- **Namen** van potjes en deelnemers mogen niet beginnen of eindigen met een spatie (de schermen halen spaties rondom al weg) en mogen geen onzichtbare tekens of tekens die de leesrichting omdraaien bevatten. Zo kan niemand een naam aanmaken die in de lijst op die van een ander lijkt.
+  - Melding in Aanmaken: *"De naam bevat tekens die niet zijn toegestaan."*
+  - Melding in Deelnemer: *"Je naam bevat tekens die niet zijn toegestaan."*
+- **Bezette naam** geldt ongeacht hoofdletters: naast "Anna" kan niemand "anna" of "ANNA" kiezen (gold al in de schermen, nu ook in de database). Melding ongewijzigd: *"Deze naam is al bezet in dit potje. Kies een andere naam."*
+- **Gelijktijdige betalingen:** komen twee betalingen in hetzelfde potje precies tegelijk binnen en is er saldo voor maar één, dan wordt de tweede geweigerd met de bestaande saldomelding. Het potsaldo kan zo nooit onder nul komen. Hetzelfde geldt voor de 21e deelnemer als twee mensen tegelijk meedoen.
+- Voor normaal gebruik verandert er niets in de flows.
 
 ### Privacyverklaring en support (6.3)
 
@@ -242,6 +253,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.9 | 2026-12-09 | **Namen en gelijktijdige acties (traject 13, TO 9.14):** namen zonder spaties rondom en zonder onzichtbare of richtingstekens, bezette naam ongeacht hoofdletters, gelijktijdige betalingen kunnen het saldo niet meer onder nul brengen. Twee nieuwe meldingen voor ongeldige tekens. Flows ongewijzigd. | Securityreview 2026-12-09 (M2, L1) |
 | 6.8 | 2026-12-09 | **App gekoppeld aan het Expo-buildproject (TO 9.13).** Geen wijziging voor de gebruiker. | Voorbereiding publicatie |
 | 6.7 | 2026-12-09 | **Apple-team vastgelegd voor publicatie (TO 9.12):** de iOS-app wordt ingediend onder het team van Capica B.V. Geen wijziging voor de gebruiker. | Voorbereiding App Store-publicatie |
 | 6.6 | 2026-12-06 | **Privacyverklaring 1.1:** bewaartermijn van de anonieme gebruikers-ID toegevoegd (30 dagen, daarna verwijderd als je nergens meer deelnemer bent). Geen wijziging in de app. | AVG-transparantie (SCHULD I10) |

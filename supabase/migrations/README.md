@@ -34,7 +34,8 @@ Alle databasemigraties voor Digipot, geordend op tijdstempel (Supabase CLI-conve
 | `20261205000300_potjes_afschermen_c_eigen_deelnemer.sql` | ✅ Actief | Traject 11 C: eigen deelnemer-rij altijd zichtbaar |
 | `20261205203839_anonieme_gebruikers_opruimen.sql` | ✅ Actief | I10: anonieme gebruikers zonder deelname na 30 dagen weg (bestand teruggezet in traject 12) |
 | `20261206000000_schrijfrechten_a_rpcs.sql` | ✅ Actief | Traject 12 A: RPC's `sluit_potje`, `meld_af` |
-| `20261206000100_schrijfrechten_b_rechten.sql` | ⏳ Na deploy | Traject 12 B: geen UPDATE/DELETE meer, kolomrechten op INSERT |
+| `20261206000100_schrijfrechten_b_rechten.sql` | ✅ Actief | Traject 12 B: geen UPDATE/DELETE meer, kolomrechten op INSERT |
+| `20261209000000_securityreview_vergrendeling_en_namen.sql` | ⏳ Vóór merge toepassen | Traject 13: advisory lock in saldo- en max-deelnemerstrigger; naamregels (CHECK + unieke index op lower(naam)) |
 
 ## Obsolete migraties
 
