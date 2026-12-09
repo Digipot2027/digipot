@@ -1,6 +1,6 @@
 # Digipot in de App Store en Google Play
 
-**Versie:** 1.1 — 2026-12-05 (traject 10; TestFlight-stap toegevoegd)
+**Versie:** 1.2 — 2026-12-09 (Team ID ingevuld; ascAppId-stap toegevoegd)
 
 Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit document beschrijft wat je nog moet invullen of aanklikken.
 
@@ -19,14 +19,14 @@ Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit
 ### iOS (account van je broer)
 4. Uitnodiging accepteren als **App Manager** of **Admin** in App Store Connect.
 5. Certificaten en profielen: `eas credentials -p ios` (laat EAS ze aanmaken; vereist Admin, of je broer doet deze stap).
-6. App aanmaken in App Store Connect: naam **Digipot** (of alternatief als bezet), bundle ID `nl.digipotapp.app`, SKU `digipot`, primaire taal Nederlands.
+6. App aanmaken in App Store Connect: naam **Digipot** (of alternatief als bezet), bundle ID `nl.digipotapp.app`, SKU `digipot`, primaire taal Nederlands. Noteer daarna onder App Information de **Apple ID** (een getal) en zet die als `"ascAppId"` in `app/eas.json` (`submit.production.ios`), via een PR. Zonder `ascAppId` probeert `eas submit` de app zelf aan te maken.
 7. App Store Connect API-sleutel (Users and Access → Integrations → Keys, rol App Manager). **Nooit in de repo of chat.** Lokaal bewaren, bijv. `~/.appstoreconnect/AuthKey_<KEYID>.p8`, en in de shell:
    ```bash
    export ASC_API_KEY_PATH=~/.appstoreconnect/AuthKey_XXXX.p8
    export ASC_API_KEY_ISSUER_ID=<issuer-id>
    export ASC_API_KEY_ID=<key-id>
    ```
-8. GitHub-secret `APPLE_TEAM_ID` = Team ID (10 tekens). De volgende deploy publiceert `/.well-known/apple-app-site-association`.
+8. GitHub-secret `APPLE_TEAM_ID` = `J6P3R2FVUJ` (Team ID van Capica B.V.; staat al als `appleTeamId` in `app/eas.json`). De volgende deploy publiceert `/.well-known/apple-app-site-association`.
 9. Bouwen en uploaden (in `app/`): `eas build -p ios --profile production` en daarna `eas submit -p ios --profile production`. De build komt in **TestFlight**, nog niet in de App Store.
 10. **Testen in TestFlight (verplicht vóór indienen):**
     - App Store Connect → TestFlight → interne testers: jezelf (en je broer) toevoegen. Interne tests hebben geen Apple-review nodig; de build is na verwerking (±15–30 min) beschikbaar.
