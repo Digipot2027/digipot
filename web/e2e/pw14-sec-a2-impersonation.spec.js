@@ -17,14 +17,12 @@
 
 import { test, expect } from './fixtures.js'
 import { createClient } from '@supabase/supabase-js'
-import * as dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import { dirname, resolve } from 'path'
 import { readFileSync } from 'fs'
 import { maakTestPotje, verwijderTestPotje, maakSupabaseClient } from './helpers.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-dotenv.config({ path: resolve(__dirname, '../.env.local') })
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL
 const ANON_KEY     = process.env.VITE_SUPABASE_ANON_KEY

@@ -37,6 +37,8 @@ npm run e2e:chromium  # Chromium only — snelste feedback
 npm run e2e:report    # HTML rapport openen
 ```
 
+**E2e draait tegen de testdatabase Digipot-test, nooit tegen productie (securityreview M1, TO §18 *Testdatabase*).** Lokaal uit `.env.e2e.local` (repo-root), in CI uit de secrets `E2E_SUPABASE_*`. `web/e2e/testomgeving.js` stopt de run als de URL naar productie wijst. Nieuwe migraties eerst op Digipot-test toepassen, daarna op productie.
+
 ## Git-workflow
 
 Elke wijziging gaat via een feature branch en Pull Request — nooit direct naar `main`.

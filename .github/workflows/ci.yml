@@ -48,10 +48,21 @@ jobs:
     # Chromium ondersteunt. Pas ophogen samen met een Playwright-upgrade.
     runs-on: ubuntu-24.04
 
+    # Securityreview M1: één e2e-run tegelijk, over alle branches heen. Alle
+    # runs delen de testdatabase en de teardown ruimt álle testpotjes op; twee
+    # runs tegelijk zitten elkaar in de weg. Een lopende run wordt niet
+    # afgebroken; een nieuwere wachtende run vervangt een oudere wachtende.
+    concurrency:
+      group: e2e-testdatabase
+      cancel-in-progress: false
+
+    # Securityreview M1: e2e draait tegen het Supabase-project Digipot-test,
+    # nooit tegen productie. web/e2e/testomgeving.js stopt de run als de URL
+    # toch naar productie wijst.
     env:
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      VITE_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
 
     steps:
       - name: Checkout

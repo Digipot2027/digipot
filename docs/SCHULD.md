@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.21
+**Versie:** 1.22
 **Datum:** 2026-12-09
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -732,9 +732,10 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | 🔴 Open |
-| **Omschrijving** | CI-e2e gebruikt dezelfde `VITE_SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` als productie. Op 2026-12-09 stonden 92 testgebruikers met e-mail en wachtwoord in productie; de opruimjob ruimt alleen anonieme gebruikers op en de teardown draait niet bij een afgebroken run. |
-| **Richting** | E2e naar project Digipot-test met eigen secrets; testgebruikers in productie verwijderen. |
+| **Status** | 🟡 In uitvoering (traject 13b, TO 9.15): code klaar; wacht op GitHub-secrets `E2E_SUPABASE_*` en opruimen testgebruikers in productie |
+| **Omschrijving** | CI-e2e gebruikt dezelfde `VITE_SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` als productie. Op 2026-12-09 stonden 92 testgebruikers met e-mail en wachtwoord in productie; de opruimjob ruimt alleen anonieme gebruikers op en de teardown draait niet bij een afgebroken run. Op 2026-12-09 maakten twee gelijktijdige e2e-runs de live app traag (p50 ~10 ms → 1–2 s). |
+| **Oplossing** | E2e draait tegen project Digipot-test (eigen secrets, `.env.e2e.local` lokaal); vangnet `controleerTestomgeving()` stopt een run die naar productie wijst; één e2e-run tegelijk via `concurrency`. Digipot-test op schema van productie gebracht. |
+| **Restpunten** | (1) Testgebruikers `*@digipot-e2e.test` in productie verwijderen — pas na akkoord eigenaar. (2) GitHub-secret `SUPABASE_SERVICE_ROLE_KEY` (productie) wordt door geen workflow meer gebruikt: verwijderen. (3) Schema-drift: nieuwe migraties eerst naar Digipot-test (TO §18 *Testdatabase*); nog geen automatische controle. |
 
 ### J3 — Deellink is een toegangssleutel zonder rollen (M3)
 
@@ -809,7 +810,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | I12 — DELETE op transacties | Hoog | ✅ Afgelost (traject 12) |
 | I13 — INSERT op alle kolommen | Medium | ✅ Afgelost (traject 12) |
 | J1 — Race saldocontrole / max. deelnemers | Medium | ✅ Afgelost (traject 13) |
-| J2 — E2e tegen productie | Medium | 🔴 Open |
+| J2 — E2e tegen productie | Medium | 🟡 In uitvoering (traject 13b) |
 | J3 — Deellink zonder rollen | Medium | 🟡 Uitgesteld |
 | J4 — e2e-sessiebestand niet in .gitignore | Medium | ✅ Afgelost (traject 13) |
 | J5 — Edge Functions / dubbele lifecycle-jobs | Laag | 🔴 Open |
@@ -846,4 +847,5 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.22 | 2026-12-09 | J2 (M1) in uitvoering: e2e naar testdatabase Digipot-test (traject 13b, TO 9.15). |
 | 1.21 | 2026-12-09 | Securityreview 2026-12-09: J-sectie (J1, J4, J6 afgelost in traject 13; J2, J5 open; J3 uitgesteld). E8 afgelost. I11–I13 op afgelost gezet (stap B was al toegepast). A19 aangevuld met verificatie dat het legacy JWT secret is ingetrokken. |

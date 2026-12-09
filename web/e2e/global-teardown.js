@@ -8,18 +8,19 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
-import * as dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import { dirname, resolve } from 'path'
 import { readFileSync, unlinkSync } from 'fs'
+import { controleerTestomgeving } from './testomgeving.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-dotenv.config({ path: resolve(__dirname, '../../.env.local') })
 
 export default async function globalTeardown() {
   const url        = process.env.VITE_SUPABASE_URL
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !serviceKey) return
+  // M1-vangnet: nooit met de service-sleutel opruimen in productie.
+  controleerTestomgeving(process.env)
 
   const service = createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },

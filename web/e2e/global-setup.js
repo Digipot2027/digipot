@@ -8,25 +8,30 @@
  * auth endpoints (signInAnonymously, verifyOtp, etc.). Met 76 tests die elk
  * een eigen sessie aanmaken, raken we de limiet altijd.
  *
+ * Omgeving: altijd de testdatabase Digipot-test (zie testomgeving.js, M1).
+ *
  * Aanpak: één anonieme admin-user aanmaken, sessie ophalen via email+password
  * (geen OTP rate limit), en opslaan. Tests injecteren deze sessie via
  * setAuthInBrowser() in localStorage.
  */
 
 import { createClient } from '@supabase/supabase-js'
-import * as dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import { dirname, resolve } from 'path'
 import { writeFileSync, mkdirSync } from 'fs'
+import { controleerTestomgeving } from './testomgeving.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-dotenv.config({ path: resolve(__dirname, '../../.env.local') })
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL
 const ANON_KEY     = process.env.VITE_SUPABASE_ANON_KEY
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 export default async function globalSetup() {
+  // M1-vangnet (dubbel met playwright.config.js): nooit testaccounts in productie.
+  const { ref } = controleerTestomgeving(process.env)
+  console.log(`[global-setup] Testdatabase: ${ref}`)
+
   const service = createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
