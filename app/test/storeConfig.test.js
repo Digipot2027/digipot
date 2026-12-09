@@ -81,3 +81,21 @@ describe('privacy manifest', () => {
     ])
   })
 })
+
+describe('eas.json — iOS-submit', () => {
+  const eas = require('../eas.json')
+  const ios = () => eas.submit.production.ios
+
+  it('gebruikt het Apple-team van Capica B.V.', () => {
+    expect(ios().appleTeamId).toBe('J6P3R2FVUJ')
+    expect(ios().appleTeamId).toMatch(/^[A-Z0-9]{10}$/)
+  })
+  it('haalt de App Store Connect API-sleutel alleen uit omgevingsvariabelen', () => {
+    expect(ios().ascApiKeyPath).toBe('$ASC_API_KEY_PATH')
+    expect(ios().ascApiKeyIssuerId).toBe('$ASC_API_KEY_ISSUER_ID')
+    expect(ios().ascApiKeyId).toBe('$ASC_API_KEY_ID')
+  })
+  it('bevat geen sleutelmateriaal', () => {
+    expect(JSON.stringify(eas)).not.toMatch(/BEGIN PRIVATE KEY|\.p8"/)
+  })
+})
