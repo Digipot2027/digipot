@@ -33,13 +33,13 @@ import {
 const RONDES = 5
 
 test.describe('PW-16: securityreview (traject 13)', () => {
-  let potje, ik, client, service
+  let potje, client, service
 
   test.beforeEach(async () => {
     service = maakServiceClient()
     client = await maakSessieClient()
     potje = await maakTestPotje(maakSupabaseClient(), '[E2E] PW-16 securityreview')
-    ik = (await maakDeelnemer(null, potje.id, 'Ik', nieuweTestDeviceId(), true)).deelnemer
+    await maakDeelnemer(null, potje.id, 'Ik', nieuweTestDeviceId(), true)
   })
 
   test.afterEach(async () => {
@@ -50,26 +50,29 @@ test.describe('PW-16: securityreview (traject 13)', () => {
 
   test('T13-R1: gelijktijdige betalingen brengen het saldo nooit onder nul', async () => {
     test.setTimeout(60_000)
-    await maakTransactie(potje.id, ik.id, 'storting', 10 * RONDES)
+    // De race zit in de trigger, niet in RLS. Daarom via de service-client met
+    // een deelnemer zonder sessie: zo telt de rate-limit van de gedeelde
+    // testgebruiker (10 per minuut) niet mee en blijft alleen de trigger over.
+    const betaler = (await maakDeelnemer(null, potje.id, 'Betaler', nieuweTestDeviceId(), false)).deelnemer
 
     for (let ronde = 0; ronde < RONDES; ronde++) {
-      // Saldo per ronde: €10. Twee betalingen van €6 passen elk, samen niet.
-      const betaling = () => client.from('transacties').insert({
-        potje_id: potje.id, deelnemer_id: ik.id, type: 'betaling', bedrag: 6,
-        idempotency_key: crypto.randomUUID(),
+      // Per ronde €10 saldo. Twee betalingen van €6 passen elk, samen niet.
+      await maakTransactie(potje.id, betaler.id, 'storting', 10)
+      const betaling = () => service.from('transacties').insert({
+        potje_id: potje.id, deelnemer_id: betaler.id, type: 'betaling', bedrag: 6,
       })
       const [a, b] = await Promise.all([betaling(), betaling()])
       const geslaagd = [a, b].filter(r => !r.error).length
       const geweigerd = [a, b].filter(r => r.error?.message?.includes('SALDO_TE_LAAG')).length
       expect(geslaagd).toBe(1)
       expect(geweigerd).toBe(1)
-      // Volgende ronde weer €10 ruimte: vul het restant (€4) aan met een betaling.
-      await maakTransactie(potje.id, ik.id, 'betaling', 4)
+      // Restant (€4) opmaken zodat de volgende ronde weer bij €0 begint.
+      await maakTransactie(potje.id, betaler.id, 'betaling', 4)
     }
 
     const { data } = await service.from('transacties').select('type, bedrag').eq('potje_id', potje.id)
     const som = type => data.filter(t => t.type === type).reduce((s, t) => s + Number(t.bedrag), 0)
-    expect(som('betaling')).toBeLessThanOrEqual(som('storting'))
+    expect(som('betaling')).toBe(som('storting'))
   })
 
   // ── L1: namen ───────────────────────────────────────────────────────────────
