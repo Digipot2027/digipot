@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.14
+**Versie:** 9.15
 **Datum:** 2026-12-09
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -96,7 +96,7 @@ pg_cron (in Supabase DB)
 
 ### Omgevingsvariabelen (`.env.local`)
 
-`.env.local` staat in de **repo-root**, niet in `web/`. `web/vite.config.js` zet `envDir: '..'` en de e2e-setup laadt `../../.env.local`, zodat één bestand gedeeld wordt door web en (straks) de native app.
+`.env.local` staat in de **repo-root**, niet in `web/`. `web/vite.config.js` zet `envDir: '..'`, zodat één bestand gedeeld wordt door web en de native app. `.env.local` wijst naar **productie** en wordt door de e2e-tests bewust niet gelezen: die gebruiken `.env.e2e.local` (testdatabase, zie §18 *Testdatabase*). Beide vallen onder `.gitignore` (`.env.local`, `.env.*.local`).
 
 | Variabele | Gebruik |
 |---|---|
@@ -356,7 +356,7 @@ Alle events bevatten minimaal `{ component: '<naam>' }`. Events uit de app bevat
 ### Framework
 
 **Unit/regressie:** Vitest + @testing-library/react + @testing-library/jest-dom, jsdom-omgeving.
-**E2e:** Playwright tegen lokale dev-server. `web/vite.config.js` sluit `e2e/**` uit van Vitest.
+**E2e:** Playwright tegen een eigen Vite-server op poort 5174 (`--strictPort`), gekoppeld aan de testdatabase Digipot-test. `web/vite.config.js` sluit `e2e/**` uit van Vitest.
 **Drie testsuites:** `shared/` (Node, 21 bestanden / 390 tests), `web/` (jsdom, 43 bestanden / 578 tests) en `app/` (Node, native modules gemockt, 12 bestanden / 104 tests). `npm run test:run` in de root draait alle drie. Totaal 1072 tests (TO 9.6: +13 shared voor `wellKnown`/pagina-URL's, +12 app voor de store-config en het privacy manifest).
 
 **App — wat wel en niet met unit tests:** gedekt is de platformlaag (opslag incl. crash tijdens schrijven, device-ID, foutrouting, PII-vrije events, privacy-opties PostHog/Sentry, deellink iOS/Android/annuleren/ongeldig ID) en de config-allowlist (service_role nooit in de bundle). Sinds TO 9.3 ook de schrijfacties (`potjeActies`: sessie-eis, regelchecks vóór insert, idempotentie, sluiten alleen open en actief, afmelden), `openTikkie` en `potjeIdUitRoute`. Niet met unit tests gedekt: schermen en sheets (`Scherm*`, `Sheet*`), `usePotje` en `useMijnPotjes` (app) — de verrijking zelf is gedekt in `shared/`. Reden: renderen vraagt een React Native-runtime (jest-expo) en de hook hangt aan Supabase Realtime; de logica erin (validatie, saldi, reducers, foutclassificatie) is al gedekt in `shared/`. Alternatief: e2e met Maestro op simulator/toestel in een volgend traject (SCHULD I1); tot dan handmatige test via Expo Go.
@@ -364,10 +364,26 @@ Alle events bevatten minimaal `{ component: '<naam>' }`. Events uit de app bevat
 ### Teststrategie
 
 Business logic en pure functies via unit tests — geen Supabase-mock, geen component-mount.
-E2e-tests draaien tegen echte Supabase met `[E2E]`-prefix en cleanup via `afterEach`.
+E2e-tests draaien tegen een echte Supabase-database — het aparte project Digipot-test, nooit productie — met `[E2E]`-prefix en cleanup via `afterEach`.
+
+### Testdatabase (TO 9.15, securityreview M1)
+
+| Onderdeel | Inhoud |
+|---|---|
+| Project | Supabase *Digipot-test* (ref `xmeekhevvgagbcxdkvuy`, eu-west-1, free tier). Productie: *Digipot* (`aqeuehfjgnpytfibncwy`). |
+| Schema | Gelijk aan productie: tabellen, kolommen, constraints, indexen, policies, triggers, functies (`public`, `rls`, `internal`), tabel- en kolomrechten en Realtime-publicatie. Bewust anders: geen Edge Function-cronjobs (`digipot-lifecycle-*`, `digipot-healthcheck-cleanup`) en de bijbehorende functies `digipot_roep_lifecycle_aan`, `internal.verwijder_healthcheck_potjes`; de SQL-cronjobs (sluiten, verwijderen, opschonen) draaien wel. Laatst vergeleken 2026-12-09 via een schema-vingerafdruk (md5 per object) op beide projecten. |
+| Migraties | Elke nieuwe migratie gaat **eerst naar Digipot-test**, daarna (na akkoord) naar productie. De PR-e2e test zo al tegen het nieuwe schema. Vergeten = e2e test tegen een verouderd schema. |
+| Configuratie lokaal | `.env.e2e.local` in de repo-root: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` van Digipot-test. |
+| Configuratie CI | GitHub-secrets `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_SUPABASE_SERVICE_ROLE_KEY`, in de e2e-job gemapt op dezelfde variabelenamen. De productie-secrets `VITE_SUPABASE_*` gebruikt alleen nog de deploy-job en `health.yml`. |
+| Laden | `web/e2e/testomgeving.js` → `laadTestomgeving()` wordt bovenaan `playwright.config.js` aangeroepen: laadt `.env.e2e.local` zonder bestaande variabelen te overschrijven (CI wint). Playwright laadt de config in hoofdproces en workers en start de webserver met dezelfde `process.env`; Vite laat bestaande variabelen voorgaan op `.env.local`, dus ook de browser praat met Digipot-test (geverifieerd: getransformeerde `supabaseClient.js` bevat de test-URL). |
+| Vangnet | `controleerTestomgeving()` gooit een fout als een van de drie variabelen ontbreekt, de URL ongeldig is of de host de productie-ref bevat. Aangeroepen in `playwright.config.js`, `global-setup.js` (vóór `createUser`) en `global-teardown.js` (vóór opruimen met service-sleutel). Unit test `web/src/test/testomgeving.m1.regressie.test.js` (TE-M1). |
+| Eigen poort | De e2e-server draait op 5174. Een gewone `npm run dev` (5173) gebruikt `.env.local` = productie; door de aparte poort en `--strictPort` hergebruikt Playwright die nooit. |
+| Eén run tegelijk | e2e-job in `ci.yml` met `concurrency: group: e2e-testdatabase, cancel-in-progress: false`. Alle runs delen de testdatabase en de teardown ruimt álle `[E2E]`/`PW-`-potjes op; parallelle runs zouden elkaars data weghalen. Een lopende run wordt nooit afgebroken; een nieuwere wachtende run vervangt een oudere wachtende (GitHub-gedrag), die dan als *cancelled* verschijnt en opnieuw gestart moet worden. |
+| Auth-instellingen | Anonieme aanmelding moet in Digipot-test aan staan, gelijk aan productie (PW-2, PW-12 gebruiken echte anonieme sessies). Rate limits gelijk aan productie (free tier). |
+| Buiten scope | `smoke/` (handmatige scripts) en `health.yml` (bewaakt bewust productie) blijven ongewijzigd. |
 Testprioriteit op basis van risico, niet op regelcoverage.
 
-### Unit/regressie — 1116 tests (shared 434, web 573, app 109)
+### Unit/regressie — 1125 tests (shared 434, web 582, app 109)
 
 | Categorie | Wat gedekt |
 |---|---|
@@ -465,7 +481,7 @@ npm run e2e:report    # HTML rapport
 **CI-pipeline:** Drie jobs in volgorde:
 
 1. **`test`** — `npm ci` → `lint` → `lint:patronen` → `npm audit` → `test:run` (Vitest: shared, web én app)
-2. **`e2e`** — draait na `test`; Chromium only; Playwright browser gecached; HTML-rapport als artifact bij falen
+2. **`e2e`** — draait na `test`; Chromium only; tegen testdatabase Digipot-test (secrets `E2E_SUPABASE_*`); maximaal één run tegelijk over alle branches (`concurrency: e2e-testdatabase`); Playwright browser gecached; HTML-rapport als artifact bij falen
 3. **`deploy`** — draait na `test` én `e2e`; alleen op `main` bij push
 
 Deploy naar Cloudflare Pages vereist dat zowel unit tests als e2e slagen.
@@ -605,6 +621,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.15 | 2026-12-09 | **E2e naar aparte testdatabase (traject 13b, securityreview M1):** e2e-job gebruikt GitHub-secrets `E2E_SUPABASE_*` (project Digipot-test) i.p.v. de productie-secrets; `concurrency: e2e-testdatabase` (één run tegelijk). Nieuw `web/e2e/testomgeving.js` (laden `.env.e2e.local` + vangnet tegen productie-ref), aangeroepen in `playwright.config.js`, `global-setup.js`, `global-teardown.js`; e2e-bestanden laden `.env.local` niet meer. E2e-webserver op poort 5174 met `--strictPort`. Digipot-test bijgewerkt met migratie `20261209000000`; schema vergeleken met productie (§18 *Testdatabase*). Unit test TE-M1 (9 cases). SCHULD J2. | Securityreview 2026-12-09 (M1); twee parallelle e2e-runs vertraagden de live app |
 | 9.14 | 2026-12-09 | **Securityreview 2026-12-09 — fixes M2, M4, L1, L4 (traject 13):** advisory lock per potje in `controleer_potsaldo` en `controleer_max_deelnemers` (race: saldo onder nul / >20 deelnemers); CHECK-constraints op potje- en deelnemernamen (getrimd, geen controle-/zero-width-/bidi-tekens) en unieke index op `lower(naam)` per potje; `bevatOngeldigeTekens()` in `shared/valideer` en vertaling in `vertaalFout`; `.gitignore` dekt `web/e2e/.auth/`; CI-workflows met `permissions: contents: read`. Migratie `20261209000000`, noodprocedure, unit tests VT-01..10 en VF-NO-01..04, e2e PW-16. SCHULD 1.21. | Securityreview 2026-12-09 (rapport in projectbestanden) |
 | 9.13 | 2026-12-09 | **EAS-project gekoppeld:** `eas init` maakte @beekelaar/digipot aan; `app/app.config.js` zet `extra.eas.projectId` nu vast i.p.v. via de omgevingsvariabele `EAS_PROJECT_ID` (die verviel). Zonder ID faalde `eas build`. Test in `storeConfig.test.js`. | Voorbereiding iOS/Android-build |
 | 9.12 | 2026-12-09 | **Apple Team ID:** `app/eas.json` → `submit.production.ios.appleTeamId` = `J6P3R2FVUJ` (Capica B.V.). Test in `app/test/storeConfig.test.js` borgt Team ID-formaat en dat de ASC API-sleutel alleen via omgevingsvariabelen komt. | Voorbereiding iOS-submit |

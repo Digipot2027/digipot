@@ -1,4 +1,14 @@
 import { defineConfig, devices } from '@playwright/test'
+import { laadTestomgeving } from './e2e/testomgeving.js'
+
+// M1: altijd de testdatabase (Digipot-test), nooit productie. Stopt de run
+// direct als de omgeving ontbreekt of naar productie wijst.
+laadTestomgeving()
+
+// Eigen poort voor de e2e-server: een gewone `npm run dev` op 5173 praat met
+// productie (.env.local) en mag nooit hergebruikt worden.
+const E2E_POORT = 5174
+const E2E_URL = `http://localhost:${E2E_POORT}`
 
 const isCI = !!process.env.CI
 
@@ -17,7 +27,7 @@ export default defineConfig({
   ],
 
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:5173',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? E2E_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'off',
@@ -35,8 +45,8 @@ export default defineConfig({
       ],
 
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
+    command: `npm run dev -- --port ${E2E_POORT} --strictPort`,
+    url: E2E_URL,
     reuseExistingServer: !isCI,
     timeout: 60_000,
   },

@@ -12,13 +12,11 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
-import * as dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import { dirname, resolve } from 'path'
 import { readFileSync } from 'fs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-dotenv.config({ path: resolve(__dirname, '../.env.local') })
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL
 const ANON_KEY     = process.env.VITE_SUPABASE_ANON_KEY
@@ -42,7 +40,7 @@ export function maakSupabaseClient() {
 }
 
 export function maakServiceClient() {
-  if (!SERVICE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY ontbreekt in .env.local.')
+  if (!SERVICE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY ontbreekt (lokaal: .env.e2e.local).')
   return createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   })

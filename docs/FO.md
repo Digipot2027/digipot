@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.9
+**Versie:** 6.10
 **Datum:** 2026-12-09
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -84,7 +84,11 @@ Business logic wordt getest als pure functies. Alle bekende regressiescenario's 
 
 #### E2e-tests (Playwright)
 
-13 specs op 5 browsers (Chromium, WebKit, Mobile Safari, Android Chrome, Firefox). 230 tests geslaagd (227 passed, 3 skipped). In CI draait alleen Chromium; de volledige 5-browsers suite draait lokaal. Gedekte scenario's:
+13 specs op 5 browsers (Chromium, WebKit, Mobile Safari, Android Chrome, Firefox). 230 tests geslaagd (227 passed, 3 skipped). In CI draait alleen Chromium; de volledige 5-browsers suite draait lokaal.
+
+**Aparte testdatabase (traject 13b, TO 9.15):** e2e-tests draaien altijd tegen het Supabase-project *Digipot-test*, nooit tegen productie. Testaccounts en testpotjes komen dus niet meer tussen echte gebruikers terecht, en een testrun kan de live app niet vertragen. Wijst de configuratie per ongeluk naar productie, dan stopt de run direct met een duidelijke melding. In CI draait steeds maar één e2e-run tegelijk.
+
+Gedekte scenario's:
 
 | Spec | Wat wordt getest |
 |---|---|
@@ -253,6 +257,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.10 | 2026-12-09 | **E2e-tests naar aparte testdatabase (traject 13b, TO 9.15):** testruns gebruiken het project Digipot-test; vangnet stopt een run die naar productie wijst; één e2e-run tegelijk in CI. Geen wijziging voor de gebruiker; wel geen testgegevens en geen vertraging meer in productie door tests. | Securityreview 2026-12-09 (M1) |
 | 6.9 | 2026-12-09 | **Namen en gelijktijdige acties (traject 13, TO 9.14):** namen zonder spaties rondom en zonder onzichtbare of richtingstekens, bezette naam ongeacht hoofdletters, gelijktijdige betalingen kunnen het saldo niet meer onder nul brengen. Twee nieuwe meldingen voor ongeldige tekens. Flows ongewijzigd. | Securityreview 2026-12-09 (M2, L1) |
 | 6.8 | 2026-12-09 | **App gekoppeld aan het Expo-buildproject (TO 9.13).** Geen wijziging voor de gebruiker. | Voorbereiding publicatie |
 | 6.7 | 2026-12-09 | **Apple-team vastgelegd voor publicatie (TO 9.12):** de iOS-app wordt ingediend onder het team van Capica B.V. Geen wijziging voor de gebruiker. | Voorbereiding App Store-publicatie |
