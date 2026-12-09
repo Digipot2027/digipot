@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.23
+**Versie:** 1.24
 **Datum:** 2026-12-09
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -743,9 +743,10 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | 🟡 Uitgesteld (ontwerpkeuze, na afronding app-flow) |
+| **Status** | 🟡 Geaccepteerd (besluit eigenaar 2026-12-09) |
 | **Omschrijving** | Wie de link heeft, kan meedoen; elke actieve deelnemer kan het potje sluiten en betalingen registreren tot het volledige potsaldo (V2 kijkt naar het potje, niet naar de eigen inleg). |
-| **Richting** | Minimaal sluiten pas na eigen storting en melding bij nieuwe deelnemers; of een beheerdersrol voor de maker. |
+| **Motivatie** | De deellink gaat alleen naar bekenden; rollen maken de app minder eenvoudig. Misbruik vraagt iemand binnen de groep en is zichtbaar voor iedereen (betalingen en sluiten staan op naam). |
+| **Herzien als** | De app gebruikt gaat worden buiten vriendengroepen (bijv. verenigingen, openbare links) of er meldingen van misbruik komen. Richting dan: alleen de maker mag sluiten. |
 
 ### J4 — Sessiebestand e2e niet uitgesloten van git (M4)
 
@@ -760,7 +761,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | | |
 |---|---|
 | **Ernst** | Laag |
-| **Status** | 🔴 Open |
+| **Status** | ✅ Afgelost (traject 14, migratie `20261209190000` toegepast op productie 2026-12-09); rest: de drie Edge Functions in het dashboard verwijderen |
 | **Omschrijving** | `lifecycle-sluiten`/`-verwijderen`/`-keepalive` (verify_jwt uit) vergelijken `x-cron-secret` niet in constante tijd, geven databasefoutteksten terug, staan niet in de repo en gebruiken de legacy `SUPABASE_SERVICE_ROLE_KEY`. Sluiten en verwijderen gebeurt ook al direct in SQL via pg_cron. |
 | **Richting** | Edge-cronjobs en functies opheffen (SQL-jobs doen hetzelfde). |
 
@@ -812,9 +813,9 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | I13 — INSERT op alle kolommen | Medium | ✅ Afgelost (traject 12) |
 | J1 — Race saldocontrole / max. deelnemers | Medium | ✅ Afgelost (traject 13) |
 | J2 — E2e tegen productie | Medium | ✅ Afgelost (traject 13b) |
-| J3 — Deellink zonder rollen | Medium | 🟡 Uitgesteld |
+| J3 — Deellink zonder rollen | Medium | 🟡 Geaccepteerd |
 | J4 — e2e-sessiebestand niet in .gitignore | Medium | ✅ Afgelost (traject 13) |
-| J5 — Edge Functions / dubbele lifecycle-jobs | Laag | 🔴 Open |
+| J5 — Edge Functions / dubbele lifecycle-jobs | Laag | ✅ Afgelost (traject 14) |
 | J6 — CI-workflows zonder expliciete rechten | Laag | ✅ Afgelost (traject 13) |
 | Alle A-items (A1–A20) | — | ✅ Afgelost |
 | Alle B-items (B2, B4–B7) | — | ✅ Afgelost |
@@ -848,6 +849,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.24 | 2026-12-09 | J3 (M3) geaccepteerd risico (besluit eigenaar). J5 (L2) afgelost: Edge Function-jobs, hulpfunctie en Vault-secrets opgeheven (traject 14). |
 | 1.23 | 2026-12-09 | J2 (M1) afgelost: testgebruikers uit productie verwijderd, productie-service-secret uit GitHub verwijderd. |
 | 1.22 | 2026-12-09 | J2 (M1) in uitvoering: e2e naar testdatabase Digipot-test (traject 13b, TO 9.15). |
 | 1.21 | 2026-12-09 | Securityreview 2026-12-09: J-sectie (J1, J4, J6 afgelost in traject 13; J2, J5 open; J3 uitgesteld). E8 afgelost. I11–I13 op afgelost gezet (stap B was al toegepast). A19 aangevuld met verificatie dat het legacy JWT secret is ingetrokken. |

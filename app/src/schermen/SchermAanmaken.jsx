@@ -3,7 +3,7 @@ import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, Scro
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { randomUUID } from 'expo-crypto'
-import { valideerPotjeNaam } from '@digipot/shared/valideer'
+import { valideerPotjeNaam, schoonNaamOp } from '@digipot/shared/valideer'
 import { metTimeout } from '@digipot/shared/requestTimeout'
 import { MAX_NAAM, STANDAARD_VALUTA } from '@digipot/shared/constants'
 import { supabase, sessieKlaar } from '../supabaseClient'
@@ -42,7 +42,7 @@ export default function SchermAanmaken() {
       await sessieKlaar
       const nieuweId = randomUUID()
       const { error } = await metTimeout(
-        supabase.from('potjes').insert({ id: nieuweId, naam: naam.trim(), valuta: STANDAARD_VALUTA })
+        supabase.from('potjes').insert({ id: nieuweId, naam: schoonNaamOp(naam), valuta: STANDAARD_VALUTA })
       )
       if (error) throw error
 
@@ -99,7 +99,7 @@ export default function SchermAanmaken() {
               <Knop
                 label={laden ? 'Bezig...' : 'Potje aanmaken'}
                 onPress={handleAanmaken}
-                uitgeschakeld={!naam.trim()}
+                uitgeschakeld={!schoonNaamOp(naam)}
                 bezig={laden}
               />
             </View>

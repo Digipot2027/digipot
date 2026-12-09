@@ -9,10 +9,10 @@ import { describe, it, expect } from 'vitest'
 import {
   controleerTestomgeving,
   PRODUCTIE_REF,
+  TEST_REF,
+  TEST_HOST,
   TESTOMGEVING_BESTAND,
 } from '../../e2e/testomgeving.js'
-
-const TEST_REF = 'xmeekhevvgagbcxdkvuy'
 
 function env(overrides = {}) {
   return {
@@ -59,6 +59,24 @@ describe('controleerTestomgeving (M1)', () => {
 
   it('weigert een ongeldige URL', () => {
     expect(() => controleerTestomgeving(env({ VITE_SUPABASE_URL: 'geen-url' }))).toThrow(/geen geldige URL/)
+  })
+
+  it.each([
+    ['een eigen domein (bijv. voor productie)', 'https://api.digipotapp.nl'],
+    ['een ander Supabase-project', 'https://abcdefghijklmnopqrst.supabase.co'],
+    ['een host die de test-ref alleen bevat', `https://${TEST_REF}.supabase.co.aanvaller.nl`],
+    ['een subdomein vóór de test-host', `https://x.${TEST_REF}.supabase.co`],
+    ['localhost', 'http://localhost:54321'],
+  ])('weigert %s (allowlist, traject 14)', (_omschrijving, url) => {
+    expect(() => controleerTestomgeving(env({ VITE_SUPABASE_URL: url }))).toThrow(/alleen tegen de testdatabase/)
+  })
+
+  it('accepteert de test-host ook met hoofdletters en pad', () => {
+    expect(controleerTestomgeving(env({ VITE_SUPABASE_URL: `HTTPS://${TEST_REF.toUpperCase()}.SUPABASE.CO/rest/v1/` })).ref).toBe(TEST_REF)
+  })
+
+  it('test-host is vastgezet op het project Digipot-test', () => {
+    expect(TEST_HOST).toBe('xmeekhevvgagbcxdkvuy.supabase.co')
   })
 
   it('productie-ref komt overeen met het bekende productieproject', () => {

@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { View, Text, TextInput, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { valideerDeelnemerNaam } from '@digipot/shared/valideer'
+import { valideerDeelnemerNaam, schoonNaamOp } from '@digipot/shared/valideer'
 import { MAX_NAAM, MAX_DEELNEMERS, PROFIEL_NAAM_KEY } from '@digipot/shared/constants'
 import { getItem } from '../utils/storage'
 import { logFout } from '../utils/logFout'
@@ -19,7 +19,7 @@ import { kleuren, maten } from '../thema'
  */
 export default function SchermDeelnemer({ potje, deelnemers, onDeelnemen }) {
   // Naam uit Profiel (S4) alvast invullen, net als web
-  const [profielNaam] = useState(() => getItem(PROFIEL_NAAM_KEY)?.trim() || '')
+  const [profielNaam] = useState(() => schoonNaamOp(getItem(PROFIEL_NAAM_KEY)))
   const [naam, setNaam] = useState(profielNaam)
   const [laden, setLaden] = useState(false)
   const [fout, setFout] = useState('')
@@ -37,7 +37,7 @@ export default function SchermDeelnemer({ potje, deelnemers, onDeelnemen }) {
     bezigRef.current = true
     setLaden(true)
     try {
-      await onDeelnemen(naam.trim())
+      await onDeelnemen(schoonNaamOp(naam))
     } catch (e) {
       setFout(logFout(e, { component: 'SchermDeelnemer', actie: 'deelnemen' }))
     } finally {
@@ -85,7 +85,7 @@ export default function SchermDeelnemer({ potje, deelnemers, onDeelnemen }) {
             <Foutmelding>{fout}</Foutmelding>
 
             <View style={stijlen.ruimte}>
-              <Knop label={laden ? 'Bezig...' : 'Meedoen'} onPress={handleMeedoen} uitgeschakeld={!naam.trim()} bezig={laden} />
+              <Knop label={laden ? 'Bezig...' : 'Meedoen'} onPress={handleMeedoen} uitgeschakeld={!schoonNaamOp(naam)} bezig={laden} />
             </View>
           </Kaart>
         </ScrollView>

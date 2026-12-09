@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, User, Trash2 } from 'lucide-react'
 import { PROFIEL_NAAM_KEY, TEKSTGROOTTE_KEY, MAX_NAAM } from '@digipot/shared/constants'
+import { schoonNaamOp } from '@digipot/shared/valideer'
 import { getItem, setItem, removeItem } from '../utils/storage'
 import { logMelding } from '../utils/logMelding'
 
@@ -42,7 +43,7 @@ function PaginaProfiel() {
     e.preventDefault()
     setFout('')
 
-    const naamTrimmed = naam.trim()
+    const naamTrimmed = schoonNaamOp(naam)
 
     if (naamTrimmed.length > MAX_NAAM) {
       setFout(`Je naam mag maximaal ${MAX_NAAM} tekens zijn.`)
@@ -71,7 +72,7 @@ function PaginaProfiel() {
     logMelding('succes_profielnaam_verwijderd', { component: 'PaginaProfiel' })
   }
 
-  const heeftWijziging = naam.trim() !== opgeslagenNaamState
+  const heeftWijziging = schoonNaamOp(naam) !== opgeslagenNaamState
 
   return (
     <div className="pagina">

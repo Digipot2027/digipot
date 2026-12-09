@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { View, Text, TextInput, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Linking } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { PROFIEL_NAAM_KEY, MAX_NAAM } from '@digipot/shared/constants'
+import { schoonNaamOp } from '@digipot/shared/valideer'
 import { getItem, setItem, removeItem } from '../utils/storage'
 import { logMelding } from '../utils/logMelding'
 import Kop from '../componenten/Kop'
@@ -26,7 +27,7 @@ export default function SchermProfiel() {
   useAankondiging(status)
 
   function opslaan() {
-    const schoon = naam.trim()
+    const schoon = schoonNaamOp(naam)
     setFout(''); setStatus('')
     if (!schoon) {
       setFout('Vul een naam in of gebruik "Naam verwijderen" om je naam te wissen.')
@@ -75,7 +76,7 @@ export default function SchermProfiel() {
             <Foutmelding>{fout}</Foutmelding>
             {status ? <Text style={stijlen.status} accessibilityLiveRegion="polite">✓ {status}</Text> : null}
             <View style={stijlen.knoppen}>
-              <Knop label="Opslaan" onPress={opslaan} uitgeschakeld={naam.trim() === opgeslagenNaam && !!opgeslagenNaam} />
+              <Knop label="Opslaan" onPress={opslaan} uitgeschakeld={schoonNaamOp(naam) === opgeslagenNaam && !!opgeslagenNaam} />
               {opgeslagenNaam ? <Knop label="Naam verwijderen" variant="secundair" onPress={verwijderen} /> : null}
             </View>
           </Kaart>

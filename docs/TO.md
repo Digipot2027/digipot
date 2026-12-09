@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.16
+**Versie:** 9.17
 **Datum:** 2026-12-09
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -40,12 +40,12 @@ iOS/Android (Expo)   ─┤   beide met @digipot/shared
     └── PostHog            (gebruiksevents, EU, alleen productie)
 
 pg_cron (in Supabase DB)
-    │  (4 geplande jobs + 2 legacy directe DB-jobs)
-    ├── net.http_post → Supabase Edge Functions (met x-cron-secret, SEC-CRON)
-    │       ├── lifecycle-sluiten   → lifecycle_sluit_verlopen_potjes()
-    │       ├── lifecycle-verwijderen → lifecycle_verwijder_oude_potjes()
-    │       └── lifecycle-keepalive → GET /potjes?limit=1 (ping)
-    └── internal.verwijder_healthcheck_potjes()  (03:30 UTC dagelijks)
+    │  (alleen directe SQL-jobs; Edge Function-jobs opgeheven in TO 9.17)
+    ├── lifecycle_sluit_verlopen_potjes()          (elk kwartier)
+    ├── lifecycle_verwijder_oude_potjes()          (03:00 UTC)
+    ├── internal.verwijder_healthcheck_potjes()    (03:30 UTC)
+    ├── internal.verwijder_oude_transactielog()    (03:45 UTC)
+    └── internal.verwijder_oude_anonieme_gebruikers() (03:50 UTC)
 ```
 
 ---
@@ -260,6 +260,17 @@ Platformspecifieke modules (`storage`, `deelLink`, `formulierBuffer`, `logFout`,
 | E2e | PW-16 (`pw16-sec-securityreview.spec.js`): 5 rondes met twee gelijktijdige betalingen (precies één slaagt) en vijf naamregels via de API. Vereist migratie `20261209000000`. |
 | Volgorde | Migratie toepassen → PR mergen (PW-16 faalt zonder migratie). Geen clientwijziging nodig voor de lock; de naamvalidatie in de client geeft alleen eerder een melding. |
 
+**Restpunten securityreview (TO 9.17, traject 14):**
+
+| Onderdeel | Inhoud |
+|---|---|
+| Edge Functions opgeheven (L2, SCHULD J5) | Migratie `20261209190000_lifecycle_edge_functions_opheffen.sql`: cronjobs `digipot-lifecycle-sluiten/-verwijderen/-keepalive` uit, functie `public.digipot_roep_lifecycle_aan(text)` weg, Vault-secrets `digipot_service_role_jwt` (ingetrokken legacy-JWT) en `digipot_cron_secret` weg. Idempotent. Sluiten en verwijderen deden de SQL-jobs `digipot-sluit-verlopen-potjes` en `digipot-verwijder-oude-potjes` al; keepalive is overbodig door `health.yml` en de uptime-monitor. De Edge Functions zelf worden na de migratie in het dashboard verwijderd (geen MCP-/CLI-route vanuit CI). `health.yml`: stap *Lifecycle Edge Functions bereikbaarheid* verwijderd. Op Digipot-test bestonden deze objecten niet (geverifieerd 2026-12-09); daar is de migratie een no-op. |
+| Vangnet e2e als allowlist | `controleerTestomgeving()` accepteert alleen host `TEST_HOST` = `xmeekhevvgagbcxdkvuy.supabase.co` (exacte vergelijking, hoofdletterongevoelig). Voorheen werd alleen een host met de productie-ref geweigerd; een eigen domein voor productie, een ander project of een tikfout ging dan door. De productie-ref blijft een eigen, duidelijkere melding geven. |
+| Namen opschonen | `schoonNaamOp()` in `@digipot/shared/valideer`: verwijdert U+200B–U+200F, U+202A–U+202E, U+2066–U+2069, U+FEFF; vervangt C0/C1-besturingstekens door een spatie; trimt. `valideerPotjeNaam`/`valideerDeelnemerNaam` valideren de opgeschoonde naam (lengte, bezet-check). Web (`PaginaNieuwPotje`, `ModalDeelnemen`, `PaginaProfiel`) en app (`SchermAanmaken`, `SchermDeelnemer`, `SchermProfiel`) sturen/bewaren `schoonNaamOp(naam)` i.p.v. `naam.trim()`. Uitkomst voldoet altijd aan CHECK `*_naam_opgeschoond`; `bevatOngeldigeTekens` blijft als vangnet en `vertaalFout` blijft `naam_opgeschoond` vertalen (oude clients). |
+| WCAG Aanmaken (web) | Naamveld krijgt `aria-invalid` en `aria-describedby="naam-aanmaken-fout"` zolang er een fout is; de melding heeft `role="alert"` (WCAG 3.3.1, 4.1.3). Gelijk aan Deelnemer (`ModalDeelnemen`). |
+| Deellink zonder rollen (M3, SCHULD J3) | Geaccepteerd risico, besluit eigenaar 2026-12-09: de link gaat naar bekenden. Ongewijzigd: elke actieve deelnemer mag `sluit_potje` aanroepen en betalingen registreren tot het potsaldo (V2). Herzien als de app buiten vriendengroepen gebruikt gaat worden. |
+| Tests | Shared SN-01..07 (+ VT-06/07 aangepast: onzichtbare tekens geven geen fout meer), web AW-01..05 (render: ARIA-koppeling, opgeschoonde insert, knop uit), TE-M1 uitgebreid met allowlist-cases, app NO-01/02 (bronscan: schermen gebruiken `schoonNaamOp`). |
+
 **Store-gereed (TO 9.6):**
 
 | Onderdeel | Waar | Toelichting |
@@ -371,24 +382,24 @@ E2e-tests draaien tegen een echte Supabase-database — het aparte project Digip
 | Onderdeel | Inhoud |
 |---|---|
 | Project | Supabase *Digipot-test* (ref `xmeekhevvgagbcxdkvuy`, eu-west-1, free tier). Productie: *Digipot* (`aqeuehfjgnpytfibncwy`). |
-| Schema | Gelijk aan productie: tabellen, kolommen, constraints, indexen, policies, triggers, functies (`public`, `rls`, `internal`), tabel- en kolomrechten en Realtime-publicatie. Bewust anders: geen Edge Function-cronjobs (`digipot-lifecycle-*`, `digipot-healthcheck-cleanup`) en de bijbehorende functies `digipot_roep_lifecycle_aan`, `internal.verwijder_healthcheck_potjes`; de SQL-cronjobs (sluiten, verwijderen, opschonen) draaien wel. Laatst vergeleken 2026-12-09 via een schema-vingerafdruk (md5 per object) op beide projecten. |
+| Schema | Gelijk aan productie: tabellen, kolommen, constraints, indexen, policies, triggers, functies (`public`, `rls`, `internal`), tabel- en kolomrechten en Realtime-publicatie. Bewust anders: geen `digipot-healthcheck-cleanup` en `internal.verwijder_healthcheck_potjes` (de Edge Function-jobs zijn sinds TO 9.17 ook in productie weg); de SQL-cronjobs (sluiten, verwijderen, opschonen) draaien wel. Laatst vergeleken 2026-12-09 via een schema-vingerafdruk (md5 per object) op beide projecten. |
 | Migraties | Elke nieuwe migratie gaat **eerst naar Digipot-test**, daarna (na akkoord) naar productie. De PR-e2e test zo al tegen het nieuwe schema. Vergeten = e2e test tegen een verouderd schema. |
 | Configuratie lokaal | `.env.e2e.local` in de repo-root: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` van Digipot-test. |
 | Configuratie CI | GitHub-secrets `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_SUPABASE_SERVICE_ROLE_KEY`, in de e2e-job gemapt op dezelfde variabelenamen. De productie-secrets `VITE_SUPABASE_*` gebruikt alleen nog de deploy-job en `health.yml`. |
 | Laden | `web/e2e/testomgeving.js` → `laadTestomgeving()` wordt bovenaan `playwright.config.js` aangeroepen: laadt `.env.e2e.local` zonder bestaande variabelen te overschrijven (CI wint). Playwright laadt de config in hoofdproces en workers en start de webserver met dezelfde `process.env`; Vite laat bestaande variabelen voorgaan op `.env.local`, dus ook de browser praat met Digipot-test (geverifieerd: getransformeerde `supabaseClient.js` bevat de test-URL). |
-| Vangnet | `controleerTestomgeving()` gooit een fout als een van de drie variabelen ontbreekt, de URL ongeldig is of de host de productie-ref bevat. Aangeroepen in `playwright.config.js`, `global-setup.js` (vóór `createUser`) en `global-teardown.js` (vóór opruimen met service-sleutel). Unit test `web/src/test/testomgeving.m1.regressie.test.js` (TE-M1). |
+| Vangnet | `controleerTestomgeving()` gooit een fout als een van de drie variabelen ontbreekt, de URL ongeldig is, de host de productie-ref bevat of (sinds TO 9.17) de host niet exact `TEST_HOST` is (allowlist). Aangeroepen in `playwright.config.js`, `global-setup.js` (vóór `createUser`) en `global-teardown.js` (vóór opruimen met service-sleutel). Unit test `web/src/test/testomgeving.m1.regressie.test.js` (TE-M1). |
 | Eigen poort | De e2e-server draait op 5174. Een gewone `npm run dev` (5173) gebruikt `.env.local` = productie; door de aparte poort en `--strictPort` hergebruikt Playwright die nooit. |
 | Eén run tegelijk | e2e-job in `ci.yml` met `concurrency: group: e2e-testdatabase, cancel-in-progress: false`. Alle runs delen de testdatabase en de teardown ruimt álle `[E2E]`/`PW-`-potjes op; parallelle runs zouden elkaars data weghalen. Een lopende run wordt nooit afgebroken; een nieuwere wachtende run vervangt een oudere wachtende (GitHub-gedrag), die dan als *cancelled* verschijnt en opnieuw gestart moet worden. |
 | Auth-instellingen | Anonieme aanmelding moet in Digipot-test aan staan, gelijk aan productie (PW-2, PW-12 gebruiken echte anonieme sessies). Rate limits gelijk aan productie (free tier). |
 | Buiten scope | `smoke/` (handmatige scripts) en `health.yml` (bewaakt bewust productie) blijven ongewijzigd. |
 Testprioriteit op basis van risico, niet op regelcoverage.
 
-### Unit/regressie — 1125 tests (shared 434, web 582, app 109)
+### Unit/regressie — 1149 tests (shared 441, web 593, app 115)
 
 | Categorie | Wat gedekt |
 |---|---|
 | Berekenlogica | Alle 5 referentiescenario's, nullcases, stringbedragen, tijdgrenzen |
-| Validatie | `valideerPotjeNaam`, `valideerDeelnemerNaam`, `valideerTransactieBedrag`, `beperkDecimalen`, `bevatOngeldigeTekens` — alle paden en grenzen incl. decimalen-beperking en verboden tekens (TO 9.14) |
+| Validatie | `valideerPotjeNaam`, `valideerDeelnemerNaam`, `valideerTransactieBedrag`, `beperkDecimalen`, `bevatOngeldigeTekens`, `schoonNaamOp` — alle paden en grenzen incl. decimalen-beperking en verboden tekens (TO 9.14) |
 | Foutvertaling | Alle matchers incl. RLS/42501, PGRST116, JWT, netwerk |
 | Foutlogging | Sentry-routing, plain objects, gebruikersfout-uitsluitingen incl. RLS |
 | Tijdlabel | `tijdLabel()` en `volledigTijdLabel()` — vandaag/eerder, uit `tijdUtils.js` |
@@ -496,7 +507,6 @@ Deploy naar Cloudflare Pages vereist dat zowel unit tests als e2e slagen.
 - App bereikbaar op Cloudflare Pages
 - Supabase REST bereikbaar + anon key geldig
 - INSERT + SELECT werken (mini smoke test — geen DELETE, by design)
-- Lifecycle Edge Function bereikbaar
 
 De smoke test maakt een potje aan met naam `__healthcheck__` en leest het terug via SELECT. Opruimen van testpotjes gebeurt via een pg_cron job (`digipot-healthcheck-cleanup`, dagelijks 03:30 UTC) die `internal.verwijder_healthcheck_potjes()` aanroept. Deze SECURITY DEFINER functie verwijdert `__healthcheck__`-rijen ouder dan 2 uur zonder dat DELETE-rechten voor `anon`/`authenticated` nodig zijn.
 
@@ -621,6 +631,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.17 | 2026-12-09 | **Restpunten securityreview (traject 14):** L2 — migratie `20261209190000` heft de Edge Function-cronjobs, `digipot_roep_lifecycle_aan` en twee Vault-secrets op; `health.yml` controleert geen Edge Function meer. Vangnet e2e als allowlist op `TEST_HOST`. `schoonNaamOp()` in shared; zes schermen (web + app) gebruiken het. WCAG 3.3.1/4.1.3 op Aanmaken (web). M3 vastgelegd als geaccepteerd risico. Tests SN-01..07, AW-01..05, NO-01/02, TE-M1 uitgebreid. SCHULD 1.24. | UX-/WCAG-review en securityreview 2026-12-09 |
 | 9.16 | 2026-12-09 | **Docs — M1 afgerond:** 91 e2e-testgebruikers (`@digipot-e2e.test`) uit productie verwijderd (akkoord eigenaar); GitHub-secret `SUPABASE_SERVICE_ROLE_KEY` (productie) verwijderd. Geen codewijziging. SCHULD 1.23 (J2 afgelost). | Securityreview 2026-12-09 (M1) |
 | 9.15 | 2026-12-09 | **E2e naar aparte testdatabase (traject 13b, securityreview M1):** e2e-job gebruikt GitHub-secrets `E2E_SUPABASE_*` (project Digipot-test) i.p.v. de productie-secrets; `concurrency: e2e-testdatabase` (één run tegelijk). Nieuw `web/e2e/testomgeving.js` (laden `.env.e2e.local` + vangnet tegen productie-ref), aangeroepen in `playwright.config.js`, `global-setup.js`, `global-teardown.js`; e2e-bestanden laden `.env.local` niet meer. E2e-webserver op poort 5174 met `--strictPort`. Digipot-test bijgewerkt met migratie `20261209000000`; schema vergeleken met productie (§18 *Testdatabase*). Unit test TE-M1 (9 cases). SCHULD J2. | Securityreview 2026-12-09 (M1); twee parallelle e2e-runs vertraagden de live app |
 | 9.14 | 2026-12-09 | **Securityreview 2026-12-09 — fixes M2, M4, L1, L4 (traject 13):** advisory lock per potje in `controleer_potsaldo` en `controleer_max_deelnemers` (race: saldo onder nul / >20 deelnemers); CHECK-constraints op potje- en deelnemernamen (getrimd, geen controle-/zero-width-/bidi-tekens) en unieke index op `lower(naam)` per potje; `bevatOngeldigeTekens()` in `shared/valideer` en vertaling in `vertaalFout`; `.gitignore` dekt `web/e2e/.auth/`; CI-workflows met `permissions: contents: read`. Migratie `20261209000000`, noodprocedure, unit tests VT-01..10 en VF-NO-01..04, e2e PW-16. SCHULD 1.21. | Securityreview 2026-12-09 (rapport in projectbestanden) |
