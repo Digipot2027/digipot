@@ -761,7 +761,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | | |
 |---|---|
 | **Ernst** | Laag |
-| **Status** | ✅ Afgelost in code (traject 14, migratie `20261209190000`); productie: na toepassen migratie de drie Edge Functions in het dashboard verwijderen |
+| **Status** | ✅ Afgelost (traject 14, migratie `20261209190000` toegepast op productie 2026-12-09); rest: de drie Edge Functions in het dashboard verwijderen |
 | **Omschrijving** | `lifecycle-sluiten`/`-verwijderen`/`-keepalive` (verify_jwt uit) vergelijken `x-cron-secret` niet in constante tijd, geven databasefoutteksten terug, staan niet in de repo en gebruiken de legacy `SUPABASE_SERVICE_ROLE_KEY`. Sluiten en verwijderen gebeurt ook al direct in SQL via pg_cron. |
 | **Richting** | Edge-cronjobs en functies opheffen (SQL-jobs doen hetzelfde). |
 

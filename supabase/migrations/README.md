@@ -36,7 +36,7 @@ Alle databasemigraties voor Digipot, geordend op tijdstempel (Supabase CLI-conve
 | `20261206000000_schrijfrechten_a_rpcs.sql` | ✅ Actief | Traject 12 A: RPC's `sluit_potje`, `meld_af` |
 | `20261206000100_schrijfrechten_b_rechten.sql` | ✅ Actief | Traject 12 B: geen UPDATE/DELETE meer, kolomrechten op INSERT |
 | `20261209000000_securityreview_vergrendeling_en_namen.sql` | ✅ Actief (toegepast 2026-12-09) | Traject 13: advisory lock in saldo- en max-deelnemerstrigger; naamregels (CHECK + unieke index op lower(naam)) |
-| `20261209190000_lifecycle_edge_functions_opheffen.sql` | ⏳ Nog niet toegepast op productie (Digipot-test: no-op, objecten bestonden daar niet) | Traject 14 (L2): Edge Function-cronjobs, `digipot_roep_lifecycle_aan` en Vault-secrets opgeheven. Daarna in het dashboard de Edge Functions `lifecycle-sluiten`, `-verwijderen`, `-keepalive` verwijderen. |
+| `20261209190000_lifecycle_edge_functions_opheffen.sql` | ✅ Actief (productie 2026-12-09 via SQL Editor; Digipot-test: no-op, objecten bestonden daar niet) | Traject 14 (L2): Edge Function-cronjobs, `digipot_roep_lifecycle_aan` en Vault-secrets opgeheven. Daarna in het dashboard de Edge Functions `lifecycle-sluiten`, `-verwijderen`, `-keepalive` verwijderen. |
 
 ## Obsolete migraties
 
