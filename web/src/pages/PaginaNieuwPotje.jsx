@@ -5,7 +5,7 @@ import { supabase } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { logMelding } from '../utils/logMelding'
 import { metTimeout } from '@digipot/shared/requestTimeout'
-import { valideerPotjeNaam } from '@digipot/shared/valideer'
+import { valideerPotjeNaam, schoonNaamOp } from '@digipot/shared/valideer'
 import { MAX_NAAM, STANDAARD_VALUTA } from '@digipot/shared/constants'
 
 /**
@@ -36,7 +36,7 @@ function PaginaNieuwPotje() {
 
       const { error } = await metTimeout(supabase
         .from('potjes')
-        .insert({ id: nieuweId, naam: naam.trim(), valuta }))
+        .insert({ id: nieuweId, naam: schoonNaamOp(naam), valuta }))
 
       if (error) throw error
 
@@ -77,15 +77,18 @@ function PaginaNieuwPotje() {
               maxLength={MAX_NAAM}
               autoFocus
               autoComplete="off"
+              aria-invalid={fout ? 'true' : undefined}
+              aria-describedby={fout ? 'naam-aanmaken-fout' : undefined}
             />
             <div className="teller">{naam.length}/{MAX_NAAM}</div>
-            {fout && <div className="fout-tekst">{fout}</div>}
+            {/* WCAG 3.3.1 / 4.1.3 (traject 14): fout gekoppeld aan het veld en direct voorgelezen */}
+            {fout && <div id="naam-aanmaken-fout" className="fout-tekst" role="alert">{fout}</div>}
           </div>
 
           <button
             type="submit"
             className="knop knop-primair"
-            disabled={laden || !naam.trim()}
+            disabled={laden || !schoonNaamOp(naam)}
           >
             {laden ? 'Bezig...' : 'Potje aanmaken →'}
           </button>

@@ -59,13 +59,39 @@ export function bevatOngeldigeTekens(naam) {
   return ONGELDIGE_NAAMTEKENS.test(String(naam ?? ''))
 }
 
+// Onzichtbare opmaaktekens (zero-width, bidi, BOM): worden stil weggehaald.
+const ONZICHTBARE_TEKENS = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g
+// Controletekens (tab, regeleinde e.d.): worden een spatie.
+// eslint-disable-next-line no-control-regex
+const CONTROLETEKENS = /[\u0000-\u001F\u007F-\u009F]/g
+
+/**
+ * Schoont een naam op zoals de database hem eist (traject 14, UX-verbetering op
+ * traject 13). Onzichtbare tekens komen vaak mee bij plakken uit WhatsApp of een
+ * notitie-app; de gebruiker ziet ze niet en kan ze dus ook niet zelf weghalen.
+ *   - zero-width-, bidi- en BOM-tekens: weg
+ *   - controletekens (tab, regeleinde): spatie
+ *   - daarna trimmen
+ * Het resultaat voldoet altijd aan CHECK *_naam_opgeschoond. Gebruik deze functie
+ * zowel voor validatie als voor de waarde die naar de database gaat.
+ *
+ * @param {string} naam
+ * @returns {string}
+ */
+export function schoonNaamOp(naam) {
+  return String(naam ?? '')
+    .replace(ONZICHTBARE_TEKENS, '')
+    .replace(CONTROLETEKENS, ' ')
+    .trim()
+}
+
 /**
  * Valideert de naam van een nieuw potje.
  *
  * Volgorde van checks (identiek aan de volgorde in PaginaNieuwPotje):
- *   1. Naam mag niet leeg zijn (na trim)
- *   2. Geen controle-, zero-width- of bidi-tekens (traject 13)
- *   3. Naam mag maximaal maxNaam tekens zijn (na trim)
+ *   1. Naam mag niet leeg zijn (na opschonen met schoonNaamOp)
+ *   2. Geen controle-, zero-width- of bidi-tekens (vangnet; schoonNaamOp haalt ze al weg)
+ *   3. Naam mag maximaal maxNaam tekens zijn (na opschonen)
  *
  * @param {string} naam - De ingevoerde naam (nog niet getrimd)
  * @param {Object} [opties]
@@ -73,7 +99,7 @@ export function bevatOngeldigeTekens(naam) {
  * @returns {string|null} Foutmelding of null bij geldige invoer
  */
 export function valideerPotjeNaam(naam, { maxNaam = 30 } = {}) {
-  const naamTrimmed = naam.trim()
+  const naamTrimmed = schoonNaamOp(naam)
 
   if (!naamTrimmed) {
     return 'Geef het potje een naam.'
@@ -94,9 +120,9 @@ export function valideerPotjeNaam(naam, { maxNaam = 30 } = {}) {
  * Valideert de naam die een deelnemer invoert bij het meedoen aan een potje.
  *
  * Volgorde van checks (identiek aan de oorspronkelijke volgorde in ModalDeelnemen):
- *   1. Naam mag niet leeg zijn (na trim)
- *   1a. Geen controle-, zero-width- of bidi-tekens (traject 13)
- *   2. Naam mag maximaal MAX_NAAM tekens zijn (na trim)
+ *   1. Naam mag niet leeg zijn (na opschonen met schoonNaamOp)
+ *   1a. Geen controle-, zero-width- of bidi-tekens (vangnet; schoonNaamOp haalt ze al weg)
+ *   2. Naam mag maximaal MAX_NAAM tekens zijn (na opschonen)
  *   3. Potje mag maximaal MAX_DEELNEMERS deelnemers hebben
  *   4. Naam mag niet al bezet zijn (case-insensitief)
  *
@@ -108,7 +134,7 @@ export function valideerPotjeNaam(naam, { maxNaam = 30 } = {}) {
  * @returns {string|null} Foutmelding of null bij geldige invoer
  */
 export function valideerDeelnemerNaam(naam, deelnemers, { maxNaam = 30, maxDeelnemers = 20 } = {}) {
-  const naamTrimmed = naam.trim()
+  const naamTrimmed = schoonNaamOp(naam)
 
   if (!naamTrimmed) {
     return 'Vul je naam in om deel te nemen.'

@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.10
+**Versie:** 6.11
 **Datum:** 2026-12-09
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -74,7 +74,7 @@ De beschikbaarheid en gezondheid van de applicatie worden bewaakt via drie lagen
 
 **Dagelijkse kwetsbaarhedencheck** (sinds 6.2): elke dag worden alle gebruikte bibliotheken gecontroleerd op bekende kwetsbaarheden. Bij een ernstige (high/critical) volgt automatisch een e-mail. Geen effect voor gebruikers.
 
-**GitHub Actions health check** draait dagelijks om 08:00 UTC en verifieert of Supabase schrijft en leest (INSERT + SELECT — geen DELETE, by design), de app bereikbaar is op Cloudflare Pages, en de lifecycle Edge Function reageert. Testpotjes krijgen naam `__healthcheck__` en worden dagelijks om 03:30 UTC opgeruimd via een pg_cron job. Bij een mislukte check volgt automatisch een e-mailmelding via GitHub.
+**GitHub Actions health check** draait dagelijks om 08:00 UTC en verifieert of Supabase schrijft en leest (INSERT + SELECT — geen DELETE, by design), en de app bereikbaar is op Cloudflare Pages (de controle op de lifecycle Edge Function is in 6.11 vervallen: sluiten en opruimen gebeurt alleen nog in de database). Testpotjes krijgen naam `__healthcheck__` en worden dagelijks om 03:30 UTC opgeruimd via een pg_cron job. Bij een mislukte check volgt automatisch een e-mailmelding via GitHub.
 
 ### Geautomatiseerde kwaliteitswaarborg
 
@@ -207,12 +207,18 @@ De regels hieronder golden al in de schermen; sinds traject 12 dwingt de databas
 
 Deze regels dwingt sinds de securityreview van 2026-12-09 ook de database af, zodat ze niet via de technische interface te omzeilen zijn.
 
-- **Namen** van potjes en deelnemers mogen niet beginnen of eindigen met een spatie (de schermen halen spaties rondom al weg) en mogen geen onzichtbare tekens of tekens die de leesrichting omdraaien bevatten. Zo kan niemand een naam aanmaken die in de lijst op die van een ander lijkt.
-  - Melding in Aanmaken: *"De naam bevat tekens die niet zijn toegestaan."*
-  - Melding in Deelnemer: *"Je naam bevat tekens die niet zijn toegestaan."*
+- **Namen** van potjes en deelnemers mogen niet beginnen of eindigen met een spatie en mogen geen onzichtbare tekens of tekens die de leesrichting omdraaien bevatten. Zo kan niemand een naam aanmaken die in de lijst op die van een ander lijkt.
+  - **Automatisch opschonen (6.11, traject 14):** de schermen Aanmaken, Deelnemer en Profiel (web en app) halen zulke tekens zelf weg vóór opslaan; een tab of regeleinde wordt een spatie, spaties rondom verdwijnen. De gebruiker hoeft niets te doen en ziet geen foutmelding. Zulke tekens komen vooral mee bij plakken uit een chat- of notitie-app en zijn onzichtbaar, dus een melding was niet op te volgen.
+  - Bestaat de naam na opschonen uit niets, dan volgt de gewone melding voor een lege naam en blijft de knop uitgeschakeld.
+  - Een naam die na opschonen gelijk is aan een bestaande (bijv. "Anna" met een onzichtbaar teken) geldt als bezet.
+  - Alleen als de database toch zo'n naam weigert (bijv. een verouderde app-versie) verschijnt: *"De naam bevat tekens die niet zijn toegestaan."*
 - **Bezette naam** geldt ongeacht hoofdletters: naast "Anna" kan niemand "anna" of "ANNA" kiezen (gold al in de schermen, nu ook in de database). Melding ongewijzigd: *"Deze naam is al bezet in dit potje. Kies een andere naam."*
 - **Gelijktijdige betalingen:** komen twee betalingen in hetzelfde potje precies tegelijk binnen en is er saldo voor maar één, dan wordt de tweede geweigerd met de bestaande saldomelding. Het potsaldo kan zo nooit onder nul komen. Hetzelfde geldt voor de 21e deelnemer als twee mensen tegelijk meedoen.
 - Voor normaal gebruik verandert er niets in de flows.
+
+### Wie mag wat met de deellink (6.11, besluit eigenaar)
+
+Iedereen met de link kan meedoen. Elke actieve deelnemer mag storten, betalingen registreren tot het volledige potsaldo en het potje sluiten. Er is geen aparte rol voor de maker. Dit is een bewuste keuze van de eigenaar (2026-12-09): de link gaat alleen naar bekenden, en rollen maken de app minder eenvoudig. Het risico (iemand in de groep sluit het potje te vroeg of registreert een onjuiste betaling) is geaccepteerd; zie SCHULD J3.
 
 ### Privacyverklaring en support (6.3)
 
@@ -257,6 +263,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.11 | 2026-12-09 | **Restpunten securityreview (traject 14, TO 9.17):** onzichtbare en richtingstekens in namen worden automatisch weggehaald in plaats van een melding te geven; foutmelding in Aanmaken (web) wordt voorgelezen en is aan het veld gekoppeld; vastgelegd dat iedereen met de deellink mag sluiten en betalen (geaccepteerd risico); health check controleert geen Edge Function meer. Flows ongewijzigd. | UX-/WCAG-review en securityreview 2026-12-09 (L2, M3) |
 | 6.10 | 2026-12-09 | **E2e-tests naar aparte testdatabase (traject 13b, TO 9.15):** testruns gebruiken het project Digipot-test; vangnet stopt een run die naar productie wijst; één e2e-run tegelijk in CI. Geen wijziging voor de gebruiker; wel geen testgegevens en geen vertraging meer in productie door tests. | Securityreview 2026-12-09 (M1) |
 | 6.9 | 2026-12-09 | **Namen en gelijktijdige acties (traject 13, TO 9.14):** namen zonder spaties rondom en zonder onzichtbare of richtingstekens, bezette naam ongeacht hoofdletters, gelijktijdige betalingen kunnen het saldo niet meer onder nul brengen. Twee nieuwe meldingen voor ongeldige tekens. Flows ongewijzigd. | Securityreview 2026-12-09 (M2, L1) |
 | 6.8 | 2026-12-09 | **App gekoppeld aan het Expo-buildproject (TO 9.13).** Geen wijziging voor de gebruiker. | Voorbereiding publicatie |

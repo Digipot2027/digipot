@@ -37,7 +37,7 @@ npm run e2e:chromium  # Chromium only — snelste feedback
 npm run e2e:report    # HTML rapport openen
 ```
 
-**E2e draait tegen de testdatabase Digipot-test, nooit tegen productie (securityreview M1, TO §18 *Testdatabase*).** Lokaal uit `.env.e2e.local` (repo-root), in CI uit de secrets `E2E_SUPABASE_*`. `web/e2e/testomgeving.js` stopt de run als de URL naar productie wijst. Nieuwe migraties eerst op Digipot-test toepassen, daarna op productie.
+**E2e draait tegen de testdatabase Digipot-test, nooit tegen productie (securityreview M1, TO §18 *Testdatabase*).** Lokaal uit `.env.e2e.local` (repo-root), in CI uit de secrets `E2E_SUPABASE_*`. `web/e2e/testomgeving.js` laat alleen de host van Digipot-test toe (allowlist) en stopt elke andere run. Nieuwe migraties eerst op Digipot-test toepassen, daarna op productie.
 
 ## Git-workflow
 
@@ -134,7 +134,7 @@ Not yet covered: modal components (ModalDeelnemen, ModalTransactie, ModalAfmelde
 - `deelnemers` — participants (`id`, `potje_id`, `naam`, `user_id`, `actief`, `afgemeld_op`, `aangemaakt_op`; `device_id` legacy, NULL)
 - `transacties` — transactions (`id`, `potje_id`, `deelnemer_id`, `type`, `bedrag`, `idempotency_key`, `aangemaakt_op`)
 
-Key constraints: unique `(potje_id, naam)` én `(potje_id, lower(naam))`, naam getrimd zonder controle-/zero-width-/bidi-tekens (CHECK `*_naam_opgeschoond`, traject 13), unique `(potje_id, user_id)` (partiële index, `user_id IS NOT NULL`), `bedrag` between €0.01–€999.99, `naam` max 30 chars, max 20 deelnemers (trigger).
+Key constraints: unique `(potje_id, naam)` én `(potje_id, lower(naam))`, naam getrimd zonder controle-/zero-width-/bidi-tekens (CHECK `*_naam_opgeschoond`, traject 13; clients sturen altijd `schoonNaamOp(naam)` uit `@digipot/shared/valideer`, nooit alleen `naam.trim()`), unique `(potje_id, user_id)` (partiële index, `user_id IS NOT NULL`), `bedrag` between €0.01–€999.99, `naam` max 30 chars, max 20 deelnemers (trigger).
 
 **Rechten (traject 11 + 12, zie TO 9.7 en 9.10):** lezen alleen voor deelnemers (niet-deelnemers via RPC `potje_voor_deelname`). Schrijven: alleen INSERT op vaste kolommen; **geen UPDATE of DELETE** voor anon/authenticated. Sluiten via RPC `sluit_potje`, afmelden via RPC `meld_af` (`@digipot/shared/potjeSchrijfacties`); de database zet tijdstippen met `now()`. Nooit een tijdstip of status van de client vertrouwen.
 

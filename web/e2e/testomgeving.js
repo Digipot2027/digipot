@@ -12,8 +12,10 @@
  *     NIET geladen.
  *   - CI: de waarden komen uit de GitHub-secrets `E2E_SUPABASE_*` (ci.yml). Al
  *     gezette omgevingsvariabelen winnen altijd van het bestand.
- *   - Vangnet: wijst VITE_SUPABASE_URL naar het productieproject, dan stopt de
- *     run direct, vóórdat er iets wordt aangemaakt.
+ *   - Vangnet (allowlist, traject 14): alleen de host van Digipot-test
+ *     (TEST_HOST) is toegestaan. Elke andere URL — productie, een eigen domein
+ *     dat naar productie wijst, een tikfout — stopt de run direct, vóórdat er
+ *     iets wordt aangemaakt.
  *
  * playwright.config.js roept laadTestomgeving() aan. Playwright laadt die config
  * in het hoofdproces én in elke worker, en start de Vite-server met dezelfde
@@ -30,6 +32,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 /** Project-ref van de Supabase-productiedatabase (project "Digipot"). */
 export const PRODUCTIE_REF = 'aqeuehfjgnpytfibncwy'
 
+/** Project-ref van de testdatabase (project "Digipot-test"). */
+export const TEST_REF = 'xmeekhevvgagbcxdkvuy'
+
+/** De enige host waartegen e2e-tests mogen draaien. */
+export const TEST_HOST = `${TEST_REF}.supabase.co`
+
 /** Bestand met de testomgeving, relatief aan de repo-root. */
 export const TESTOMGEVING_BESTAND = '.env.e2e.local'
 
@@ -38,7 +46,7 @@ export const TESTOMGEVING_BESTAND = '.env.e2e.local'
  *
  * @param {Record<string, string|undefined>} env  Meestal process.env
  * @returns {{ url: string, ref: string }}         De gecontroleerde URL en project-ref
- * @throws {Error} als een variabele ontbreekt, de URL ongeldig is, of naar productie wijst
+ * @throws {Error} als een variabele ontbreekt, de URL ongeldig is, of niet naar Digipot-test wijst
  */
 export function controleerTestomgeving(env) {
   const ontbrekend = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY']
@@ -65,7 +73,14 @@ export function controleerTestomgeving(env) {
     )
   }
 
-  return { url: env.VITE_SUPABASE_URL, ref: host.split('.')[0] }
+  if (host !== TEST_HOST) {
+    throw new Error(
+      `E2e-tests draaien alleen tegen de testdatabase ${TEST_HOST} (securityreview M1). ` +
+      `VITE_SUPABASE_URL wijst naar ${host}.`
+    )
+  }
+
+  return { url: env.VITE_SUPABASE_URL, ref: TEST_REF }
 }
 
 /**

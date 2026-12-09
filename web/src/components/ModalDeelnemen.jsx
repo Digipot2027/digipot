@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Beer, TrendingUp, BarChart2 } from 'lucide-react'
 import { logFout } from '../utils/logFout'
 import { logMelding } from '../utils/logMelding'
-import { valideerDeelnemerNaam } from '@digipot/shared/valideer'
+import { valideerDeelnemerNaam, schoonNaamOp } from '@digipot/shared/valideer'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { MAX_NAAM, MAX_DEELNEMERS } from '@digipot/shared/constants'
 
@@ -64,7 +64,7 @@ function ModalDeelnemen({ potjeNaam, deelnemers, onDeelnemen, onAnnuleer, profie
 
     setLaden(true)
     try {
-      await onDeelnemen(naam.trim())
+      await onDeelnemen(schoonNaamOp(naam))
     } catch (error) {
       setFout(logFout(error, { component: 'ModalDeelnemen', actie: 'deelnemen' }))
     } finally {
@@ -142,7 +142,7 @@ function ModalDeelnemen({ potjeNaam, deelnemers, onDeelnemen, onAnnuleer, profie
             <button
               type="submit"
               className={`knop knop-primair flex-1`}
-              disabled={laden || !naam.trim()}
+              disabled={laden || !schoonNaamOp(naam)}
             >
               {laden ? 'Bezig…' : 'Meedoen →'}
             </button>
