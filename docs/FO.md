@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.13
+**Versie:** 6.14
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -263,6 +263,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.14 | 2026-12-11 | **Stortenscherm in de app weer live (TO 9.20):** opende je vanuit het potje het stortenscherm, dan kwamen daar geen live-updates binnen (bijvoorbeeld als iemand anders het potje sloot) en ontstond een foutmelding in de logging. Nu krijgt elk scherm zijn eigen live-verbinding. Geen zichtbare wijziging verder; web ongewijzigd. | Sentry-melding uit de eerste TestFlight-build |
 | 6.13 | 2026-12-11 | **Eerste iOS-build en upload naar TestFlight (TO 9.19):** configuratie voor het uploaden aangepast. Geen wijziging voor de gebruiker. De eerste build heeft nog geen PostHog-analytics. | `eas submit` faalde bij eerste TestFlight-upload |
 | 6.12 | 2026-12-11 | **App geregistreerd in App Store Connect (TO 9.18):** bundle ID `nl.digipotapp.app` en app-record Digipot bestaan; de iOS-identificatie is daarmee definitief. Geen wijziging voor de gebruiker. | Voorbereiding eerste iOS-build en TestFlight |
 | 6.11 | 2026-12-09 | **Restpunten securityreview (traject 14, TO 9.17):** onzichtbare en richtingstekens in namen worden automatisch weggehaald in plaats van een melding te geven; foutmelding in Aanmaken (web) wordt voorgelezen en is aan het veld gekoppeld; vastgelegd dat iedereen met de deellink mag sluiten en betalen (geaccepteerd risico); health check controleert geen Edge Function meer. Flows ongewijzigd. | UX-/WCAG-review en securityreview 2026-12-09 (L2, M3) |

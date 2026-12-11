@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.26
+**Versie:** 1.27
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -711,6 +711,17 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Omschrijving** | De client kon `aangemaakt_op` meesturen; met een datum in het verleden telt een transactie niet mee in de rate-limit (laatste minuut) — en bij `deelnemers` stuurde dat `wasActiefOp()`, net als `actief`/`afgemeld_op`. (De review noemde ook een ontbrekende unieke deelnemer per sessie; die bestaat al als partiële index `deelnemers_potje_id_user_id_key` sinds fase 2 — bevinding vervallen, bevestigd door e2e T12-E6.) |
 | **Oplossing** | INSERT-grants op kolomniveau: `potjes (id, naam, status, valuta)`, `deelnemers (id, potje_id, naam, user_id)`, `transacties (potje_id, deelnemer_id, type, bedrag, idempotency_key)`. Migratie `20261206000100`. Nog open: anonieme sessies zijn gratis, dus de rate-limit per sessie blijft te omzeilen met nieuwe sessies (zie E6; captcha op anonieme aanmelding is een optie). |
 
+
+### I14 — Realtime-kanaalnaam gedeeld tussen schermen (app)
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | ✅ Afgelost (TO 9.20, 2026-12-11) |
+| **Omschrijving** | `usePotje` opende altijd kanaal `potje-<id>`. In de app staan SchermPotje en SchermStorten tegelijk in de stack; de tweede instantie kreeg het al gesubscribede kanaal terug en `.on()` gooide (Sentry DIGIPOT-APP-1). Stortenscherm zonder live-updates. Ook: gedeelde `actief`-ref kon na een snelle remount een kanaal openen dat nooit werd opgeruimd. |
+| **Oplossing** | `uniekeKanaalNaam()` (`@digipot/shared/realtimeKanaal`) in web en app; `gestopt`-vlag per effect-run in de app-hook. Regressietest met echte `RealtimeClient`. |
+| **Restrisico** | Rest van `usePotje` (app) blijft zonder unit tests; e2e met Maestro staat onder I1. |
+
 ---
 
 ## J — Securityreview 2026-12-09
@@ -811,6 +822,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | I11 — Schrijfrechten: eindafrekening te sturen | Hoog | ✅ Afgelost (traject 12) |
 | I12 — DELETE op transacties | Hoog | ✅ Afgelost (traject 12) |
 | I13 — INSERT op alle kolommen | Medium | ✅ Afgelost (traject 12) |
+| I14 — Realtime-kanaalnaam gedeeld tussen schermen | Medium | ✅ Afgelost (TO 9.20) |
 | J1 — Race saldocontrole / max. deelnemers | Medium | ✅ Afgelost (traject 13) |
 | J2 — E2e tegen productie | Medium | ✅ Afgelost (traject 13b) |
 | J3 — Deellink zonder rollen | Medium | 🟡 Geaccepteerd |
@@ -849,6 +861,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.27 | 2026-12-11 | I14 toegevoegd en afgelost (Sentry DIGIPOT-APP-1, TO 9.20). |
 | 1.26 | 2026-12-11 | Gecontroleerd bij TO 9.19: geen nieuwe schuld. `SENTRY_AUTH_TOKEN` staat nu in EAS. Nog open (configuratie): PostHog-variabelen in EAS production, GitHub-secret `APPLE_TEAM_ID`. Let op: Android-submit gebruikt nog `$GOOGLE_SERVICE_ACCOUNT_KEY_PATH` en faalt op dezelfde manier als die variabele leeg is; oplossen bij de eerste Android-submit. |
 | 1.25 | 2026-12-11 | Gecontroleerd bij TO 9.18 (`ascAppId` in `eas.json`): geen nieuwe schuld, niets afgelost. Open voor de eerste store-build (configuratie, geen schuld): EAS-secret `SENTRY_AUTH_TOKEN` en GitHub-secret `APPLE_TEAM_ID`, zie docs/STORE.md stap 3 en 8. |
 | 1.24 | 2026-12-09 | J3 (M3) geaccepteerd risico (besluit eigenaar). J5 (L2) afgelost: Edge Function-jobs, hulpfunctie en Vault-secrets opgeheven (traject 14). |

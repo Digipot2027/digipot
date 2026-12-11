@@ -4,6 +4,7 @@ import { supabase, sessieKlaar } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
 import { GAST_RPC, naarGastWeergave, isNietGevonden } from '@digipot/shared/gastToegang'
+import { uniekeKanaalNaam } from '@digipot/shared/realtimeKanaal'
 import {
   voegDeelnemerToe, werkDeelnemerBij, voegTransactieToe, verwijderTransactie,
 } from '@digipot/shared/realtimeReducers'
@@ -19,6 +20,12 @@ import {
  *     geladen, omdat het OS de WebSocket op de achtergrond kan pauzeren en er
  *     dan events gemist zijn;
  *   - `herlaad()` voor pull-to-refresh.
+ *
+ * Realtime-kanaal: elke hook-instantie krijgt een eigen kanaalnaam
+ * (uniekeKanaalNaam). In de app blijft SchermPotje in de navigatiestack staan
+ * als SchermStorten erbovenop opent; beide gebruiken usePotje voor hetzelfde
+ * potje. Met één gedeelde naam gaf supabase.channel() het al gesubscribede
+ * kanaal terug en gooide .on() een fout (Sentry DIGIPOT-APP-1).
  *
  * Schrijfacties staan in acties/potjeActies.js; na deelnemen en afmelden
  * werkt het scherm de lokale state bij via setDeelnemer/setDeelnemers.
@@ -99,11 +106,16 @@ export function usePotje(potjeId) {
 
     // Pas abonneren als de anonieme sessie er is: anders joint het kanaal als
     // 'anon' en filtert RLS de events weg.
+    // `gestopt` hoort bij déze effect-run. actief.current is gedeeld tussen
+    // runs: na een cleanup + nieuwe run staat die weer op true, waardoor een
+    // late then() van de oude run anders alsnog een kanaal zou openen dat
+    // nooit wordt opgeruimd.
+    let gestopt = false
     let kanaal = null
     sessieKlaar.then(() => {
-      if (!actief.current) return
+      if (gestopt || !actief.current) return
       kanaal = supabase
-        .channel(`potje-${potjeId}`)
+        .channel(uniekeKanaalNaam(`potje-${potjeId}`))
         .on('postgres_changes',
           { event: 'UPDATE', schema: 'public', table: 'potjes', filter: `id=eq.${potjeId}` },
           payload => { if (payload.new) setPotje(payload.new) })
@@ -136,6 +148,7 @@ export function usePotje(potjeId) {
     })
 
     return () => {
+      gestopt = true
       actief.current = false
       appStatus.remove()
       if (kanaal) supabase.removeChannel(kanaal)
