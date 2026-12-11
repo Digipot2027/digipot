@@ -105,6 +105,22 @@ describe('usePotje — herladen na (her)verbinden', () => {
     expect(result.current.laden).toBe(false)
   })
 
+  it('een verouderde load beëindigt het laden niet zolang de nieuwste nog loopt', async () => {
+    // Regressie e2e PW-1b: de eerste load kwam binnen ná de start van de
+    // herlaadbeurt; laden werd false terwijl potje en deelnemer nog leeg waren,
+    // waardoor storten faalde met "geen deelnemer".
+    const { result } = renderHook(() => usePotje(POTJE_ID))
+    act(() => nep.statusCallback('SUBSCRIBED'))
+    await beantwoord(0, [t1])
+
+    expect(result.current.laden).toBe(true)
+    expect(result.current.deelnemer).toBeNull()
+
+    await beantwoord(1, [t1])
+    await waitFor(() => expect(result.current.laden).toBe(false))
+    expect(result.current.deelnemer).toEqual(deelnemers[0])
+  })
+
   it('na een verbroken verbinding: offline, en bij herverbinden opnieuw laden', async () => {
     const { result } = renderHook(() => usePotje(POTJE_ID))
     await beantwoord(0, [t1])

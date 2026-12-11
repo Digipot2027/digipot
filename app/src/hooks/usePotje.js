@@ -92,7 +92,8 @@ export function usePotje(potjeId) {
       const vertaald = logFout(e, { component: 'usePotje', actie: 'laadData' })
       setFout(vertaald || 'Dit potje bestaat niet. Controleer de link.')
     } finally {
-      if (actief.current) setLaden(false)
+      // Alleen de laatste load beëindigt het laden (zie web, e2e PW-1b).
+      if (actief.current && volgorde.isLaatste(nr)) setLaden(false)
     }
   }, [potjeId, volgorde])
 
