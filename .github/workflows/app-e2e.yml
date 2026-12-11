@@ -64,7 +64,8 @@ jobs:
 
       - name: Vangnet testdatabase (M1)
         working-directory: app
-        run: node -e "require('./config/e2eOmgeving').controleerE2eBuild(process.env); console.log('Testomgeving: Digipot-test')"
+        run: |
+          node -e "require('./config/e2eOmgeving').controleerE2eBuild(process.env); console.log('Testomgeving is Digipot-test')"
 
       - name: Native iOS-project genereren (expo prebuild + pods)
         working-directory: app
