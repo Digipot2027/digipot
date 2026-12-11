@@ -118,6 +118,23 @@ jobs:
             --format junit --output maestro-uitvoer/rapport.xml \
             --debug-output maestro-uitvoer/debug
 
+      # Artefacten zijn buiten GitHub niet altijd te openen; daarom het scherm
+      # (toegankelijkheidsboom) en de app-log van de laatste minuten in de log.
+      - name: Diagnose bij falen (schermboom en app-log)
+        if: failure()
+        run: |
+          UDID="${{ steps.simulator.outputs.udid }}"
+          echo "::group::Schermboom (maestro hierarchy)"
+          maestro --device "$UDID" hierarchy --compact 2>&1 | head -c 60000 || true
+          echo "::endgroup::"
+          echo "::group::App-log Digipot (laatste 10 min)"
+          xcrun simctl spawn "$UDID" log show --last 10m --style compact \
+            --predicate 'process == "Digipot"' 2>&1 | grep -iv "^$" | tail -400 || true
+          echo "::endgroup::"
+          echo "::group::Maestro-log"
+          find maestro-uitvoer -name 'maestro.log' -exec tail -150 {} \; || true
+          echo "::endgroup::"
+
       - name: Testpotjes opruimen
         if: always()
         env:
