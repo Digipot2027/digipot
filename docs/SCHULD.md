@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.28
+**Versie:** 1.29
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -772,7 +772,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | | |
 |---|---|
 | **Ernst** | Laag |
-| **Status** | ✅ Afgelost (traject 14, migratie `20261209190000` toegepast op productie 2026-12-09); rest: de drie Edge Functions in het dashboard verwijderen |
+| **Status** | ✅ Afgelost (traject 14, migratie `20261209190000` toegepast op productie 2026-12-09); de drie Edge Functions zijn op 2026-12-09 uit het dashboard verwijderd en geverifieerd (0 over) |
 | **Omschrijving** | `lifecycle-sluiten`/`-verwijderen`/`-keepalive` (verify_jwt uit) vergelijken `x-cron-secret` niet in constante tijd, geven databasefoutteksten terug, staan niet in de repo en gebruiken de legacy `SUPABASE_SERVICE_ROLE_KEY`. Sluiten en verwijderen gebeurt ook al direct in SQL via pg_cron. |
 | **Richting** | Edge-cronjobs en functies opheffen (SQL-jobs doen hetzelfde). |
 
@@ -861,6 +861,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.29 | 2026-12-11 | Gecontroleerd bij TO 9.22 (eindafrekening laatste afmelder): geen nieuwe schuld, de bug is opgelost met test. J5-status rechtgezet: Edge Functions waren al verwijderd. Bekend, geen schuld: `trg_sluit_potje_bij_laatste_afmelding` staat niet in `supabase/migrations/` (definitie alleen in de database). |
 | 1.28 | 2026-12-11 | Gecontroleerd bij TO 9.21 (privacyverklaring 2.0): geen nieuwe schuld. I2 bijgewerkt met de Cloudflare-stand. Configuratie vóór livegang staat in STORE.md stap 18 en 20–23. |
 | 1.27 | 2026-12-11 | I14 toegevoegd en afgelost (Sentry DIGIPOT-APP-1, TO 9.20). |
 | 1.26 | 2026-12-11 | Gecontroleerd bij TO 9.19: geen nieuwe schuld. `SENTRY_AUTH_TOKEN` staat nu in EAS. Nog open (configuratie): PostHog-variabelen in EAS production, GitHub-secret `APPLE_TEAM_ID`. Let op: Android-submit gebruikt nog `$GOOGLE_SERVICE_ACCOUNT_KEY_PATH` en faalt op dezelfde manier als die variabele leeg is; oplossen bij de eerste Android-submit. |

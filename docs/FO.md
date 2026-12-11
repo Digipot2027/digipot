@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.15
+**Versie:** 6.16
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -60,7 +60,7 @@ Alle gebruikersfouten via `logFout()` → Sentry + Nederlandse gebruikerstekst. 
 
 Open potjes > 24 uur → automatisch gesloten. Potjes > 7 dagen → verwijderd. Via Supabase Edge Functions + pg_cron.
 
-**Zombie-preventie (2026-04-18):** een potje mag nooit in de toestand "open zonder actieve deelnemers" komen te staan. Wanneer de laatste actieve deelnemer zich afmeldt, wordt het potje automatisch en direct gesloten door de databasetrigger `trg_sluit_potje_bij_laatste_afmelding`. Het sluittijdstip (`gesloten_op`) wordt gelijkgesteld aan het afmeldtijdstip van die laatste deelnemer. Het veld `gesloten_door` bevat de id van die deelnemer. Voor de eindafrekening telt deze laatste afmelder als "afgemeld", conform de bestaande regel dat afmelden op hetzelfde moment als sluiting telt als niet-actief. De gebruiker die op het punt staat als laatste af te melden, krijgt in de afmeld-modal een aanvullende waarschuwing te zien: *"Het potje wordt direct afgesloten — jij bent de laatste actieve deelnemer. Iedereen ziet meteen de eindafrekening."* De sluiting zelf gebeurt atomair op databaseniveau en wordt via de bestaande realtime-synchronisatie automatisch zichtbaar op alle verbonden apparaten.
+**Zombie-preventie (2026-04-18):** een potje mag nooit in de toestand "open zonder actieve deelnemers" komen te staan. Wanneer de laatste actieve deelnemer zich afmeldt, wordt het potje automatisch en direct gesloten door de databasetrigger `trg_sluit_potje_bij_laatste_afmelding`. Het sluittijdstip (`gesloten_op`) wordt gelijkgesteld aan het afmeldtijdstip van die laatste deelnemer. Het veld `gesloten_door` bevat de id van die deelnemer. Voor de eindafrekening telt deze laatste afmelder als **actief** (6.16): hij draagt het deel van de uitgaven dat niet door eerder afgemelde deelnemers is gedekt, net als de actieve deelnemers bij een gewone sluiting. Eerder afgemelde deelnemers houden hun vaste bijdrage (volledige inleg). Algemene regel: is er op het sluitmoment niemand meer actief, dan tellen de deelnemer(s) met het laatste afmeldtijdstip als actief. Zijn er nog wel actieve deelnemers, dan blijft gelden dat afmelden op hetzelfde moment als sluiting telt als afgemeld. Voorbeeld: één deelnemer stort €35, betaalt €24,50 en meldt zich af; zijn verrekening is €0,00 (niet −€10,50 "moet bijbetalen"), en "Alles vereffend" klopt. De gebruiker die op het punt staat als laatste af te melden, krijgt in de afmeld-modal een aanvullende waarschuwing te zien: *"Het potje wordt direct afgesloten — jij bent de laatste actieve deelnemer. Iedereen ziet meteen de eindafrekening."* De sluiting zelf gebeurt atomair op databaseniveau en wordt via de bestaande realtime-synchronisatie automatisch zichtbaar op alle verbonden apparaten.
 
 ### Monitoring
 
@@ -271,6 +271,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.16 | 2026-12-11 | **Eindafrekening bij sluiten door de laatste afmelding (TO 9.22):** sluit de laatste afmelding het potje, dan telt die deelnemer in de eindafrekening als actief en draagt hij het restant van de uitgaven. Voorheen kreeg iedereen zijn volledige inleg als bijdrage, waardoor het niet-uitgegeven saldo als schuld verscheen ("−€10,50, moet bijbetalen") terwijl het blok "Alles vereffend" zei dat niemand hoefde bij te betalen. Geldt in app en web; ook voor al gesloten potjes (de berekening gebeurt bij het tonen). §14 Levenscyclus bijgewerkt. | Bug uit TestFlight 1.0.0 (2), potje "Test 3" |
 | 6.15 | 2026-12-11 | **Privacyverklaring 2.0 en Hulp en contact 2.0 (TO 9.21):** privacyverklaring aangevuld met adres en KvK, IP-adres en apparaattype van de sessie, opslag op het apparaat en cookie (web), belangenafweging, bewaartermijnen van logs, foutmeldingen en statistiek, doorgifte buiten de EU, beveiliging en alle rechten met reactietermijn. Hulppagina met veelgestelde vragen en reactietermijn van 5 werkdagen. Beide pagina's toegankelijker (navigatie, tabelkoppen, focusrand). App en webapp ongewijzigd. | AVG art. 13 volledig maken vóór indienen in de stores |
 | 6.14 | 2026-12-11 | **Stortenscherm in de app weer live (TO 9.20):** opende je vanuit het potje het stortenscherm, dan kwamen daar geen live-updates binnen (bijvoorbeeld als iemand anders het potje sloot) en ontstond een foutmelding in de logging. Nu krijgt elk scherm zijn eigen live-verbinding. Geen zichtbare wijziging verder; web ongewijzigd. | Sentry-melding uit de eerste TestFlight-build |
 | 6.13 | 2026-12-11 | **Eerste iOS-build en upload naar TestFlight (TO 9.19):** configuratie voor het uploaden aangepast. Geen wijziging voor de gebruiker. De eerste build heeft nog geen PostHog-analytics. | `eas submit` faalde bij eerste TestFlight-upload |
