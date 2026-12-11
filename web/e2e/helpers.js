@@ -26,7 +26,7 @@ if (!SUPABASE_URL || !ANON_KEY) {
   throw new Error('VITE_SUPABASE_URL en VITE_SUPABASE_ANON_KEY zijn vereist.')
 }
 
-function laadGedeeldeSessie() {
+export function laadGedeeldeSessie() {
   try {
     const data = readFileSync(resolve(__dirname, '.auth/sessie.json'), 'utf-8')
     return JSON.parse(data)

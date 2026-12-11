@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.17
+**Versie:** 6.20
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -88,7 +88,7 @@ Business logic wordt getest als pure functies. Alle bekende regressiescenario's 
 
 **Aparte testdatabase (traject 13b, TO 9.15):** e2e-tests draaien altijd tegen het Supabase-project *Digipot-test*, nooit tegen productie. Testaccounts en testpotjes komen dus niet meer tussen echte gebruikers terecht, en een testrun kan de live app niet vertragen. Wijst de configuratie per ongeluk naar productie, dan stopt de run direct met een duidelijke melding. In CI draait steeds maar één e2e-run tegelijk.
 
-**Native app (traject 15, TO 9.23):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
+**Native app (traject 15, TO 9.26):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
 
 | Flow | Wat wordt getest |
 |---|---|
@@ -116,6 +116,10 @@ Gedekte scenario's (web, Playwright):
 | PW-13: Undo en afmelden | Undo flow, betaling bij saldo=0, geblokkeerde undo |
 | PW-14: Eigenaar-check deelnemen | Deelnemen namens een ander of zonder sessie wordt geweigerd |
 | PW-15: Schrijfrechten | Sluiten/afmelden alleen volgens de regels, tijd van de server; directe wijzigingen via de API geweigerd |
+| PW-16: Securityreview | Gelijktijdige betalingen brengen het saldo nooit onder nul; naamregels gelden ook in de database |
+| PW-17: Leesrechten | Wie geen deelnemer is, ziet het potje, de deelnemers en de bedragen niet (ook niet live); met de link zie je alleen naam, status en deelnemersnamen |
+| PW-18: Opruimjobs | Open potjes sluiten na 24 uur en verdwijnen na 7 dagen, jongere potjes blijven ongemoeid; elke verwijderde betaling of storting wordt 30 dagen vastgelegd |
+| PW-19: Maximum en laatste afmelding | Meer dan 20 deelnemers (afgemelde tellen mee) wordt geweigerd, ook bij gelijktijdig meedoen; meldt de laatste actieve deelnemer zich af, dan sluit het potje automatisch |
 
 ### Icoonbibliotheek (2026-04-24)
 
@@ -280,7 +284,10 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
-| 6.17 | 2026-12-11 | **Automatische tests voor de app (traject 15, TO 9.23):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Voor VoiceOver- en TalkBack-gebruikers: de naam van een invoerveld (bijv. "Jouw naam") wordt nog maar één keer voorgelezen; voorheen las de app eerst het label en daarna het veld. Verder geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
+| 6.20 | 2026-12-11 | **Automatische tests voor de app (traject 15, TO 9.26):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Voor VoiceOver- en TalkBack-gebruikers: de naam van een invoerveld (bijv. "Jouw naam") wordt nog maar één keer voorgelezen; voorheen las de app eerst het label en daarna het veld. Verder geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
+| 6.19 | 2026-12-11 | **Test voor maximum deelnemers en sluiten bij laatste afmelding (TO 9.25):** nieuwe e2e-test PW-19 borgt dat een potje maximaal 20 deelnemers heeft (afgemelde tellen mee, ook bij gelijktijdig meedoen) en dat het potje sluit zodra de laatste actieve deelnemer zich afmeldt, maar niet eerder. Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: beide database-triggers hadden geen test |
+| 6.18 | 2026-12-11 | **Test voor de opruimjobs (TO 9.24):** nieuwe e2e-test PW-18 borgt dat een open potje na 24 uur automatisch sluit, na 7 dagen met alle gegevens verdwijnt, en dat jongere potjes ongemoeid blijven. Elke verwijderde transactie staat daarna in het controlelog. Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: deze jobs verwijderen data en hadden geen test |
+| 6.17 | 2026-12-11 | **Test voor leesrechten (TO 9.23):** nieuwe e2e-test PW-17 borgt dat je alleen potjes kunt bekijken waaraan je meedoet, ook via de API en via live updates. Met een gedeelde link zie je vóór het meedoen alleen naam, status en deelnemersnamen, geen bedragen. PW-16 toegevoegd aan het testoverzicht (ontbrak). Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: de afscherming van potjes (SCHULD I9) had geen test |
 | 6.16 | 2026-12-11 | **Eindafrekening bij sluiten door de laatste afmelding (TO 9.22):** sluit de laatste afmelding het potje, dan telt die deelnemer in de eindafrekening als actief en draagt hij het restant van de uitgaven. Voorheen kreeg iedereen zijn volledige inleg als bijdrage, waardoor het niet-uitgegeven saldo als schuld verscheen ("−€10,50, moet bijbetalen") terwijl het blok "Alles vereffend" zei dat niemand hoefde bij te betalen. Geldt in app en web; ook voor al gesloten potjes (de berekening gebeurt bij het tonen). §14 Levenscyclus bijgewerkt. | Bug uit TestFlight 1.0.0 (2), potje "Test 3" |
 | 6.15 | 2026-12-11 | **Privacyverklaring 2.0 en Hulp en contact 2.0 (TO 9.21):** privacyverklaring aangevuld met adres en KvK, IP-adres en apparaattype van de sessie, opslag op het apparaat en cookie (web), belangenafweging, bewaartermijnen van logs, foutmeldingen en statistiek, doorgifte buiten de EU, beveiliging en alle rechten met reactietermijn. Hulppagina met veelgestelde vragen en reactietermijn van 5 werkdagen. Beide pagina's toegankelijker (navigatie, tabelkoppen, focusrand). App en webapp ongewijzigd. | AVG art. 13 volledig maken vóór indienen in de stores |
 | 6.14 | 2026-12-11 | **Stortenscherm in de app weer live (TO 9.20):** opende je vanuit het potje het stortenscherm, dan kwamen daar geen live-updates binnen (bijvoorbeeld als iemand anders het potje sloot) en ontstond een foutmelding in de logging. Nu krijgt elk scherm zijn eigen live-verbinding. Geen zichtbare wijziging verder; web ongewijzigd. | Sentry-melding uit de eerste TestFlight-build |
