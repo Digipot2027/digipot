@@ -35,7 +35,7 @@ import {
 
 /** Velden die de gast-RPC mag teruggeven (migratie 20261205000100). */
 const GAST_POTJE_VELDEN = ['aangemaakt_op', 'gesloten_op', 'id', 'naam', 'status', 'valuta']
-const GAST_DEELNEMER_VELDEN = ['actief', 'aangemaakt_op', 'id', 'naam', 'potje_id']
+const GAST_DEELNEMER_VELDEN = ['aangemaakt_op', 'actief', 'id', 'naam', 'potje_id']
 
 /** Hoe lang we wachten op een Realtime-event dat níet mag komen. */
 const STILTE_MS = 5000
