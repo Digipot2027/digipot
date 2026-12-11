@@ -48,6 +48,9 @@ jobs:
       MAESTRO_VERSION: '2.13.0'
       MAESTRO_CLI_NO_ANALYTICS: '1'
       MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
+      # Eerste start van de XCUITest-driver op een runner duurt lang; de
+      # standaard-timeout was te kort (run 48792945506).
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
 
     steps:
       - name: Checkout
@@ -66,6 +69,17 @@ jobs:
         working-directory: app
         run: |
           node -e "require('./config/e2eOmgeving').controleerE2eBuild(process.env); console.log('Testomgeving is Digipot-test')"
+
+      # Vroeg starten: een koude simulator doet minuten over zijn eerste boot
+      # (data-migratie). Zo is hij warm als de build na ca. 25 min klaar is.
+      - name: Simulator alvast starten
+        id: simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPhone"))] | last | .udid')
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
       - name: Native iOS-project genereren (expo prebuild + pods)
         working-directory: app
@@ -90,16 +104,11 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Simulator starten en app installeren
-        id: simulator
+      - name: App op de simulator installeren
         run: |
-          UDID=$(xcrun simctl list devices available -j \
-            | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPhone"))] | last | .udid')
-          echo "Simulator: $UDID"
-          xcrun simctl boot "$UDID"
+          UDID="${{ steps.simulator.outputs.udid }}"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" app/build/Build/Products/Release-iphonesimulator/Digipot.app
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
       - name: Maestro-flows draaien
         run: |
