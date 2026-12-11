@@ -37,9 +37,7 @@ export function berekenEindafrekening(deelnemers, transacties, sluitTijdstip = n
 
   const { gestort, betaald } = verzamelPerDeelnemer(deelnemers, transacties)
 
-  const actieveIds = new Set(
-    deelnemers.filter(d => wasActiefOp(d, sluitMs)).map(d => d.id)
-  )
+  const actieveIds = bepaalActieveIds(deelnemers, sluitMs)
 
   const totaalBijdrageAfgemelden = deelnemers
     .filter(d => !actieveIds.has(d.id))
@@ -65,4 +63,38 @@ export function berekenEindafrekening(deelnemers, transacties, sluitTijdstip = n
   })
 
   return { potTotaal, potUitgaven, potSaldo, deelnemersSaldi }
+}
+
+/**
+ * Bepaalt welke deelnemers bij de eindafrekening als actief tellen.
+ *
+ * Normaal: wie actief was op het sluitmoment (wasActiefOp).
+ *
+ * BS-5 (2026-12-11): is niemand actief, dan heeft de laatste afmelding het
+ * potje gesloten (trg_sluit_potje_bij_laatste_afmelding, gesloten_op =
+ * afgemeld_op). Dan tellen de deelnemer(s) met het laatste afmeldtijdstip
+ * (≤ sluitmoment) als actief: zij dragen het restant van de uitgaven. Zonder
+ * deze regel kreeg iedereen zijn volledige inleg als bijdrage en werd het
+ * niet-uitgegeven virtuele saldo als schuld getoond ("moet bijbetalen")
+ * zonder iemand om aan te betalen. Eerder afgemelde deelnemers houden hun
+ * vaste bijdrage.
+ */
+function bepaalActieveIds(deelnemers, sluitMs) {
+  const actief = deelnemers.filter(d => wasActiefOp(d, sluitMs))
+  if (actief.length > 0) return new Set(actief.map(d => d.id))
+
+  const afgemeldVoorSluiting = deelnemers.filter(d => {
+    if (!d.afgemeld_op) return false
+    const aangemeldMs = new Date(d.aangemaakt_op).getTime()
+    const afgemeldMs = new Date(d.afgemeld_op).getTime()
+    return aangemeldMs <= sluitMs && afgemeldMs <= sluitMs
+  })
+  if (afgemeldVoorSluiting.length === 0) return new Set()
+
+  const laatsteMs = Math.max(...afgemeldVoorSluiting.map(d => new Date(d.afgemeld_op).getTime()))
+  return new Set(
+    afgemeldVoorSluiting
+      .filter(d => new Date(d.afgemeld_op).getTime() === laatsteMs)
+      .map(d => d.id)
+  )
 }
