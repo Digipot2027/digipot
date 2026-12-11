@@ -99,10 +99,11 @@ describe('eas.json — iOS-submit', () => {
     expect(ios().ascAppId).toBe('6846003044')
     expect(ios().ascAppId).toMatch(/^\d{9,10}$/)
   })
-  it('haalt de App Store Connect API-sleutel alleen uit omgevingsvariabelen', () => {
-    expect(ios().ascApiKeyPath).toBe('$ASC_API_KEY_PATH')
-    expect(ios().ascApiKeyIssuerId).toBe('$ASC_API_KEY_ISSUER_ID')
-    expect(ios().ascApiKeyId).toBe('$ASC_API_KEY_ID')
+  it('zet geen App Store Connect API-sleutelvelden vast (EAS vraagt erom of gebruikt de opgeslagen sleutel)', () => {
+    // Lege $VAR-verwijzingen laten `eas submit` falen ("is not allowed to be empty").
+    expect(ios()).not.toHaveProperty('ascApiKeyPath')
+    expect(ios()).not.toHaveProperty('ascApiKeyIssuerId')
+    expect(ios()).not.toHaveProperty('ascApiKeyId')
   })
   it('bevat geen sleutelmateriaal', () => {
     expect(JSON.stringify(eas)).not.toMatch(/BEGIN PRIVATE KEY|\.p8"/)

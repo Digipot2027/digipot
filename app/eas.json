@@ -18,10 +18,7 @@
     "production": {
       "ios": {
         "appleTeamId": "J6P3R2FVUJ",
-        "ascAppId": "6846003044",
-        "ascApiKeyPath": "$ASC_API_KEY_PATH",
-        "ascApiKeyIssuerId": "$ASC_API_KEY_ISSUER_ID",
-        "ascApiKeyId": "$ASC_API_KEY_ID"
+        "ascAppId": "6846003044"
       },
       "android": {
         "serviceAccountKeyPath": "$GOOGLE_SERVICE_ACCOUNT_KEY_PATH",

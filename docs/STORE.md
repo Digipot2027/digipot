@@ -1,6 +1,6 @@
 # Digipot in de App Store en Google Play
 
-**Versie:** 1.4 — 2026-12-11 (stap 4 en 6 gedaan; ascAppId ingevuld)
+**Versie:** 1.5 — 2026-12-11 (stap 5 gedaan; API-sleutelvelden uit eas.json, stap 7 herschreven)
 
 Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit document beschrijft wat je nog moet invullen of aanklikken.
 
@@ -18,16 +18,11 @@ Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit
 
 ### iOS (account van je broer)
 4. ~~Uitnodiging accepteren als **App Manager** of **Admin** in App Store Connect.~~ — gedaan op 2026-12-11: rol **App Manager** in team Capica B.V., inclusief het recht *Create and delete certificates and profiles*.
-5. Certificaten en profielen: `eas credentials -p ios`, of laat `eas build` ze bij de eerste build aanmaken. Je rol heeft het recht om certificaten en profielen aan te maken, dus je broer hoeft dit niet te doen.
+5. ~~Certificaten en profielen~~ — gedaan op 2026-12-11: aangemaakt door `eas build` bij de eerste iOS-build (team J6P3R2FVUJ), beheerd door EAS.
 6. ~~App aanmaken in App Store Connect~~ — gedaan op 2026-12-11: naam **Digipot**, bundle ID `nl.digipotapp.app` (geregistreerd), SKU `digipot-ios`, primaire taal Nederlands, User Access *Limited Access*. Apple ID van de app: **6846003044**, staat als `"ascAppId"` in `app/eas.json` (`submit.production.ios`). Daardoor gebruikt `eas submit` dit app-record en probeert het geen nieuwe app aan te maken.
-7. App Store Connect API-sleutel (Users and Access → Integrations → Keys, rol App Manager). **Nooit in de repo of chat.** Lokaal bewaren, bijv. `~/.appstoreconnect/AuthKey_<KEYID>.p8`, en in de shell:
-   ```bash
-   export ASC_API_KEY_PATH=~/.appstoreconnect/AuthKey_XXXX.p8
-   export ASC_API_KEY_ISSUER_ID=<issuer-id>
-   export ASC_API_KEY_ID=<key-id>
-   ```
+7. Uploaden naar App Store Connect: `app/eas.json` bevat bewust **geen** API-sleutelvelden (lege `$ASC_API_KEY_*`-verwijzingen lieten `eas submit` falen met *"is not allowed to be empty"*). `eas submit` vraagt bij de eerste keer om in te loggen met je Apple ID en om een App Store Connect API-sleutel. Mag je rol geen teamsleutel aanmaken (App Manager), kies dan **Use an existing API key** met een *individuele* sleutel (App Store Connect → Users and Access → Integrations → Individual Keys) of laat je broer een teamsleutel maken. EAS bewaart de sleutel daarna bij het project; de `.p8` hoort **nooit in de repo of chat**.
 8. GitHub-secret `APPLE_TEAM_ID` = `J6P3R2FVUJ` (Team ID van Capica B.V.; staat al als `appleTeamId` in `app/eas.json`). De volgende deploy publiceert `/.well-known/apple-app-site-association`.
-9. Bouwen en uploaden (in `app/`): `eas build -p ios --profile production` en daarna `eas submit -p ios --profile production`. De build komt in **TestFlight**, nog niet in de App Store.
+9. Bouwen en uploaden (in `app/`): `npx eas-cli@latest build -p ios --profile production` en daarna `npx eas-cli@latest submit -p ios --latest`. Eerste build geslaagd op 2026-12-11. De build komt in **TestFlight**, nog niet in de App Store.
 10. **Testen in TestFlight (verplicht vóór indienen):**
     - App Store Connect → TestFlight → interne testers: jezelf (en je broer) toevoegen. Interne tests hebben geen Apple-review nodig; de build is na verwerking (±15–30 min) beschikbaar.
     - TestFlight-app op je iPhone → Digipot installeren.
