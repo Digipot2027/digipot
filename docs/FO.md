@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.17
+**Versie:** 6.18
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -109,6 +109,7 @@ Gedekte scenario's:
 | PW-15: Schrijfrechten | Sluiten/afmelden alleen volgens de regels, tijd van de server; directe wijzigingen via de API geweigerd |
 | PW-16: Securityreview | Gelijktijdige betalingen brengen het saldo nooit onder nul; naamregels gelden ook in de database |
 | PW-17: Leesrechten | Wie geen deelnemer is, ziet het potje, de deelnemers en de bedragen niet (ook niet live); met de link zie je alleen naam, status en deelnemersnamen |
+| PW-18: Opruimjobs | Open potjes sluiten na 24 uur en verdwijnen na 7 dagen, jongere potjes blijven ongemoeid; elke verwijderde betaling of storting wordt 30 dagen vastgelegd |
 
 ### Icoonbibliotheek (2026-04-24)
 
@@ -273,6 +274,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.18 | 2026-12-11 | **Test voor de opruimjobs (TO 9.24):** nieuwe e2e-test PW-18 borgt dat een open potje na 24 uur automatisch sluit, na 7 dagen met alle gegevens verdwijnt, en dat jongere potjes ongemoeid blijven. Elke verwijderde transactie staat daarna in het controlelog. Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: deze jobs verwijderen data en hadden geen test |
 | 6.17 | 2026-12-11 | **Test voor leesrechten (TO 9.23):** nieuwe e2e-test PW-17 borgt dat je alleen potjes kunt bekijken waaraan je meedoet, ook via de API en via live updates. Met een gedeelde link zie je vóór het meedoen alleen naam, status en deelnemersnamen, geen bedragen. PW-16 toegevoegd aan het testoverzicht (ontbrak). Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: de afscherming van potjes (SCHULD I9) had geen test |
 | 6.16 | 2026-12-11 | **Eindafrekening bij sluiten door de laatste afmelding (TO 9.22):** sluit de laatste afmelding het potje, dan telt die deelnemer in de eindafrekening als actief en draagt hij het restant van de uitgaven. Voorheen kreeg iedereen zijn volledige inleg als bijdrage, waardoor het niet-uitgegeven saldo als schuld verscheen ("−€10,50, moet bijbetalen") terwijl het blok "Alles vereffend" zei dat niemand hoefde bij te betalen. Geldt in app en web; ook voor al gesloten potjes (de berekening gebeurt bij het tonen). §14 Levenscyclus bijgewerkt. | Bug uit TestFlight 1.0.0 (2), potje "Test 3" |
 | 6.15 | 2026-12-11 | **Privacyverklaring 2.0 en Hulp en contact 2.0 (TO 9.21):** privacyverklaring aangevuld met adres en KvK, IP-adres en apparaattype van de sessie, opslag op het apparaat en cookie (web), belangenafweging, bewaartermijnen van logs, foutmeldingen en statistiek, doorgifte buiten de EU, beveiliging en alle rechten met reactietermijn. Hulppagina met veelgestelde vragen en reactietermijn van 5 werkdagen. Beide pagina's toegankelijker (navigatie, tabelkoppen, focusrand). App en webapp ongewijzigd. | AVG art. 13 volledig maken vóór indienen in de stores |
