@@ -230,6 +230,7 @@ Het tandwiel staat rechtsboven op scherm 1 (Aanmaken) en scherm 4 (Overzicht). K
 
 - **Aanmelden op zelfde moment als sluiting** → deelnemer telt **mee** (actief)
 - **Afmelden op zelfde moment als sluiting** → deelnemer telt **niet** mee (afgemeld)
+- **Uitzondering: niemand meer actief** (laatste afmelding sluit het potje via trigger) → de deelnemer(s) met het laatste afmeldtijdstip tellen als **actief** en dragen het restant (BS-5, FO 6.16)
 - Actief/afgemeld wordt bepaald op basis van `potje.gesloten_op` via `wasActiefOp()`
 
 ### Systeemregels
