@@ -85,6 +85,10 @@ jobs:
         working-directory: app
         run: npx expo prebuild --platform ios --clean
 
+      # Ad-hoc ondertekend ("Sign to Run Locally", geen Apple-certificaat):
+      # zonder handtekening heeft de app geen entitlements en weigert de
+      # Keychain (expo-secure-store, ERR_KEY_CHAIN -34018), waardoor de
+      # anonieme sessie verdwijnt (run 48872321800).
       - name: Simulator-build (Release, JS-bundel ingebakken)
         working-directory: app
         run: |
@@ -96,7 +100,10 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM= \
+            PROVISIONING_PROFILE_SPECIFIER= \
             build | xcbeautify --renderer github-actions
 
       - name: Maestro installeren (vaste versie)
