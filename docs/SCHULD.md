@@ -1,7 +1,7 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.24
-**Datum:** 2026-12-09
+**Versie:** 1.25
+**Datum:** 2026-12-11
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
 
@@ -849,6 +849,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.25 | 2026-12-11 | Gecontroleerd bij TO 9.18 (`ascAppId` in `eas.json`): geen nieuwe schuld, niets afgelost. Open voor de eerste store-build (configuratie, geen schuld): EAS-secret `SENTRY_AUTH_TOKEN` en GitHub-secret `APPLE_TEAM_ID`, zie docs/STORE.md stap 3 en 8. |
 | 1.24 | 2026-12-09 | J3 (M3) geaccepteerd risico (besluit eigenaar). J5 (L2) afgelost: Edge Function-jobs, hulpfunctie en Vault-secrets opgeheven (traject 14). |
 | 1.23 | 2026-12-09 | J2 (M1) afgelost: testgebruikers uit productie verwijderd, productie-service-secret uit GitHub verwijderd. |
 | 1.22 | 2026-12-09 | J2 (M1) in uitvoering: e2e naar testdatabase Digipot-test (traject 13b, TO 9.15). |

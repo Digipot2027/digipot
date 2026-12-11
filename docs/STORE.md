@@ -1,6 +1,6 @@
 # Digipot in de App Store en Google Play
 
-**Versie:** 1.3 — 2026-12-09 (Team ID en EAS-project-ID ingevuld; ascAppId-stap toegevoegd)
+**Versie:** 1.4 — 2026-12-11 (stap 4 en 6 gedaan; ascAppId ingevuld)
 
 Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit document beschrijft wat je nog moet invullen of aanklikken.
 
@@ -17,9 +17,9 @@ Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit
    - **Nooit** `SUPABASE_SERVICE_ROLE_KEY` (de app weigert te bouwen als de anon key een geheime sleutel blijkt).
 
 ### iOS (account van je broer)
-4. Uitnodiging accepteren als **App Manager** of **Admin** in App Store Connect.
-5. Certificaten en profielen: `eas credentials -p ios` (laat EAS ze aanmaken; vereist Admin, of je broer doet deze stap).
-6. App aanmaken in App Store Connect: naam **Digipot** (of alternatief als bezet), bundle ID `nl.digipotapp.app`, SKU `digipot`, primaire taal Nederlands. Noteer daarna onder App Information de **Apple ID** (een getal) en zet die als `"ascAppId"` in `app/eas.json` (`submit.production.ios`), via een PR. Zonder `ascAppId` probeert `eas submit` de app zelf aan te maken.
+4. ~~Uitnodiging accepteren als **App Manager** of **Admin** in App Store Connect.~~ — gedaan op 2026-12-11: rol **App Manager** in team Capica B.V., inclusief het recht *Create and delete certificates and profiles*.
+5. Certificaten en profielen: `eas credentials -p ios`, of laat `eas build` ze bij de eerste build aanmaken. Je rol heeft het recht om certificaten en profielen aan te maken, dus je broer hoeft dit niet te doen.
+6. ~~App aanmaken in App Store Connect~~ — gedaan op 2026-12-11: naam **Digipot**, bundle ID `nl.digipotapp.app` (geregistreerd), SKU `digipot-ios`, primaire taal Nederlands, User Access *Limited Access*. Apple ID van de app: **6846003044**, staat als `"ascAppId"` in `app/eas.json` (`submit.production.ios`). Daardoor gebruikt `eas submit` dit app-record en probeert het geen nieuwe app aan te maken.
 7. App Store Connect API-sleutel (Users and Access → Integrations → Keys, rol App Manager). **Nooit in de repo of chat.** Lokaal bewaren, bijv. `~/.appstoreconnect/AuthKey_<KEYID>.p8`, en in de shell:
    ```bash
    export ASC_API_KEY_PATH=~/.appstoreconnect/AuthKey_XXXX.p8
