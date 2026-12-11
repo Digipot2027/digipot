@@ -1,0 +1,123 @@
+name: App e2e (iOS, Maestro)
+
+# Traject 15 (SCHULD I1): native e2e-tests voor de Expo-app op een
+# iOS-simulator. Gratis zolang de repo publiek is (standaard GitHub-runners).
+# Nog GEEN verplichte check voor merge: eerst ~2 weken stabiel draaien.
+on:
+  pull_request:
+    branches: [main, acceptatie]
+    paths:
+      - 'app/**'
+      - 'shared/**'
+      - 'package-lock.json'
+      - '.github/workflows/app-e2e.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'shared/**'
+      - 'package-lock.json'
+      - '.github/workflows/app-e2e.yml'
+  workflow_dispatch:
+
+# Securityreview 2026-12-09 (L4): GITHUB_TOKEN alleen leesrechten.
+permissions:
+  contents: read
+
+# Eén app-e2e-run tegelijk. Eigen groep, los van de web-e2e: de app gebruikt
+# prefix [APP-E2E] en ruimt alleen die potjes op; de web-teardown ([E2E]%)
+# raakt ze niet.
+concurrency:
+  group: app-e2e-testdatabase
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: App e2e (iOS-simulator)
+    runs-on: macos-26
+    timeout-minutes: 75
+
+    # Securityreview M1: alleen Digipot-test. app/config/e2eOmgeving.js stopt
+    # de build bij elke andere host; het Maestro-script en opruimen.mjs ook.
+    env:
+      DIGIPOT_E2E: '1'
+      VITE_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      # Geen sourcemap-upload: de e2e-build bevat geen Sentry-DSN en geen token
+      SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+      MAESTRO_VERSION: '2.13.0'
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Node.js instellen
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dependencies installeren
+        run: npm ci
+
+      - name: Vangnet testdatabase (M1)
+        working-directory: app
+        run: node -e "require('./config/e2eOmgeving').controleerE2eBuild(process.env); console.log('Testomgeving: Digipot-test')"
+
+      - name: Native iOS-project genereren (expo prebuild + pods)
+        working-directory: app
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Simulator-build (Release, JS-bundel ingebakken)
+        working-directory: app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace ios/Digipot.xcworkspace \
+            -scheme Digipot \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build | xcbeautify --renderer github-actions
+
+      - name: Maestro installeren (vaste versie)
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Simulator starten en app installeren
+        id: simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPhone"))] | last | .udid')
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" app/build/Build/Products/Release-iphonesimulator/Digipot.app
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Maestro-flows draaien
+        run: |
+          maestro --device "${{ steps.simulator.outputs.udid }}" test app/e2e/flows \
+            --env SUPABASE_URL="$VITE_SUPABASE_URL" \
+            --env SUPABASE_ANON_KEY="$VITE_SUPABASE_ANON_KEY" \
+            --format junit --output maestro-uitvoer/rapport.xml \
+            --debug-output maestro-uitvoer/debug
+
+      - name: Testpotjes opruimen
+        if: always()
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
+        run: node app/e2e/opruimen.mjs
+
+      - name: Maestro-uitvoer uploaden bij falen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-uitvoer
+          path: maestro-uitvoer/
+          retention-days: 14

@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.27
+**Versie:** 1.28
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -598,9 +598,10 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | 🔴 Open |
+| **Status** | 🟡 Deels afgelost (traject 15, TO 9.21) |
 | **Omschrijving** | De platformlaag en de schrijfacties van de app zijn met unit tests gedekt; de schermen en sheets (Aanmaken, Deelnemer, Storten, Overzicht, Eindafrekening, Betaling, Afmelden, Sluiten) en de hook `usePotje` (app) niet. De logica daarin komt uit `shared/` en is daar wel gedekt, maar navigatie, realtime-updates en toegankelijkheidslabels worden alleen handmatig getest via Expo Go. |
 | **Richting** | E2e met Maestro (simulator/toestel), bij voorkeur in CI na de eerste development build. Alternatief voor componenten: jest-expo + @testing-library/react-native. |
+| **Stand (traject 15)** | Maestro op een iOS-simulator in CI (`app-e2e.yml`) dekt Aanmaken, Deelnemer (ook via deellink), Storten, Overzicht met live-updates en de overgang naar Eindafrekening bij sluiten door een ander (regressie DIGIPOT-APP-1). Nog open: Betaling, Afmelden en Sluiten vanuit de app, inhoud Eindafrekening, Instellingen/Profiel/Open/Gesloten potjes, universal links (na I2), Android. De job is nog geen verplichte check; maak hem verplicht na ca. twee weken zonder valse meldingen. |
 
 ### I2 — Deellink en "Openen in de webversie" wijzen naar digipotapp.nl, dat nog niet live is
 
@@ -809,7 +810,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | H2 — PostHog remote config vs CSP | Laag | ✅ Afgelost |
 | H3 — Instabiele e2e-tests | Medium | 🔴 Open |
 | H4 — Health check uitgeschakeld | Medium | ✅ Afgelost |
-| I1 — App-schermen niet geautomatiseerd getest | Medium | 🔴 Open |
+| I1 — App-schermen niet geautomatiseerd getest | Medium | 🟡 Deels afgelost (traject 15) |
 | I2 — digipotapp.nl nog niet live (deellinks app) | Hoog | 🔴 Open |
 | I3 — Sentry-sourcemaps app | Laag | ✅ Afgelost |
 | I4 — Moderate audit-meldingen Expo/Sentry-tooling | Laag | 🟡 Geaccepteerd |
@@ -861,6 +862,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.28 | 2026-12-11 | I1 deels afgelost: Maestro-e2e voor de hoofdroute en DIGIPOT-APP-1 (traject 15, TO 9.21). Restant en verplicht maken staan onder I1. |
 | 1.27 | 2026-12-11 | I14 toegevoegd en afgelost (Sentry DIGIPOT-APP-1, TO 9.20). |
 | 1.26 | 2026-12-11 | Gecontroleerd bij TO 9.19: geen nieuwe schuld. `SENTRY_AUTH_TOKEN` staat nu in EAS. Nog open (configuratie): PostHog-variabelen in EAS production, GitHub-secret `APPLE_TEAM_ID`. Let op: Android-submit gebruikt nog `$GOOGLE_SERVICE_ACCOUNT_KEY_PATH` en faalt op dezelfde manier als die variabele leeg is; oplossen bij de eerste Android-submit. |
 | 1.25 | 2026-12-11 | Gecontroleerd bij TO 9.18 (`ascAppId` in `eas.json`): geen nieuwe schuld, niets afgelost. Open voor de eerste store-build (configuratie, geen schuld): EAS-secret `SENTRY_AUTH_TOKEN` en GitHub-secret `APPLE_TEAM_ID`, zie docs/STORE.md stap 3 en 8. |

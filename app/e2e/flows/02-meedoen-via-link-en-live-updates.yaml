@@ -1,0 +1,63 @@
+# Meedoen via een deellink aan een potje van iemand anders, en live-updates
+# (Supabase Realtime) op Overzicht én Storten.
+#
+# Regressie Sentry DIGIPOT-APP-1 (TO 9.20): het potjescherm blijft onder Storten
+# gemount. Met één gedeelde kanaalnaam kreeg Storten geen live-updates. De
+# laatste stap sluit het potje vanaf een ander "toestel" terwijl Storten open
+# staat; alleen met een werkend kanaal springt de app naar de Eindafrekening.
+appId: nl.digipotapp.app
+name: Meedoen via link, live-updates en DIGIPOT-APP-1
+tags:
+  - hoofdroute
+  - regressie
+---
+- launchApp:
+    clearState: true
+- runScript:
+    file: ../scripts/tweedeDeelnemer.js
+    env:
+      ACTIE: potje
+- openLink: digipot://potje/${output.potjeId}
+- tapOn:
+    text: "Open"
+    optional: true
+
+# Scherm 2 — Deelnemer
+- extendedWaitUntil:
+    visible: "Meedoen aan .*"
+    timeout: 30000
+- tapOn: "Jouw naam"
+- inputText: "Maestro"
+- tapOn: "Meedoen"
+
+# Storten opent automatisch; terug naar het Overzicht
+- extendedWaitUntil:
+    visible: "Kies een bedrag"
+    timeout: 15000
+- tapOn: "Annuleren"
+- extendedWaitUntil:
+    visible: ".*20,00 in de pot"
+    timeout: 15000
+
+# Live-update op het Overzicht: Bea stort € 5
+- runScript:
+    file: ../scripts/tweedeDeelnemer.js
+    env:
+      ACTIE: storten
+- extendedWaitUntil:
+    visible: ".*25,00 in de pot"
+    timeout: 15000
+
+# DIGIPOT-APP-1: Storten open (potjescherm eronder), Bea sluit het potje
+- tapOn: "Storten"
+- extendedWaitUntil:
+    visible: "Kies een bedrag"
+    timeout: 15000
+- runScript:
+    file: ../scripts/tweedeDeelnemer.js
+    env:
+      ACTIE: sluiten
+- extendedWaitUntil:
+    visible: "Eindafrekening per deelnemer"
+    timeout: 20000
+- assertNotVisible: "Er is iets misgegaan"

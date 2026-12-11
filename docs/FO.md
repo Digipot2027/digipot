@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.14
+**Versie:** 6.15
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -88,7 +88,16 @@ Business logic wordt getest als pure functies. Alle bekende regressiescenario's 
 
 **Aparte testdatabase (traject 13b, TO 9.15):** e2e-tests draaien altijd tegen het Supabase-project *Digipot-test*, nooit tegen productie. Testaccounts en testpotjes komen dus niet meer tussen echte gebruikers terecht, en een testrun kan de live app niet vertragen. Wijst de configuratie per ongeluk naar productie, dan stopt de run direct met een duidelijke melding. In CI draait steeds maar één e2e-run tegelijk.
 
-Gedekte scenario's:
+**Native app (traject 15, TO 9.21):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
+
+| Flow | Wat wordt getest |
+|---|---|
+| 01 Aanmaken, meedoen en storten | App openen, potje aanmaken, meedoen met een naam, € 10 storten, nieuw saldo en eigen naam op het Overzicht |
+| 02 Meedoen via link en live-updates | Meedoen via een deellink aan het potje van een ander, een storting van de ander verschijnt live op het Overzicht, en als de ander het potje sluit terwijl jij op Storten staat, ga je vanzelf naar de Eindafrekening (regressie Sentry DIGIPOT-APP-1) |
+
+De tests draaien tegen de testdatabase, nooit tegen productie. Testfouten gaan niet naar Sentry en testgebruik niet naar PostHog. De test draait bij elke wijziging aan de app, maar blokkeert een merge nog niet; dat gebeurt pas als hij een tijd stabiel is. Nog niet automatisch getest: Betaling, Afmelden, Sluiten vanuit de app zelf, de inhoud van de Eindafrekening, de instellingenschermen en Android.
+
+Gedekte scenario's (web, Playwright):
 
 | Spec | Wat wordt getest |
 |---|---|
@@ -263,6 +272,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.15 | 2026-12-11 | **Automatische tests voor de app (traject 15, TO 9.21):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
 | 6.14 | 2026-12-11 | **Stortenscherm in de app weer live (TO 9.20):** opende je vanuit het potje het stortenscherm, dan kwamen daar geen live-updates binnen (bijvoorbeeld als iemand anders het potje sloot) en ontstond een foutmelding in de logging. Nu krijgt elk scherm zijn eigen live-verbinding. Geen zichtbare wijziging verder; web ongewijzigd. | Sentry-melding uit de eerste TestFlight-build |
 | 6.13 | 2026-12-11 | **Eerste iOS-build en upload naar TestFlight (TO 9.19):** configuratie voor het uploaden aangepast. Geen wijziging voor de gebruiker. De eerste build heeft nog geen PostHog-analytics. | `eas submit` faalde bij eerste TestFlight-upload |
 | 6.12 | 2026-12-11 | **App geregistreerd in App Store Connect (TO 9.18):** bundle ID `nl.digipotapp.app` en app-record Digipot bestaan; de iOS-identificatie is daarmee definitief. Geen wijziging voor de gebruiker. | Voorbereiding eerste iOS-build en TestFlight |
