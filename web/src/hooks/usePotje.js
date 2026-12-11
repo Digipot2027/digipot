@@ -3,6 +3,7 @@ import { supabase } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
 import { GAST_RPC, naarGastWeergave, isNietGevonden } from '@digipot/shared/gastToegang'
+import { uniekeKanaalNaam } from '@digipot/shared/realtimeKanaal'
 import {
   voegDeelnemerToe, werkDeelnemerBij, voegTransactieToe, verwijderTransactie,
 } from '@digipot/shared/realtimeReducers'
@@ -97,7 +98,7 @@ export function usePotje(potjeId) {
     laadData()
 
     const kanaal = supabase
-      .channel(`potje-${potjeId}`)
+      .channel(uniekeKanaalNaam(`potje-${potjeId}`))
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'potjes', filter: `id=eq.${potjeId}` },
