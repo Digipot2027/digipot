@@ -1,6 +1,6 @@
 # Digipot in de App Store en Google Play
 
-**Versie:** 1.5 — 2026-12-11 (stap 5 gedaan; API-sleutelvelden uit eas.json, stap 7 herschreven)
+**Versie:** 1.6 — 2026-12-11 (privacyverklaring 2.0: stap 22 PostHog-IP en stap 23 bewaartermijnen toegevoegd)
 
 Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit document beschrijft wat je nog moet invullen of aanklikken.
 
@@ -40,8 +40,10 @@ Alles wat nodig is om Digipot in te dienen. Wat in de repo kan, staat klaar; dit
 ### Vóór indienen (beide)
 18. **digipotapp.nl live** op Cloudflare Pages (SCHULD I2): `https://digipotapp.nl/privacy` en `/support` moeten bereikbaar zijn.
 19. ~~Migratie bewaartermijn controlelog~~ — toegepast op 2026-12-05 (SCHULD I8).
-20. Sentry-project `digipot-app`: Settings → Security & Privacy → **Prevent Storing of IP Addresses** aan.
+20. Sentry-projecten `digipot-app` én het webproject: Settings → Security & Privacy → **Prevent Storing of IP Addresses** aan.
 21. Verwerkersovereenkomsten (DPA) geaccepteerd bij Supabase, Sentry, PostHog en Cloudflare (staat in de privacyverklaring).
+22. PostHog-project (EU): Settings → Project → **Discard client IP data** aan. `$ip: null` in de client is geen garantie; de privacyverklaring belooft "zonder IP-adres".
+23. Bewaartermijnen kloppen met de privacyverklaring 2.0: Sentry-foutmeldingen max. 90 dagen (Team-plan; Developer 30), PostHog max. 1 jaar (gratis plan; bij een betaald plan inkorten naar 1 jaar), Supabase-logs max. 7 dagen.
 
 ---
 
