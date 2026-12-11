@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.15
+**Versie:** 6.17
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -60,7 +60,7 @@ Alle gebruikersfouten via `logFout()` → Sentry + Nederlandse gebruikerstekst. 
 
 Open potjes > 24 uur → automatisch gesloten. Potjes > 7 dagen → verwijderd. Via Supabase Edge Functions + pg_cron.
 
-**Zombie-preventie (2026-04-18):** een potje mag nooit in de toestand "open zonder actieve deelnemers" komen te staan. Wanneer de laatste actieve deelnemer zich afmeldt, wordt het potje automatisch en direct gesloten door de databasetrigger `trg_sluit_potje_bij_laatste_afmelding`. Het sluittijdstip (`gesloten_op`) wordt gelijkgesteld aan het afmeldtijdstip van die laatste deelnemer. Het veld `gesloten_door` bevat de id van die deelnemer. Voor de eindafrekening telt deze laatste afmelder als "afgemeld", conform de bestaande regel dat afmelden op hetzelfde moment als sluiting telt als niet-actief. De gebruiker die op het punt staat als laatste af te melden, krijgt in de afmeld-modal een aanvullende waarschuwing te zien: *"Het potje wordt direct afgesloten — jij bent de laatste actieve deelnemer. Iedereen ziet meteen de eindafrekening."* De sluiting zelf gebeurt atomair op databaseniveau en wordt via de bestaande realtime-synchronisatie automatisch zichtbaar op alle verbonden apparaten.
+**Zombie-preventie (2026-04-18):** een potje mag nooit in de toestand "open zonder actieve deelnemers" komen te staan. Wanneer de laatste actieve deelnemer zich afmeldt, wordt het potje automatisch en direct gesloten door de databasetrigger `trg_sluit_potje_bij_laatste_afmelding`. Het sluittijdstip (`gesloten_op`) wordt gelijkgesteld aan het afmeldtijdstip van die laatste deelnemer. Het veld `gesloten_door` bevat de id van die deelnemer. Voor de eindafrekening telt deze laatste afmelder als **actief** (6.16): hij draagt het deel van de uitgaven dat niet door eerder afgemelde deelnemers is gedekt, net als de actieve deelnemers bij een gewone sluiting. Eerder afgemelde deelnemers houden hun vaste bijdrage (volledige inleg). Algemene regel: is er op het sluitmoment niemand meer actief, dan tellen de deelnemer(s) met het laatste afmeldtijdstip als actief. Zijn er nog wel actieve deelnemers, dan blijft gelden dat afmelden op hetzelfde moment als sluiting telt als afgemeld. Voorbeeld: één deelnemer stort €35, betaalt €24,50 en meldt zich af; zijn verrekening is €0,00 (niet −€10,50 "moet bijbetalen"), en "Alles vereffend" klopt. De gebruiker die op het punt staat als laatste af te melden, krijgt in de afmeld-modal een aanvullende waarschuwing te zien: *"Het potje wordt direct afgesloten — jij bent de laatste actieve deelnemer. Iedereen ziet meteen de eindafrekening."* De sluiting zelf gebeurt atomair op databaseniveau en wordt via de bestaande realtime-synchronisatie automatisch zichtbaar op alle verbonden apparaten.
 
 ### Monitoring
 
@@ -88,7 +88,7 @@ Business logic wordt getest als pure functies. Alle bekende regressiescenario's 
 
 **Aparte testdatabase (traject 13b, TO 9.15):** e2e-tests draaien altijd tegen het Supabase-project *Digipot-test*, nooit tegen productie. Testaccounts en testpotjes komen dus niet meer tussen echte gebruikers terecht, en een testrun kan de live app niet vertragen. Wijst de configuratie per ongeluk naar productie, dan stopt de run direct met een duidelijke melding. In CI draait steeds maar één e2e-run tegelijk.
 
-**Native app (traject 15, TO 9.21):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
+**Native app (traject 15, TO 9.23):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
 
 | Flow | Wat wordt getest |
 |---|---|
@@ -231,7 +231,15 @@ Iedereen met de link kan meedoen. Elke actieve deelnemer mag storten, betalingen
 
 ### Privacyverklaring en support (6.3)
 
-Webpagina's `/privacy` en `/support` (statisch, zonder scripts). Verwerkingsverantwoordelijke: Capica B.V., Woerden; contact digipot.galvanize197@passmail.com. De verklaring noemt: welke gegevens (potjenaam, deelnemernaam, bedragen, anonieme ID, foutmeldingen, statistiek), dat iedereen met de link een potje kan zien, bewaartermijnen (24 uur open, 7 dagen bewaard, controlelog max. 30 dagen, anonieme gebruikers-ID na 30 dagen zonder deelname weg — versie 1.1), verwerkers (Supabase EU, Sentry EU, PostHog EU, Cloudflare), geen tracking of advertenties, rechten en klacht bij de AP.
+Webpagina's `/privacy` en `/support` (statisch, zonder scripts), versie 2.0 van 2026-12-11. Beide pagina's hebben bovenaan een navigatie naar elkaar en onderaan de bedrijfsgegevens.
+
+**Privacyverklaring 2.0** noemt: verwerkingsverantwoordelijke Capica B.V., Pelmolenlaan 2, 3447 GW Woerden, KvK 52932605, contact digipot.galvanize197@passmail.com; welke gegevens en wie ze ziet (potjenaam en deelnemernaam voor iedereen met de link, bedragen alleen voor deelnemers, anonieme ID, IP-adres en apparaattype van de anonieme sessie, foutmeldingen, statistiek); opslag op het apparaat (app: Keychain/Keystore, geen statistiek-ID; web: lokale opslag en een PostHog-cookie); grondslagen (art. 6 lid 1 b en f, met belangenafweging); geen verplichting en geen geautomatiseerde besluitvorming; bewaartermijnen (24 uur open, 7 dagen bewaard, controlelog max. 30 dagen, anonieme ID met sessie na 30 dagen zonder deelname, databaselogs max. 7 dagen, foutmeldingen max. 90 dagen, statistiek max. 1 jaar); verwerkers met locatie (Supabase Ierland, Sentry Duitsland, PostHog EU, Cloudflare wereldwijd) plus Apple en Google als distributeur; doorgifte buiten de EU (Data Privacy Framework of standaardcontractbepalingen); beveiliging; alle rechten (inzage, verbetering, verwijdering, beperking, overdraagbaarheid, bezwaar), reactie binnen een maand, identificatie via potjelink en deelnemernaam; klacht bij de AP; 16+.
+
+**Hulp en contact 2.0**: contactadres met reactietermijn van 5 werkdagen, veelgestelde vragen (hoe werkt het, meedoen zonder app, geen bedragen zichtbaar, verkeerd bedrag, afmelden, wie mag sluiten, levensduur van een potje, potje kwijt, maximaal 20 deelnemers) en wat je meldt bij een fout, misbruik of privacyvraag.
+
+**Edge cases:** wie zijn gegevens wil inzien of laten verwijderen, kan niet met een account worden herkend. Digipot vraagt daarom de potjelink en de deelnemernaam en geeft bedragen alleen door als aannemelijk is dat de aanvrager die deelnemer is. Is het potje al verwijderd (na 7 dagen), dan is er niets meer te leveren.
+
+**Voorwaarden vóór livegang** (staan in STORE.md): digipotapp.nl gekoppeld aan Cloudflare Pages, Sentry *Prevent Storing of IP Addresses* aan, PostHog *Discard client IP data* aan, DPA's geaccepteerd. Zonder die instellingen klopt de tekst niet.
 
 ### Privacy
 
@@ -272,7 +280,9 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
-| 6.15 | 2026-12-11 | **Automatische tests voor de app (traject 15, TO 9.21):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
+| 6.17 | 2026-12-11 | **Automatische tests voor de app (traject 15, TO 9.23):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
+| 6.16 | 2026-12-11 | **Eindafrekening bij sluiten door de laatste afmelding (TO 9.22):** sluit de laatste afmelding het potje, dan telt die deelnemer in de eindafrekening als actief en draagt hij het restant van de uitgaven. Voorheen kreeg iedereen zijn volledige inleg als bijdrage, waardoor het niet-uitgegeven saldo als schuld verscheen ("−€10,50, moet bijbetalen") terwijl het blok "Alles vereffend" zei dat niemand hoefde bij te betalen. Geldt in app en web; ook voor al gesloten potjes (de berekening gebeurt bij het tonen). §14 Levenscyclus bijgewerkt. | Bug uit TestFlight 1.0.0 (2), potje "Test 3" |
+| 6.15 | 2026-12-11 | **Privacyverklaring 2.0 en Hulp en contact 2.0 (TO 9.21):** privacyverklaring aangevuld met adres en KvK, IP-adres en apparaattype van de sessie, opslag op het apparaat en cookie (web), belangenafweging, bewaartermijnen van logs, foutmeldingen en statistiek, doorgifte buiten de EU, beveiliging en alle rechten met reactietermijn. Hulppagina met veelgestelde vragen en reactietermijn van 5 werkdagen. Beide pagina's toegankelijker (navigatie, tabelkoppen, focusrand). App en webapp ongewijzigd. | AVG art. 13 volledig maken vóór indienen in de stores |
 | 6.14 | 2026-12-11 | **Stortenscherm in de app weer live (TO 9.20):** opende je vanuit het potje het stortenscherm, dan kwamen daar geen live-updates binnen (bijvoorbeeld als iemand anders het potje sloot) en ontstond een foutmelding in de logging. Nu krijgt elk scherm zijn eigen live-verbinding. Geen zichtbare wijziging verder; web ongewijzigd. | Sentry-melding uit de eerste TestFlight-build |
 | 6.13 | 2026-12-11 | **Eerste iOS-build en upload naar TestFlight (TO 9.19):** configuratie voor het uploaden aangepast. Geen wijziging voor de gebruiker. De eerste build heeft nog geen PostHog-analytics. | `eas submit` faalde bij eerste TestFlight-upload |
 | 6.12 | 2026-12-11 | **App geregistreerd in App Store Connect (TO 9.18):** bundle ID `nl.digipotapp.app` en app-record Digipot bestaan; de iOS-identificatie is daarmee definitief. Geen wijziging voor de gebruiker. | Voorbereiding eerste iOS-build en TestFlight |

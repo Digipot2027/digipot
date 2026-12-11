@@ -4,77 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacyverklaring — Digipot</title>
+<meta name="description" content="Welke gegevens Digipot verwerkt, waarom, hoe lang, en welke rechten je hebt.">
 <style>
+  :root { color-scheme: light; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #111827; background: #f9fafb; line-height: 1.6; }
-  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 1.8rem; margin: 0 0 4px; }
-  h2 { font-size: 1.2rem; margin: 28px 0 8px; }
+  main { max-width: 45rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  nav { max-width: 45rem; margin: 0 auto; padding: 1rem 1.25rem 0; }
+  nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; }
+  h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 .25rem; }
+  h2 { font-size: 1.2rem; line-height: 1.3; margin: 1.75rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 1.25rem 0 .25rem; }
   p, li { font-size: 1rem; }
   .klein { color: #4b5563; font-size: .9rem; }
+  .tabel { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
-  a { color: #1d4ed8; }
+  th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #d1d5db; vertical-align: top; }
+  caption { text-align: left; font-weight: 600; padding-bottom: .25rem; }
+  a { color: #1d4ed8; text-decoration: underline; text-underline-offset: 2px; }
+  a:focus-visible, .tabel:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 2px; }
+  footer { border-top: 1px solid #d1d5db; margin-top: 2.5rem; padding-top: 1rem; }
 </style>
 </head>
 <body>
+<nav aria-label="Digipot-pagina's">
+<ul>
+<li><a href="/support">Hulp en contact</a></li>
+<li><a href="/privacy" aria-current="page">Privacyverklaring</a></li>
+</ul>
+</nav>
 <main>
 <h1>Privacyverklaring Digipot</h1>
-<p class="klein">Versie 1.1 — 6 december 2026. Geldt voor de Digipot-app (iOS en Android) en de webversie.</p>
+<p class="klein">Versie 2.0, 11 december 2026. Geldt voor de Digipot-app (iOS en Android) en de webversie op digipotapp.nl.</p>
 
 <h2>Wie zijn wij</h2>
-<p>Digipot wordt aangeboden door <strong>Capica B.V.</strong>, gevestigd in Woerden. Capica B.V. is verwerkingsverantwoordelijke voor de gegevens in Digipot.
-Vragen of verzoeken: <a href="mailto:digipot.galvanize197@passmail.com">digipot.galvanize197@passmail.com</a>.</p>
+<p>Digipot wordt aangeboden door <strong>Capica B.V.</strong>, Pelmolenlaan 2, 3447 GW Woerden, ingeschreven bij de Kamer van Koophandel onder nummer 52932605. Capica B.V. is verwerkingsverantwoordelijke voor de persoonsgegevens in Digipot.</p>
+<p>Vragen of verzoeken over privacy: <a href="mailto:digipot.galvanize197@passmail.com">digipot.galvanize197@passmail.com</a>.</p>
 
 <h2>Wat Digipot doet</h2>
-<p>Met Digipot houd je met een groep een gezamenlijk potje bij: wie wat heeft ingelegd, wie wat heeft voorgeschoten, en aan het eind wie geld terugkrijgt of moet bijbetalen. Digipot is een administratie; er gaat geen echt geld door de app.</p>
+<p>Met Digipot houd je met een groep een gezamenlijk potje bij: wie wat heeft ingelegd, wie wat voor de groep heeft betaald, en aan het eind wie geld terugkrijgt of moet bijbetalen. Digipot is alleen een administratie. Er gaat geen echt geld door Digipot en we vragen nooit om bankgegevens. Kies je in de app voor een betaalverzoek, dan opent Digipot de Tikkie-app of -website zonder er gegevens aan mee te geven.</p>
+
+<h2>Je hebt geen account nodig</h2>
+<p>Je maakt geen account aan. We vragen geen e-mailadres, telefoonnummer of echte naam. Digipot herkent je apparaat aan een willekeurige, anonieme gebruikers-ID.</p>
 
 <h2>Welke gegevens we verwerken</h2>
+<div class="tabel" role="region" aria-labelledby="tabel-gegevens" tabindex="0">
 <table>
-<tr><th>Gegeven</th><th>Waarvoor</th></tr>
-<tr><td>Naam van het potje</td><td>Het potje herkennen.</td></tr>
-<tr><td>De naam die je kiest als deelnemer</td><td>Laten zien wie wat heeft ingelegd en betaald. Een voornaam of bijnaam is genoeg.</td></tr>
-<tr><td>Bedragen en tijdstippen van stortingen en betalingen</td><td>Het saldo en de eindafrekening berekenen.</td></tr>
-<tr><td>Een anonieme gebruikers-ID</td><td>Herkennen welke deelnemer jij bent op dit apparaat. Je maakt geen account aan; we kennen geen e-mailadres, telefoonnummer of echte naam.</td></tr>
-<tr><td>Foutmeldingen (Sentry)</td><td>Fouten in de app vinden en oplossen. Zonder namen, bedragen of IP-adres.</td></tr>
-<tr><td>Gebruiksstatistiek (PostHog)</td><td>Tellen hoe vaak functies gebruikt worden en hoe vaak meldingen voorkomen. Zonder namen, bedragen of IP-adres, en zonder profielen. De app gebruikt geen vast ID; de webversie bewaart een willekeurig ID in je browser.</td></tr>
+<caption id="tabel-gegevens">Gegevens, doel en wie ze ziet</caption>
+<thead>
+<tr><th scope="col">Gegeven</th><th scope="col">Waarvoor</th><th scope="col">Wie ziet het</th></tr>
+</thead>
+<tbody>
+<tr><td>Naam van het potje</td><td>Het potje herkennen.</td><td>Iedereen met de link</td></tr>
+<tr><td>De naam die je kiest als deelnemer (een voornaam of bijnaam is genoeg)</td><td>Laten zien wie wat heeft ingelegd en betaald.</td><td>Iedereen met de link</td></tr>
+<tr><td>Bedragen en tijdstippen van stortingen en betalingen, en wanneer je je afmeldt</td><td>Het saldo en de eindafrekening berekenen.</td><td>Alleen deelnemers van dat potje</td></tr>
+<tr><td>Anonieme gebruikers-ID</td><td>Herkennen welke deelnemer jij bent op dit apparaat.</td><td>Niemand anders</td></tr>
+<tr><td>IP-adres en type apparaat of browser bij het starten van je anonieme sessie</td><td>Technisch nodig om je sessie te beveiligen en misbruik te kunnen nagaan.</td><td>Niemand anders</td></tr>
+<tr><td>Foutmeldingen (Sentry)</td><td>Fouten vinden en oplossen. Zonder namen, bedragen of IP-adres.</td><td>Alleen wij</td></tr>
+<tr><td>Gebruiksstatistiek (PostHog)</td><td>Tellen hoe vaak functies en meldingen voorkomen. Zonder namen, bedragen of IP-adres, en zonder profielen.</td><td>Alleen wij</td></tr>
+</tbody>
 </table>
-<p>Op je eigen apparaat bewaart Digipot je sessie en, als je die invult, je profielnaam. In de app staan die in de beveiligde opslag van je telefoon; ze worden niet gedeeld.</p>
+</div>
+<p>We verwerken geen bijzondere persoonsgegevens. Vul als naam van een potje of als deelnemernaam daarom niets gevoeligs in, zoals een gezondheidsreden of een adres.</p>
+
+<h2>Op je eigen apparaat</h2>
+<ul>
+<li><strong>App:</strong> je sessie en, als je die invult, je profielnaam staan in de beveiligde opslag van je telefoon (Keychain op iOS, Keystore op Android). De app bewaart geen ID voor statistiek: elke keer dat je de app opstart, telt als een nieuwe anonieme gebruiker.</li>
+<li><strong>Webversie:</strong> je sessie, je profielnaam en je gekozen tekstgrootte staan in de lokale opslag van je browser. Voor de gebruiksstatistiek zet PostHog een willekeurig ID in je browser (een cookie en lokale opslag). Dat ID is niet aan jou als persoon te koppelen en wordt niet gebruikt voor advertenties of om je over andere websites te volgen. Je wist het door de websitegegevens van digipotapp.nl in je browser te verwijderen.</li>
+</ul>
 
 <h2>Wie de gegevens van een potje ziet</h2>
-<p>Wie de link naar een potje heeft, ziet de naam van het potje en de namen van de deelnemers. Bedragen zie je pas als je zelf meedoet; dan zie je ook wat de anderen hebben ingelegd en betaald. Deel de link alleen met de mensen voor wie hij bedoeld is, en gebruik geen gevoelige gegevens als naam.</p>
+<p>Wie de link naar een potje heeft, ziet de naam van het potje en de namen van de deelnemers. Bedragen zie je pas als je zelf meedoet; dan zie je ook wat de anderen hebben ingelegd en betaald. Deel de link alleen met de mensen voor wie hij bedoeld is.</p>
 
-<h2>Grondslag</h2>
-<p>We verwerken de gegevens van een potje omdat dat nodig is om Digipot te laten werken (uitvoering van de overeenkomst, AVG art. 6 lid 1 onder b). Foutmeldingen en gebruiksstatistiek verwerken we op basis van ons gerechtvaardigd belang om Digipot betrouwbaar en bruikbaar te houden (art. 6 lid 1 onder f).</p>
+<h2>Waarom we dit mogen</h2>
+<ul>
+<li><strong>Gegevens van een potje, je gebruikers-ID en je sessie:</strong> nodig om Digipot te laten werken zoals jij dat vraagt (uitvoering van de overeenkomst, AVG artikel 6 lid 1 onder b).</li>
+<li><strong>Foutmeldingen en gebruiksstatistiek:</strong> ons gerechtvaardigd belang om Digipot betrouwbaar en bruikbaar te houden (AVG artikel 6 lid 1 onder f). We hebben dat belang afgewogen tegen jouw privacy: we verzamelen daarbij geen namen, bedragen of IP-adressen en maken geen profielen. Je kunt hiertegen bezwaar maken.</li>
+</ul>
+<p>Je bent niet verplicht gegevens te geven, maar zonder een naam en bedragen kun je niet meedoen in een potje. Digipot neemt geen besluiten over jou die alleen door een computer worden genomen en die rechtsgevolgen voor je hebben; de eindafrekening is een rekensom van wat de groep zelf heeft ingevoerd.</p>
 
 <h2>Hoe lang we gegevens bewaren</h2>
 <ul>
 <li>Een open potje wordt na 24 uur automatisch gesloten.</li>
 <li>Een potje, met alle deelnemers, stortingen en betalingen, wordt 7 dagen na aanmaken automatisch verwijderd.</li>
 <li>Van verwijderde stortingen en betalingen bewaren we maximaal 30 dagen een controleregel (bedrag en tijdstip, zonder naam), om fouten of misbruik te kunnen nagaan.</li>
-<li>Je anonieme gebruikers-ID wordt verwijderd zodra hij ouder is dan 30 dagen en je nergens meer deelnemer bent (in de praktijk: 30 dagen nadat je Digipot voor het eerst gebruikte, of later als je daarna nog nieuwe potjes gebruikt).</li>
-<li>Foutmeldingen en statistiek worden bewaard volgens de standaardtermijnen van Sentry en PostHog en daarna verwijderd.</li>
+<li>Je anonieme gebruikers-ID wordt, samen met het IP-adres en apparaattype van je sessie, verwijderd zodra hij ouder is dan 30 dagen en je nergens meer deelnemer bent.</li>
+<li>Technische logboeken van de database worden na maximaal 7 dagen automatisch verwijderd.</li>
+<li>Foutmeldingen bewaren we maximaal 90 dagen en gebruiksstatistiek maximaal 1 jaar. Daarna worden ze automatisch verwijderd.</li>
 </ul>
 
 <h2>Verwerkers</h2>
-<p>We gebruiken deze dienstverleners. Met hen gelden verwerkersafspraken. De gegevens van potjes, foutmeldingen en statistiek staan in de Europese Unie.</p>
-<ul>
-<li><strong>Supabase</strong> — database (EU, Ierland)</li>
-<li><strong>Sentry</strong> — foutmeldingen (EU, Duitsland)</li>
-<li><strong>PostHog</strong> — gebruiksstatistiek (EU)</li>
-<li><strong>Cloudflare</strong> — levert de webversie via een wereldwijd netwerk; slaat geen gegevens van potjes op</li>
-</ul>
+<p>We schakelen deze dienstverleners in. Met elk van hen hebben we een verwerkersovereenkomst.</p>
+<div class="tabel" role="region" aria-labelledby="tabel-verwerkers" tabindex="0">
+<table>
+<caption id="tabel-verwerkers">Verwerkers en waar de gegevens staan</caption>
+<thead>
+<tr><th scope="col">Dienst</th><th scope="col">Waarvoor</th><th scope="col">Waar de gegevens staan</th></tr>
+</thead>
+<tbody>
+<tr><td>Supabase</td><td>Database en anonieme sessies</td><td>EU (Ierland)</td></tr>
+<tr><td>Sentry</td><td>Foutmeldingen</td><td>EU (Duitsland)</td></tr>
+<tr><td>PostHog</td><td>Gebruiksstatistiek</td><td>EU</td></tr>
+<tr><td>Cloudflare</td><td>Levert de website via een wereldwijd netwerk; slaat geen gegevens van potjes op</td><td>Wereldwijd</td></tr>
+</tbody>
+</table>
+</div>
+<p>De app wordt verspreid via de App Store van Apple en Google Play. Wat Apple en Google daarbij verwerken, staat in hun eigen privacyverklaringen.</p>
+
+<h2>Doorgifte buiten de Europese Unie</h2>
+<p>De gegevens van potjes, foutmeldingen en statistiek staan in de EU. Deze dienstverleners zijn wel (onderdeel van) Amerikaanse bedrijven, en Cloudflare verwerkt websiteverkeer ook buiten de EU. Waar gegevens buiten de EU terecht kunnen komen, gebeurt dat op basis van het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie.</p>
+
+<h2>Beveiliging</h2>
+<p>Alle verbindingen zijn versleuteld. Wie geen deelnemer is van een potje, kan de bedragen niet lezen; dat dwingt de database zelf af. In de app staat je sessie in de beveiligde opslag van je telefoon. We bewaren gegevens niet langer dan hierboven staat.</p>
 
 <h2>Wat we niet doen</h2>
-<p>Geen advertenties, geen tracking over apps of websites heen, en we verkopen of delen je gegevens niet met anderen dan de verwerkers hierboven.</p>
+<p>Geen advertenties, geen tracking over apps of websites heen, geen profielen, en we verkopen of delen je gegevens niet met anderen dan de verwerkers hierboven.</p>
 
 <h2>Je rechten</h2>
-<p>Je mag je gegevens inzien, laten corrigeren of laten verwijderen, en bezwaar maken tegen het verwerken ervan. Omdat Digipot geen accounts kent, hebben we de link of naam van het potje nodig om je gegevens te vinden. Mail ons via het adres hierboven. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de <a href="https://autoriteitpersoonsgegevens.nl">Autoriteit Persoonsgegevens</a>.</p>
+<p>Je hebt het recht om:</p>
+<ul>
+<li>je gegevens in te zien;</li>
+<li>onjuiste gegevens te laten verbeteren;</li>
+<li>je gegevens te laten verwijderen;</li>
+<li>het gebruik van je gegevens te laten beperken;</li>
+<li>je gegevens in een gangbaar bestandsformaat te ontvangen;</li>
+<li>bezwaar te maken tegen foutmeldingen en statistiek.</li>
+</ul>
+<p>Mail ons via het adres bovenaan. Omdat Digipot geen accounts kent, hebben we de link of naam van het potje en je deelnemernaam nodig om je gegevens te vinden. We kunnen niet zien wie je bent; daarom geven we bedragen alleen door als je aannemelijk maakt dat je die deelnemer bent. We reageren binnen een maand. Een potje wordt na 7 dagen ook vanzelf helemaal verwijderd.</p>
+<p>Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de <a href="https://www.autoriteitpersoonsgegevens.nl">Autoriteit Persoonsgegevens</a>.</p>
 
 <h2>Kinderen</h2>
-<p>Digipot is niet bedoeld voor kinderen jonger dan 16 jaar.</p>
+<p>Digipot is bedoeld voor mensen van 16 jaar en ouder.</p>
 
 <h2>Wijzigingen</h2>
-<p>Als deze verklaring verandert, passen we de datum bovenaan aan.</p>
+<p>Als deze verklaring verandert, passen we de versie en datum bovenaan aan. Bij een belangrijke wijziging melden we dat ook in de app.</p>
+
+<footer>
+<p class="klein">Digipot wordt aangeboden door Capica B.V., Pelmolenlaan 2, 3447 GW Woerden. KvK 52932605.</p>
+</footer>
 </main>
 </body>
 </html>
