@@ -1,7 +1,7 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.11
-**Datum:** 2026-12-09
+**Versie:** 6.12
+**Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
 
@@ -122,7 +122,7 @@ Alle icons zijn voorzien van `aria-hidden="true"` — de toegankelijke naam zit 
 
 Naast de webversie komt er een native app voor iOS en Android. **Besluit 2026-12-05 (optie 2):** de app wordt de hoofdversie; de webversie wordt later afgeslankt tot alles onder een potje-link (Deelnemer, Storten, Overzicht met betaling/afmelden/sluiten, Eindafrekening) voor genodigden zonder app. Aanmaken en Instellingen verdwijnen dan van het web en `/` wordt een downloadpagina — pas nadat de app in de stores staat. Een gedeelde link opent tot die tijd de webversie (zolang universal links / App Links nog niet bestaan). Berekeningen, validaties en foutmeldingen zijn in app en web identiek, omdat beide dezelfde gedeelde logica gebruiken.
 
-App-naam onder het icoon: **Digipot**. Identificatie in de stores: `nl.digipotapp.app` (iOS bundle ID én Android package; definitief zodra de app in App Store Connect of Google Play is geregistreerd).
+App-naam onder het icoon: **Digipot**. Identificatie in de stores: `nl.digipotapp.app` (iOS bundle ID én Android package). Voor iOS is dit definitief: bundle ID en app-record **Digipot** zijn op 2026-12-11 in App Store Connect geregistreerd (team Capica B.V.). Voor Android wordt het definitief zodra de app in Google Play is geregistreerd.
 
 ### Wat de app kan
 
@@ -263,6 +263,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.12 | 2026-12-11 | **App geregistreerd in App Store Connect (TO 9.18):** bundle ID `nl.digipotapp.app` en app-record Digipot bestaan; de iOS-identificatie is daarmee definitief. Geen wijziging voor de gebruiker. | Voorbereiding eerste iOS-build en TestFlight |
 | 6.11 | 2026-12-09 | **Restpunten securityreview (traject 14, TO 9.17):** onzichtbare en richtingstekens in namen worden automatisch weggehaald in plaats van een melding te geven; foutmelding in Aanmaken (web) wordt voorgelezen en is aan het veld gekoppeld; vastgelegd dat iedereen met de deellink mag sluiten en betalen (geaccepteerd risico); health check controleert geen Edge Function meer. Flows ongewijzigd. | UX-/WCAG-review en securityreview 2026-12-09 (L2, M3) |
 | 6.10 | 2026-12-09 | **E2e-tests naar aparte testdatabase (traject 13b, TO 9.15):** testruns gebruiken het project Digipot-test; vangnet stopt een run die naar productie wijst; één e2e-run tegelijk in CI. Geen wijziging voor de gebruiker; wel geen testgegevens en geen vertraging meer in productie door tests. | Securityreview 2026-12-09 (M1) |
 | 6.9 | 2026-12-09 | **Namen en gelijktijdige acties (traject 13, TO 9.14):** namen zonder spaties rondom en zonder onzichtbare of richtingstekens, bezette naam ongeacht hoofdletters, gelijktijdige betalingen kunnen het saldo niet meer onder nul brengen. Twee nieuwe meldingen voor ongeldige tekens. Flows ongewijzigd. | Securityreview 2026-12-09 (M2, L1) |

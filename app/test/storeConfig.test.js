@@ -95,6 +95,10 @@ describe('eas.json — iOS-submit', () => {
     expect(ios().appleTeamId).toBe('J6P3R2FVUJ')
     expect(ios().appleTeamId).toMatch(/^[A-Z0-9]{10}$/)
   })
+  it('verwijst naar het app-record Digipot in App Store Connect', () => {
+    expect(ios().ascAppId).toBe('6846003044')
+    expect(ios().ascAppId).toMatch(/^\d{9,10}$/)
+  })
   it('haalt de App Store Connect API-sleutel alleen uit omgevingsvariabelen', () => {
     expect(ios().ascApiKeyPath).toBe('$ASC_API_KEY_PATH')
     expect(ios().ascApiKeyIssuerId).toBe('$ASC_API_KEY_ISSUER_ID')
