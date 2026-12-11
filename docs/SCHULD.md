@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.27
+**Versie:** 1.28
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -608,7 +608,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 |---|---|
 | **Ernst** | **Hoog** (blokkerend vóór de app buiten de eigen test komt) |
 | **Status** | 🔴 Open |
-| **Omschrijving** | De app bouwt elke deellink op `https://digipotapp.nl` (besluit traject 7). Op 2026-12-05 had het domein nog geen DNS. Een gedeelde link werkt dus pas als het domein aan het Cloudflare Pages-project "digipot" gekoppeld is. (Sinds traject 8 verwijst de app zelf niet meer naar de webversie; alleen genodigden zonder app gebruiken de link.) |
+| **Omschrijving** | De app bouwt elke deellink op `https://digipotapp.nl` (besluit traject 7). Op 2026-12-05 had het domein nog geen DNS. Een gedeelde link werkt dus pas als het domein aan het Cloudflare Pages-project "digipot" gekoppeld is. Stand 2026-12-11: domein is geregistreerd, maar de zone digipotapp.nl staat nog niet in het Cloudflare-account en het Pages-project heeft alleen `digipot.pages.dev`. Ook `/privacy` en `/support` (vereist door de stores en gelinkt vanuit Instellingen) zijn daardoor op digipotapp.nl nog niet bereikbaar. (Sinds traject 8 verwijst de app zelf niet meer naar de webversie; alleen genodigden zonder app gebruiken de link.) |
 | **Richting** | DNS naar Cloudflare, custom domain op Pages, `www` doorverwijzen; daarna testen met een gedeelde link. Later: universal links / App Links (`.well-known`). |
 
 ### I3 — Sentry-sourcemaps en Expo-plugin voor de app nog niet ingericht
@@ -861,6 +861,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.28 | 2026-12-11 | Gecontroleerd bij TO 9.21 (privacyverklaring 2.0): geen nieuwe schuld. I2 bijgewerkt met de Cloudflare-stand. Configuratie vóór livegang staat in STORE.md stap 18 en 20–23. |
 | 1.27 | 2026-12-11 | I14 toegevoegd en afgelost (Sentry DIGIPOT-APP-1, TO 9.20). |
 | 1.26 | 2026-12-11 | Gecontroleerd bij TO 9.19: geen nieuwe schuld. `SENTRY_AUTH_TOKEN` staat nu in EAS. Nog open (configuratie): PostHog-variabelen in EAS production, GitHub-secret `APPLE_TEAM_ID`. Let op: Android-submit gebruikt nog `$GOOGLE_SERVICE_ACCOUNT_KEY_PATH` en faalt op dezelfde manier als die variabele leeg is; oplossen bij de eerste Android-submit. |
 | 1.25 | 2026-12-11 | Gecontroleerd bij TO 9.18 (`ascAppId` in `eas.json`): geen nieuwe schuld, niets afgelost. Open voor de eerste store-build (configuratie, geen schuld): EAS-secret `SENTRY_AUTH_TOKEN` en GitHub-secret `APPLE_TEAM_ID`, zie docs/STORE.md stap 3 en 8. |
