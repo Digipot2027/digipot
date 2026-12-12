@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.20
+**Versie:** 6.21
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -88,7 +88,7 @@ Business logic wordt getest als pure functies. Alle bekende regressiescenario's 
 
 **Aparte testdatabase (traject 13b, TO 9.15):** e2e-tests draaien altijd tegen het Supabase-project *Digipot-test*, nooit tegen productie. Testaccounts en testpotjes komen dus niet meer tussen echte gebruikers terecht, en een testrun kan de live app niet vertragen. Wijst de configuratie per ongeluk naar productie, dan stopt de run direct met een duidelijke melding. In CI draait steeds maar één e2e-run tegelijk.
 
-**Native app (traject 15, TO 9.26):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
+**Native app (traject 15, TO 9.27):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
 
 | Flow | Wat wordt getest |
 |---|---|
@@ -144,7 +144,7 @@ App-naam onder het icoon: **Digipot**. Identificatie in de stores: `nl.digipotap
 | 1 — Aanmaken | ✅ | Naam invoeren (max. 30 tekens, teller), zelfde validatie en meldingen als web. Daarna direct naar het potje. |
 | 2 — Deelnemer | ✅ (6.0) | Volledig scherm (web: modal). Naam kiezen; uniek binnen het potje, max. 30 tekens, max. 20 deelnemers. Na meedoen direct naar Storten. Wie een potje aanmaakt, komt hier ook eerst. |
 | 3 — Storten/Inleggen | ✅ (6.0) | Snelkeuze €5/€10/€20/€50 of ander bedrag (decimaal toetsenbord, max. 2 decimalen, max. €999,99). Bevestiging "✓ €X gestort", na 1,2 s terug naar Overzicht. |
-| 4 — Overzicht | ✅ | Saldo, gemiddelde per actieve deelnemer, deelnemerslijst, live bijgewerkt. Acties (6.0): Vrienden uitnodigen, Storten, Betaling (bottom sheet), Afmelden en Pot sluiten (bottom sheets met dezelfde teksten en waarschuwingen als web, incl. "laatste actieve deelnemer" en "achtergelaten bedrag"). |
+| 4 — Overzicht | ✅ | Saldo, gemiddelde per actieve deelnemer, deelnemerslijst, live bijgewerkt (ook wijzigingen vlak na het openen of tijdens een verbroken verbinding: zodra de live-verbinding (weer) staat, ververst het scherm zich, 6.20). Acties (6.0): Vrienden uitnodigen, Storten, Betaling (bottom sheet), Afmelden en Pot sluiten (bottom sheets met dezelfde teksten en waarschuwingen als web, incl. "laatste actieve deelnemer" en "achtergelaten bedrag"). |
 | 5 — Eindafrekening | ✅ (6.0) | Totalen, per deelnemer verrekening met uitklapbare transacties, vereffening en Tikkie-knop (opent de Tikkie-app, anders tikkie.me). Knop "Nieuw potje starten". |
 | S1 — Instellingen | ✅ (6.1) | Via het tandwiel rechtsboven op Aanmaken, Overzicht en Eindafrekening. Rijen Open potjes, Gesloten potjes, Profiel (met ingestelde naam); onderaan het versienummer. |
 | S2 — Open potjes | ✅ (6.1) | Potjes waaraan je in de app meedoet: naam, aantal deelnemers, aanmaakdatum en "nog te besteden". Tik → potje. Lege staat met knop "Nieuw potje maken". Ververst bij openen en met omlaag trekken. |
@@ -284,7 +284,8 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
-| 6.20 | 2026-12-11 | **Automatische tests voor de app (traject 15, TO 9.26):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Voor VoiceOver- en TalkBack-gebruikers: de naam van een invoerveld (bijv. "Jouw naam") wordt nog maar één keer voorgelezen; voorheen las de app eerst het label en daarna het veld. Opgelost: wie in de app via een link meedeed, zag daarna op het Overzicht € 0,00 in de pot en € 0 per deelnemer, tot hij de lijst ververste. Nu staan de bedragen er direct. Verder geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
+| 6.21 | 2026-12-11 | **Automatische tests voor de app (traject 15, TO 9.27):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Voor VoiceOver- en TalkBack-gebruikers: de naam van een invoerveld (bijv. "Jouw naam") wordt nog maar één keer voorgelezen; voorheen las de app eerst het label en daarna het veld. Opgelost: wie in de app via een link meedeed, zag daarna op het Overzicht € 0,00 in de pot en € 0 per deelnemer, tot hij de lijst ververste. Nu staan de bedragen er direct. Verder geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
+| 6.20 | 2026-12-11 | **Geen gemiste live-updates meer (TO 9.26):** gebeurde er iets in het potje vlak nadat je het opende, of terwijl je verbinding even weg was (bijvoorbeeld een betaling of afmelding van een ander), dan zag je dat pas na verversen. Nu ververst het scherm zich automatisch zodra de live-verbinding (weer) staat. Geldt voor web en app. | Gevonden via de wankele e2e-test PW-12 |
 | 6.19 | 2026-12-11 | **Test voor maximum deelnemers en sluiten bij laatste afmelding (TO 9.25):** nieuwe e2e-test PW-19 borgt dat een potje maximaal 20 deelnemers heeft (afgemelde tellen mee, ook bij gelijktijdig meedoen) en dat het potje sluit zodra de laatste actieve deelnemer zich afmeldt, maar niet eerder. Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: beide database-triggers hadden geen test |
 | 6.18 | 2026-12-11 | **Test voor de opruimjobs (TO 9.24):** nieuwe e2e-test PW-18 borgt dat een open potje na 24 uur automatisch sluit, na 7 dagen met alle gegevens verdwijnt, en dat jongere potjes ongemoeid blijven. Elke verwijderde transactie staat daarna in het controlelog. Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: deze jobs verwijderen data en hadden geen test |
 | 6.17 | 2026-12-11 | **Test voor leesrechten (TO 9.23):** nieuwe e2e-test PW-17 borgt dat je alleen potjes kunt bekijken waaraan je meedoet, ook via de API en via live updates. Met een gedeelde link zie je vóór het meedoen alleen naam, status en deelnemersnamen, geen bedragen. PW-16 toegevoegd aan het testoverzicht (ontbrak). Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: de afscherming van potjes (SCHULD I9) had geen test |

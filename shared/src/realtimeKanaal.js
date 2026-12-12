@@ -24,3 +24,41 @@ export function uniekeKanaalNaam(basis) {
   volgnummer += 1
   return `${basis}-${volgnummer}`
 }
+
+/**
+ * Statushandler voor `kanaal.subscribe(...)`: zet online/offline en laadt de
+ * data opnieuw zodra het kanaal (weer) verbonden is.
+ *
+ * Waarom herladen: de eerste dataload start vóórdat het kanaal is aangesloten.
+ * Een wijziging tussen die load en `SUBSCRIBED` komt dus niet als event binnen
+ * en ontbrak tot de volgende herlaadbeurt (e2e PW-12b/d wankel, dec 2026). Na
+ * een verbroken verbinding (CHANNEL_ERROR / TIMED_OUT / CLOSED) geldt hetzelfde
+ * voor alles wat tijdens de onderbreking gebeurde. Bij elke `SUBSCRIBED` opnieuw
+ * laden dicht beide gaten. Kosten: één extra set queries per verbinding.
+ *
+ * @param {{ herlaad: () => unknown, setOnline: (online: boolean) => void }} opties
+ * @returns {(status: string) => void}
+ */
+export function maakKanaalStatusHandler({ herlaad, setOnline }) {
+  return status => {
+    const verbonden = status === 'SUBSCRIBED'
+    setOnline(verbonden)
+    if (verbonden) herlaad()
+  }
+}
+
+/**
+ * Volgorde van dataloads bewaken: alleen het resultaat van de laatst gestarte
+ * load mag de state zetten. Zonder deze bewaking kan de eerste load (gestart
+ * vóór het abonnement) later binnenkomen dan de herlaadbeurt na `SUBSCRIBED`
+ * en de nieuwere data alsnog overschrijven.
+ *
+ * @returns {{ start: () => number, isLaatste: (nr: number) => boolean }}
+ */
+export function maakLaadVolgorde() {
+  let laatste = 0
+  return {
+    start: () => ++laatste,
+    isLaatste: nr => nr === laatste,
+  }
+}
