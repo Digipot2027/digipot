@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.29
+**Versie:** 6.30
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -284,6 +284,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.30 | 2026-12-12 | **Overbodige testbestanden opgeruimd (TO 9.36):** twee lege bestanden en twee bestanden die alleen al elders geteste regels herhaalden zijn verwijderd. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.29 | 2026-12-12 | **Browsertests controleren de eindafrekening tot op de cent (TO 9.35):** de tests die een potje sluiten keken alleen of de eindafrekening verscheen; nu controleren ze ook de bedragen, wie geld terugkrijgt en wie moet bijbetalen, en de overboeking. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.28 | 2026-12-12 | **Privacyverklaring en Hulp en contact openen veilig (app, TO 9.34):** weigert de telefoon de browser te openen, dan zie je op Instellingen een melding met het adres om zelf in te typen. Hetzelfde voor de knop naar de telefooninstellingen op Profiel. Voorheen gebeurde er niets en kwam er een foutmelding in Sentry. | Sentry-melding build 1.0.0 (2), Apple-beta-review |
 | 6.27 | 2026-12-12 | **Tests controleren nu de echte schermen (TO 9.33):** de automatische tests voor Storten, Overzicht, Eindafrekening, Deelnemer, Profiel en de meldingen testten tot nu een kopie van de code; ze zijn vervangen door tests die de echte schermen openen en bedienen (bijv. de eindafrekening van referentiescenario A tot op de cent). Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |

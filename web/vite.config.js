@@ -17,9 +17,6 @@ export default defineConfig({
     exclude: [
       '**/node_modules/**',
       'e2e/**',
-      // Lege .js-stubs — vervangen door .jsx-equivalenten; bevatten geen tests
-      'src/test/modalDeelnemen.dubbelSubmit.regressie.test.js',
-      'src/test/modalTransactie.dubbelSubmit.regressie.test.js',
     ],
     coverage: {
       provider: 'v8',
