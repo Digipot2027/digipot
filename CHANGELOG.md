@@ -12,7 +12,8 @@ Per app-build: versie, buildnummer, commit waarvan gebouwd is en wat er voor de 
 
 Wijzigingen op `main` na build 3 die de app raken. Bij de volgende build verplaatsen naar een nieuwe kop.
 
-- (nog niets)
+**Opgelost**
+- Een wijziging in de eerste seconden na het openen van een potje (bijvoorbeeld een afmelding op een ander apparaat) werd soms pas na verversen zichtbaar (TO 9.41).
 
 ## 1.0.0 (3) — 2026-12-12
 

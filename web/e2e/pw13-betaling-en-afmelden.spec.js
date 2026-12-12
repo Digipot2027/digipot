@@ -5,6 +5,9 @@
  * test controleert nu het saldo of de afgemeld-status i.p.v. alleen "geen crash".
  * Fase 4 update: identiteitsherkenning via auth.uid() / setAuthInBrowser().
  * PW-13b fix: service client voor afmelden; tweede deelnemer houdt het potje open. PW-13e: Bob zonder gedeelde userId.
+ * PW-13b (TO 9.41): de update kan vallen tussen SUBSCRIBED en het moment dat de server
+ * echt luistert; de app herlaadt daarom ook op het system-bericht 'postgres_changes ok'.
+ * Bewust géén wachttijd in de test: die zou de app-fout verbergen.
  * PW-13d fix: deelnemer.id direct gebruiken i.p.v. device_id lookup.
  * 2026-04-26: undo verwijderd — PW-13a omgezet naar betaling-succes test.
  */

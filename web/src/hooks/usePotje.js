@@ -3,7 +3,7 @@ import { supabase } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
 import { GAST_RPC, naarGastWeergave, isNietGevonden } from '@digipot/shared/gastToegang'
-import { uniekeKanaalNaam, maakKanaalStatusHandler, maakLaadVolgorde } from '@digipot/shared/realtimeKanaal'
+import { uniekeKanaalNaam, maakKanaalStatusHandler, maakDatabaseKlaarHandler, maakLaadVolgorde } from '@digipot/shared/realtimeKanaal'
 import {
   voegDeelnemerToe, werkDeelnemerBij, voegTransactieToe, verwijderTransactie,
 } from '@digipot/shared/realtimeReducers'
@@ -36,6 +36,12 @@ import {
  * de eerste load en het abonnement niet verloren gaan. Een ouder resultaat
  * overschrijft nooit een nieuwer; de eerste toegepaste load beëindigt het
  * laden (maakLaadVolgorde, TO 9.28).
+ *
+ * Databasekoppeling klaar (2026-12-12, e2e PW-13b): SUBSCRIBED komt binnen
+ * vóór de server de databasekoppeling heeft opgezet. Een wijziging in dat
+ * tussenstuk gaf geen event en kon ook de herlaadbeurt bij SUBSCRIBED missen.
+ * Daarom ook opnieuw laden op het system-bericht 'postgres_changes ok'
+ * (maakDatabaseKlaarHandler, TO 9.41).
  *
  * Traject 7 (2026-12-05): reducers verplaatst naar @digipot/shared/realtimeReducers
  * (gedeeld met de native app).
@@ -155,6 +161,9 @@ export function usePotje(potjeId) {
         { event: 'DELETE', schema: 'public', table: 'transacties', filter: `potje_id=eq.${potjeId}` },
         payload => setTransacties(prev => verwijderTransactie(prev, payload.old))
       )
+      // SUBSCRIBED komt vóór de databasekoppeling klaar is: pas het system-bericht
+      // 'postgres_changes ok' garandeert dat er geen events meer gemist worden (PW-13b).
+      .on('system', {}, maakDatabaseKlaarHandler({ herlaad: laadData }))
       .subscribe(maakKanaalStatusHandler({ herlaad: laadData, setOnline }))
 
     function handleOnline()  { setOnline(true)  }

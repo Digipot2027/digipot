@@ -13,7 +13,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
 
-const nep = vi.hoisted(() => ({ vragen: {}, statusCallback: null, kanalen: 0 }))
+const nep = vi.hoisted(() => ({ vragen: {}, statusCallback: null, systeemCallback: null, kanalen: 0 }))
 
 vi.mock('../supabaseClient', () => {
   function uitgesteld() {
@@ -36,7 +36,7 @@ vi.mock('../supabaseClient', () => {
     return b
   }
   const kanaal = {
-    on: () => kanaal,
+    on: (type, _filter, cb) => { if (type === 'system') nep.systeemCallback = cb; return kanaal },
     subscribe: cb => { nep.statusCallback = cb; return kanaal },
   }
   return {
@@ -73,6 +73,7 @@ describe('usePotje — herladen na (her)verbinden', () => {
   beforeEach(() => {
     nep.vragen = {}
     nep.statusCallback = null
+    nep.systeemCallback = null
     nep.kanalen = 0
   })
 
@@ -167,5 +168,33 @@ describe('usePotje — herladen na (her)verbinden', () => {
     await beantwoord(2, [t1, t2])
     await waitFor(() => expect(result.current.transacties).toEqual([t1, t2]))
     expect(result.current.online).toBe(true)
+  })
+
+  it("PW-13b: wijziging na de herlaadbeurt bij SUBSCRIBED komt binnen via het system-bericht 'postgres_changes ok'", async () => {
+    // SUBSCRIBED komt vóór de databasekoppeling klaar is. Een afmelding in dat
+    // tussenstuk geeft geen event én zat nog niet in de herlaadbeurt.
+    const { result } = renderHook(() => usePotje(POTJE_ID))
+    await beantwoord(0, [t1])
+    act(() => nep.statusCallback('SUBSCRIBED'))
+    await beantwoord(1, [t1])
+    expect(result.current.deelnemer.actief).toBe(true)
+
+    expect(nep.systeemCallback).toBeTypeOf('function')
+    act(() => nep.systeemCallback({ extension: 'postgres_changes', status: 'ok', message: 'Subscribed to PostgreSQL' }))
+    expect(nep.vragen.potjes).toHaveLength(3)
+    const afgemeld = [{ ...deelnemers[0], actief: false }]
+    await act(async () => {
+      nep.vragen.potjes[2].resolve({ data: potje, error: null })
+      nep.vragen.deelnemers[2].resolve({ data: afgemeld, error: null })
+      nep.vragen.transacties[2].resolve({ data: [t1], error: null })
+    })
+    await waitFor(() => expect(result.current.deelnemer.actief).toBe(false))
+    expect(result.current.deelnemers).toEqual(afgemeld)
+  })
+
+  it("een system-bericht met status 'error' start geen herlaadbeurt", async () => {
+    renderHook(() => usePotje(POTJE_ID))
+    act(() => nep.systeemCallback({ extension: 'postgres_changes', status: 'error', message: 'Unable to subscribe' }))
+    expect(nep.vragen.potjes).toHaveLength(1)
   })
 })

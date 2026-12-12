@@ -48,6 +48,35 @@ export function maakKanaalStatusHandler({ herlaad, setOnline }) {
 }
 
 /**
+ * Handler voor het `system`-bericht van het kanaal: laadt de data opnieuw zodra
+ * de server meldt dat `postgres_changes` écht luistert.
+ *
+ * Waarom: `SUBSCRIBED` komt al binnen zodra het kanaal is aangesloten, maar de
+ * server zet de databasekoppeling (replicatie) daarna pas op. Een wijziging in
+ * dat tussenstuk (gemeten 1 tot 3 s) komt níet als event binnen, en de
+ * herlaadbeurt bij `SUBSCRIBED` kan hem ook al gemist hebben (e2e PW-13b,
+ * dec 2026). De server stuurt een `system`-bericht met
+ * `{ extension: 'postgres_changes', status: 'ok' }` zodra hij luistert; opnieuw
+ * laden op dát moment dicht het gat. Zie Supabase "Realtime: Postgres Changes
+ * Troubleshooting", stap 6.
+ *
+ * Een `system`-bericht met een andere status (bijv. 'error') laadt niet opnieuw:
+ * dan komen er geen events en blijft de herlaadbeurt bij `SUBSCRIBED` staan.
+ * Het bericht is (nog) niet formeel gedocumenteerd; blijft het weg, dan geldt
+ * het oude gedrag (alleen herladen bij `SUBSCRIBED`).
+ *
+ * Gebruik: `kanaal.on('system', {}, maakDatabaseKlaarHandler({ herlaad }))`.
+ *
+ * @param {{ herlaad: () => unknown }} opties
+ * @returns {(payload: unknown) => void}
+ */
+export function maakDatabaseKlaarHandler({ herlaad }) {
+  return payload => {
+    if (payload?.extension === 'postgres_changes' && payload?.status === 'ok') herlaad()
+  }
+}
+
+/**
  * Volgorde van dataloads bewaken: een resultaat wordt alleen toegepast als er
  * nog geen nieuwer resultaat is toegepast. Zo kan de eerste load (gestart vóór
  * het abonnement) de data van de herlaadbeurt na `SUBSCRIBED` niet meer

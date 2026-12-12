@@ -4,7 +4,7 @@ import { supabase, sessieKlaar } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
 import { GAST_RPC, naarGastWeergave, isNietGevonden } from '@digipot/shared/gastToegang'
-import { uniekeKanaalNaam, maakKanaalStatusHandler, maakLaadVolgorde } from '@digipot/shared/realtimeKanaal'
+import { uniekeKanaalNaam, maakKanaalStatusHandler, maakDatabaseKlaarHandler, maakLaadVolgorde } from '@digipot/shared/realtimeKanaal'
 import {
   voegDeelnemerToe, werkDeelnemerBij, voegTransactieToe, verwijderTransactie,
 } from '@digipot/shared/realtimeReducers'
@@ -151,6 +151,9 @@ export function usePotje(potjeId) {
           payload => setTransacties(prev => verwijderTransactie(prev, payload.old)))
         // Bij elke SUBSCRIBED opnieuw laden: vangt wijzigingen tussen de eerste
         // load en het abonnement, en tijdens een verbroken verbinding.
+        // SUBSCRIBED komt vóór de databasekoppeling klaar is: pas het system-bericht
+        // 'postgres_changes ok' garandeert dat er geen events meer gemist worden (PW-13b).
+        .on('system', {}, maakDatabaseKlaarHandler({ herlaad: laadData }))
         .subscribe(maakKanaalStatusHandler({ herlaad: laadData, setOnline }))
     })
 

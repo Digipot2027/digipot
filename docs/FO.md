@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.34
+**Versie:** 6.35
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -147,7 +147,7 @@ App-naam onder het icoon: **Digipot**. Identificatie in de stores: `nl.digipotap
 | 1 — Aanmaken | ✅ | Naam invoeren (max. 30 tekens, teller), zelfde validatie en meldingen als web. Daarna direct naar het potje. |
 | 2 — Deelnemer | ✅ (6.0) | Volledig scherm (web: modal). Naam kiezen; uniek binnen het potje, max. 30 tekens, max. 20 deelnemers. Na meedoen direct naar Storten. Wie een potje aanmaakt, komt hier ook eerst. |
 | 3 — Storten/Inleggen | ✅ (6.0) | Snelkeuze €5/€10/€20/€50 of ander bedrag (decimaal toetsenbord, max. 2 decimalen, max. €999,99). Bevestiging "✓ €X gestort", na 1,2 s terug naar Overzicht. |
-| 4 — Overzicht | ✅ | Saldo, gemiddelde per actieve deelnemer, deelnemerslijst, live bijgewerkt (ook wijzigingen vlak na het openen of tijdens een verbroken verbinding: zodra de live-verbinding (weer) staat, ververst het scherm zich, 6.20). Acties (6.0): Vrienden uitnodigen, Storten, Betaling (bottom sheet), Afmelden en Pot sluiten (bottom sheets met dezelfde teksten en waarschuwingen als web, incl. "laatste actieve deelnemer" en "achtergelaten bedrag"). |
+| 4 — Overzicht | ✅ | Saldo, gemiddelde per actieve deelnemer, deelnemerslijst, live bijgewerkt (ook wijzigingen vlak na het openen of tijdens een verbroken verbinding: zodra de live-verbinding (weer) staat, ververst het scherm zich, 6.20; en nog een keer zodra de server bevestigt dat hij wijzigingen doorgeeft, 6.35). Acties (6.0): Vrienden uitnodigen, Storten, Betaling (bottom sheet), Afmelden en Pot sluiten (bottom sheets met dezelfde teksten en waarschuwingen als web, incl. "laatste actieve deelnemer" en "achtergelaten bedrag"). |
 | 5 — Eindafrekening | ✅ (6.0) | Totalen, per deelnemer verrekening met uitklapbare transacties, vereffening en Tikkie-knop (opent de Tikkie-app, anders tikkie.me). Knop "Nieuw potje starten". |
 | S1 — Instellingen | ✅ (6.1) | Via het tandwiel rechtsboven op Aanmaken, Overzicht en Eindafrekening. Rijen Open potjes, Gesloten potjes, Profiel (met ingestelde naam); onderaan het versienummer. |
 | S2 — Open potjes | ✅ (6.1) | Potjes waaraan je in de app meedoet: naam, aantal deelnemers, aanmaakdatum en "nog te besteden". Tik → potje. Lege staat met knop "Nieuw potje maken". Ververst bij openen en met omlaag trekken. |
@@ -287,6 +287,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.35 | 2026-12-12 | **Geen gemiste live-update meer vlak na het openen (TO 9.41):** gebeurde er iets in het potje in de eerste seconden nadat je het opende (bijvoorbeeld: je werd op een ander apparaat afgemeld), dan kon het scherm dat missen tot je ververste. Nu ververst het scherm zich ook op het moment dat de server bevestigt dat live-updates echt doorkomen. Geldt voor web en app. | E2e-test PW-13b faalde op `main` |
 | 6.34 | 2026-12-12 | **Per app-versie vastgelegd wat erin zit (TO 9.40):** voor elke versie van de app die naar testers of de App Store gaat, staat nu in de repo welke verbeteringen en oplossingen erin zitten (`CHANGELOG.md`), met een vaste controlelijst om een nieuwe versie te maken. Belangrijke keuzes, zoals dat de website een afgeslankte versie voor gasten wordt en dat iedereen met de link mag meedoen en sluiten, staan met hun reden in een besluitenlog (`docs/adr/`). Geen wijziging voor de gebruiker. | Overdraagbaarheid en terugvindbaarheid van besluiten |
 | 6.33 | 2026-12-12 | **Afspraken over beheer vastgelegd (TO 9.39):** elke wijziging aan Digipot gaat nu verplicht via een controle met alle automatische tests; niemand kan die overslaan. Openstaand werk staat in een overzicht in GitHub. Geen wijziging voor de gebruiker. | Beheer gestructureerder |
 | 6.32 | 2026-12-12 | **Groene knoppen en bedragen beter leesbaar (TO 9.38):** de groene kleur op de website is iets donkerder. Witte tekst op groene knoppen (zoals Storten en Meedoen) en groene bedragen waren te licht voor slechtzienden (contrast 3,3 in plaats van minimaal 4,5). Ook lichtgrijze teksten ("Beheer", € 0 bij uitgegeven, de nog niet actieve stortknop) zijn donkerder, net als de rode waarschuwing bij Pot sluiten en het rode totaal in het detailscherm van een deelnemer. Voor schermlezers komt de naam van een deelnemersrij, de uitnodigknop en de Tikkie-knop nu overeen met de zichtbare tekst, zodat spraakbediening ("klik op Vrienden uitnodigen") werkt. De website wordt nu bij elke wijziging automatisch op toegankelijkheid gecontroleerd. | Teststrategie stap 4; gevonden door de nieuwe controle |
