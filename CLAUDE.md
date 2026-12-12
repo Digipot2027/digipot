@@ -58,20 +58,23 @@ git push -u origin beschrijvende-naam
 
 # 4. Pull Request aanmaken op GitHub
 # → CI draait automatisch (unit tests + e2e)
-# → Als alles groen: vink "Merge without waiting for requirements" aan
-# → Klik "Merge pull request"
+# → Pas als beide checks groen zijn kan "Merge pull request"
+# → Rood of flaky? Job opnieuw draaien of fixen, niet omzeilen
 
 # 5. Lokaal bijwerken na merge
 git checkout main
 git pull
 ```
 
-**Branch protection op `main`:**
-- Direct pushen naar `main` is geblokkeerd
-- Unit tests (Vitest) zijn verplicht voor merge
-- E2e tests (Chromium) zijn verplicht voor merge
-- Als eigenaar kun je mergen via "Merge without waiting for requirements (bypass rules)"
+**Branch protection op `main`** (ruleset `main-protection`, sinds 2026-12-12 zonder bypass, TO §19):
+- Elke wijziging via een Pull Request (0 verplichte reviews: er is één beheerder)
+- Checks `Unit tests` en `E2e tests (Chromium)` moeten groen zijn voor merge
+- Geen force push en branch `main` niet te verwijderen
+- **Niemand kan de regels omzeilen, ook de eigenaar niet en Claude niet.** Noodgeval: ruleset tijdelijk op *Disabled* (Settings → Rules → Rulesets) en daarna direct terug op *Active*; vastleggen in de PR waarom
+- App e2e (Maestro) is nog niet verplicht (draait alleen bij app-wijzigingen; zie issue #138)
 - Deploy naar Cloudflare Pages gebeurt automatisch na merge op `main`
+
+**Backlog:** open werk staat als GitHub Issue (labels o.a. `app`, `test`, `infra`, `toegankelijkheid`, `geparkeerd`, `wacht op besluit`) op het Project-bord "Digipot beheer". Nieuw werk eerst als issue; een PR verwijst naar het issue (`Closes #nr`). De repo is publiek: geen persoonsgegevens, cijfers uit productie of geheimen in issues.
 
 **Branch-naamgeving:** elke feature branch krijgt een unieke naam per traject. Gebruik het patroon `feat/traject-N-korte-omschrijving`, bijvoorbeeld:
 - `feat/traject-3-storten-ux-redesign`
