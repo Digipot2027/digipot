@@ -2,7 +2,8 @@
  * Regressietests — medium bevindingen (2026-04-16)
  *
  * BUG-3: ModalAfmelden had geen foutafhandeling — catch-blok ontbrak.
- * SEC-3: handleUndo saldocheck was kwetsbaar voor floating point residuen.
+ * SEC-3: (handleUndo saldocheck) vervallen: undo bestaat sinds 2026-04 niet meer,
+ *        tests verwijderd op 2026-12-12.
  * SEC-4: STANDAARD_VALUTA was hardcoded als 'EUR' op meerdere plekken.
  * WCAG-2: aria-controls ontbrak op detail-toggles in PaginaEindafrekening.
  *
@@ -47,56 +48,6 @@ describe('BUG-3 — ModalAfmelden foutafhandeling', () => {
   it('MA-03: onBevestig gooit rejected Promise → fout gevangen', async () => {
     const fout = await handleBevestigMetFoutafhandeling(() => Promise.reject(new Error('network')))
     expect(fout).toBe('Er is iets misgegaan. Probeer het opnieuw.')
-  })
-})
-
-// ── SEC-3: handleUndo saldocheck floating point ───────────────────────────────
-//
-// Floating point residuen bij Supabase NUMERIC-kolommen kunnen leiden tot
-// onterechte blokkades. Na de fix worden beide zijden afgerond vóór vergelijking.
-
-function rond(waarde) {
-  const afgerond = Math.round(waarde * 100) / 100
-  return afgerond === 0 ? 0 : afgerond
-}
-
-function isUndoBlokkeerd(huidigSaldo, transactieBedrag) {
-  // Na fix: rond() beide zijden
-  return rond(huidigSaldo) < rond(Number(transactieBedrag))
-}
-
-describe('SEC-3 — handleUndo saldocheck floating point', () => {
-  it('FP-01: exact gelijk saldo en bedrag → niet geblokkeerd (0.10 === 0.10)', () => {
-    expect(isUndoBlokkeerd(0.10, '0.10')).toBe(false)
-  })
-
-  it('FP-02: floating point residu saldo 10.00000000001, bedrag 10 → niet geblokkeerd', () => {
-    // Vóór fix: 10.00000000001 < 10 is false, maar de reëele waarden zijn gelijk.
-    // Na fix: rond(10.00000000001) = 10, rond(10) = 10 → 10 < 10 is false → niet geblokkeerd
-    expect(isUndoBlokkeerd(10.00000000001, '10')).toBe(false)
-  })
-
-  it('FP-03: floating point residu saldo 9.999999999, bedrag 10 → geblokkeerd', () => {
-    // rond(9.999999999) = 10, rond(10) = 10 → 10 < 10 is false → NIET geblokkeerd
-    // Dit is correct: het afgeronde saldo is gelijk aan het bedrag
-    expect(isUndoBlokkeerd(9.999999999, '10')).toBe(false)
-  })
-
-  it('FP-04: saldo duidelijk te laag → geblokkeerd', () => {
-    expect(isUndoBlokkeerd(9.99, '10')).toBe(true)
-  })
-
-  it('FP-05: saldo ruim voldoende → niet geblokkeerd', () => {
-    expect(isUndoBlokkeerd(20, '10')).toBe(false)
-  })
-
-  it('FP-06: saldo 0, bedrag 0.01 → geblokkeerd', () => {
-    expect(isUndoBlokkeerd(0, '0.01')).toBe(true)
-  })
-
-  it('FP-07: string bedrag met komma (Supabase NUMERIC output) → correct geparseerd', () => {
-    // Number('10.00') = 10, rond(10) = 10 → niet geblokkeerd bij saldo 10
-    expect(isUndoBlokkeerd(10, '10.00')).toBe(false)
   })
 })
 
