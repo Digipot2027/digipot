@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.24
+**Versie:** 6.29
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -88,12 +88,14 @@ Business logic wordt getest als pure functies. Alle bekende regressiescenario's 
 
 **Aparte testdatabase (traject 13b, TO 9.15):** e2e-tests draaien altijd tegen het Supabase-project *Digipot-test*, nooit tegen productie. Testaccounts en testpotjes komen dus niet meer tussen echte gebruikers terecht, en een testrun kan de live app niet vertragen. Wijst de configuratie per ongeluk naar productie, dan stopt de run direct met een duidelijke melding. In CI draait steeds maar één e2e-run tegelijk.
 
-**Native app (traject 15, TO 9.29):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
+**Native app (traject 15, TO 9.29):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Vier routes (03 en 04 sinds FO 6.29):
 
 | Flow | Wat wordt getest |
 |---|---|
 | 01 Aanmaken, meedoen en storten | App openen, potje aanmaken, meedoen met een naam, € 10 storten, nieuw saldo en eigen naam op het Overzicht |
 | 02 Meedoen via link en live-updates | Meedoen via een deellink aan het potje van een ander, een storting van de ander verschijnt live op het Overzicht, en als de ander het potje sluit terwijl jij op Storten staat, ga je vanzelf naar de Eindafrekening (regressie Sentry DIGIPOT-APP-1) |
+| 03 Betalen en afmelden | Met een tweede deelnemer in het potje: storten, een te hoge betaling wordt geweigerd met het beschikbare bedrag, een betaling van € 12 werkt het saldo en je eigen rij bij, afmelden toont "afgemeld" en blokkeert nieuwe transacties; het potje blijft open |
+| 04 Sluiten en eindafrekening | Eigen potje: storten, betalen, zelf sluiten; de Eindafrekening verschijnt direct met "Alles vereffend" |
 
 De tests draaien tegen de testdatabase, nooit tegen productie. Testfouten gaan niet naar Sentry en testgebruik niet naar PostHog. De test draait bij elke wijziging aan de app, maar blokkeert een merge nog niet; dat gebeurt pas als hij een tijd stabiel is. Nog niet automatisch getest: Betaling, Afmelden, Sluiten vanuit de app zelf, de inhoud van de Eindafrekening, de instellingenschermen en Android.
 
@@ -284,6 +286,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.29 | 2026-12-12 | **App-tests voor betalen, afmelden en sluiten (TO 9.35):** de automatische iPhone-test controleert nu ook dat een te hoge betaling wordt geweigerd met het beschikbare bedrag, dat een betaling het saldo bijwerkt, dat je na afmelden geen transacties meer kunt doen, en dat sluiten direct de eindafrekening toont. Geen wijziging voor de gebruiker. | Teststrategie stap 3 |
 | 6.24 | 2026-12-12 | **Testdekking wordt bewaakt (TO 9.30):** de automatische controle bij elke wijziging faalt nu als de gedeelde reken- en regelcode niet volledig getest is, of als de testdekking van website of app daalt. Geen wijziging voor de gebruiker. | Teststrategie stap 2 |
 | 6.23 | 2026-12-12 | **Automatische tests voor de app (traject 15, TO 9.29):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Voor VoiceOver- en TalkBack-gebruikers: de naam van een invoerveld (bijv. "Jouw naam") wordt nog maar één keer voorgelezen; voorheen las de app eerst het label en daarna het veld. Opgelost: wie in de app via een link meedeed, zag daarna op het Overzicht € 0,00 in de pot en € 0 per deelnemer, tot hij de lijst ververste. Nu staan de bedragen er direct. Verder geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
 | 6.22 | 2026-12-12 | **Juiste melding bij storten of betalen in een gesloten potje (TO 9.28):** op de website kreeg je bij een storting of betaling in een potje dat net gesloten was de melding dat je sessie niet herkend werd. Nu zie je "Dit potje is gesloten.", zoals in de app en zoals beschreven bij de meldingen. Daarnaast zijn de tests voor meedoen, storten, betalen, sluiten en afmelden vervangen door tests op de echte code. | Teststrategie stap 1: de nieuwe hooktest vond de afwijking |
