@@ -10,8 +10,7 @@ import { logFout } from '../utils/logFout'
  *
  * Verschil met web: "mijn" potjes worden bepaald via deelnemers.user_id =
  * auth.uid() — dezelfde sleutel waarmee RLS en het Overzicht de eigen
- * deelnemer herkennen. Web zoekt (nog) op device_id en profielnaam; zoeken op
- * naam vindt ook potjes van naamgenoten (SCHULD I7).
+ * deelnemer herkennen. Web doet hetzelfde sinds TO 9.31 (SCHULD I7).
  *
  * Laadt opnieuw zodra het scherm in beeld komt (useFocusEffect) en via
  * pull-to-refresh; geen realtime nodig voor een lijstoverzicht.

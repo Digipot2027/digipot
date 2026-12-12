@@ -1,6 +1,8 @@
 /**
  * e2e/pw8-potjeslijsten-en-routing.spec.js — PW-8: Potjeslijsten, lege staat, 404
- * Fase 4 update: setAuthInBrowser + profielnaam voor useMijnPotjes.
+ * Fase 4 update: setAuthInBrowser voor useMijnPotjes.
+ * TO 9.31: PW-8c zet bewust géén profielnaam — de lijst moet uit de sessie
+ * (user_id) komen. Tot 9.31 maskeerde de profielnaam dat web zonder naam niets vond.
  * PW-8c fix: unieke UUID in pottitel om strict mode conflict te vermijden.
  */
 
@@ -47,7 +49,8 @@ test.describe('PW-8: Potjeslijsten en routing', () => {
 
     await page.goto('/')
     await setAuthInBrowser(page, result.session)
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), ['digipot_profiel_naam', naam])
+    // Geen profielnaam: alleen de sessie bepaalt welke potjes van mij zijn (SCHULD I7).
+    await page.evaluate(() => localStorage.removeItem('digipot_profiel_naam'))
 
     await page.goto('/instellingen/open')
     await page.waitForLoadState('networkidle')

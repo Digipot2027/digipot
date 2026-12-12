@@ -2,36 +2,26 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
-import { berekenSaldi } from '@digipot/shared/berekenSaldi'
-import { berekenEindafrekening } from '@digipot/shared/berekenEindafrekening'
-import { useDeviceId } from './useDeviceId'
-import { PROFIEL_NAAM_KEY } from '@digipot/shared/constants'
-import { getItem } from '../utils/storage'
+import { verrijkMijnPotjes } from '@digipot/shared/mijnPotjes'
 
 /**
- * useMijnPotjes — laadt alle open of gesloten potjes voor dit device/profiel.
+ * useMijnPotjes (web) — potjes waaraan deze gebruiker deelneemt, voor de
+ * schermen Open potjes (S2) en Gesloten potjes (S3).
  *
- * Fix (2026-04-16 / storage-abstractie):
- *   - localStorage.getItem(PROFIEL_NAAM_KEY) vervangen door getItem() uit storage.js.
- *     Consistent met de rest van de codebase; foutafhandeling (QuotaExceededError)
- *     zit nu in de abstractielaag i.p.v. direct in de hook.
+ * "Mijn" potjes = potjes met een deelnemer waarvan user_id = auth.uid(): de
+ * anonieme sessie van deze browser. Dat is dezelfde sleutel waarmee RLS en het
+ * Overzicht de eigen deelnemer herkennen, en hetzelfde als de app (TO 9.31).
  *
- * Fix (2026-04-20 / N4 / case-insensitieve naam-matching):
- *   - De deelnemers-query op profielnaam gebruikte .eq('naam', profielNaam), wat
- *     case-sensitief is in PostgreSQL. Iemand met profielnaam "jan" vond geen
- *     deelnemer genaamd "Jan". Fix: .ilike('naam', profielNaam) voor exacte
- *     case-insensitieve match. PostgREST escapet de waarde automatisch zodat
- *     SQL-wildcards in namen geen probleem vormen.
- *     De downstream mijnDeelnemer-zoeklogica gebruikte al .toLowerCase() en
- *     is daarmee consistent.
+ * Tot TO 9.31 zocht web op device_id (sinds D21 altijd leeg) en op profielnaam.
+ * Gevolg: zonder profielnaam bleef de lijst leeg, en "mijn verrekening" kon bij
+ * een naamgenoot horen (SCHULD I7). De profielnaam speelt hier geen rol meer.
  *
- * Fix (2026-04-20 / A8 / query timeouts):
- *   - metTimeout() toegevoegd op alle Supabase-queries. Bij netwerkproblemen
- *     hing Promise.all() onbeperkt waardoor de UI in laad-staat bleef.
+ * Verrijking (aantal deelnemers, potsaldo, mijn verrekening) via de gedeelde
+ * `verrijkMijnPotjes`, zodat web en app hetzelfde rekenen.
+ *
+ * @param {'open'|'gesloten'} status
  */
 export function useMijnPotjes(status) {
-  const deviceId = useDeviceId()
-
   const [potjes, setPotjes] = useState([])
   const [laden, setLaden] = useState(true)
   const [fout, setFout] = useState('')
@@ -47,51 +37,27 @@ export function useMijnPotjes(status) {
 
   // ── Datalaad ─────────────────────────────────────────────────────────────────
   useEffect(() => {
-    // storage-abstractie fix: getItem() i.p.v. localStorage.getItem()
-    const profielNaam = getItem(PROFIEL_NAAM_KEY)?.trim() || null
-    const profielNaamLower = profielNaam?.toLowerCase() ?? null
+    let actief = true
+
+    function zetLeeg() {
+      potjeIdsRef.current = []
+      if (actief) setPotjes([])
+    }
 
     async function laadPotjes() {
       try {
-        if (!deviceId && !profielNaam) {
-          setPotjes([])
-          potjeIdsRef.current = []
-          setLaden(false)
-          return
-        }
+        const { data: { user } = {} } = await supabase.auth.getUser()
+        const userId = user?.id
+        if (!userId) { zetLeeg(); return }
 
-        const deelnemerSets = await Promise.all([
-          deviceId
-            ? metTimeout(supabase
-                .from('deelnemers')
-                .select('potje_id, naam, id, device_id')
-                .eq('device_id', deviceId))
-            : Promise.resolve({ data: [], error: null }),
-          profielNaam
-            ? metTimeout(supabase
-                .from('deelnemers')
-                .select('potje_id, naam, id, device_id')
-                .ilike('naam', profielNaam))
-            : Promise.resolve({ data: [], error: null }),
-        ])
+        const { data: mijn, error: mError } = await metTimeout(supabase
+          .from('deelnemers')
+          .select('id, potje_id')
+          .eq('user_id', userId))
+        if (mError) throw mError
 
-        for (const { error } of deelnemerSets) {
-          if (error) throw error
-        }
-
-        const alleDeelnemers = [
-          ...(deelnemerSets[0].data ?? []),
-          ...(deelnemerSets[1].data ?? []),
-        ]
-
-        if (alleDeelnemers.length === 0) {
-          setPotjes([])
-          potjeIdsRef.current = []
-          setLaden(false)
-          return
-        }
-
-        const potjeIds = [...new Set(alleDeelnemers.map(d => d.potje_id))]
+        const potjeIds = [...new Set((mijn ?? []).map(d => d.potje_id))]
+        if (potjeIds.length === 0) { zetLeeg(); return }
         potjeIdsRef.current = potjeIds
 
         const orderKolom = status === 'open' ? 'aangemaakt_op' : 'gesloten_op'
@@ -101,16 +67,10 @@ export function useMijnPotjes(status) {
           .in('id', potjeIds)
           .eq('status', status)
           .order(orderKolom, { ascending: false }))
-
         if (pError) throw pError
-        if (!gevondenPotjes || gevondenPotjes.length === 0) {
-          setPotjes([])
-          setLaden(false)
-          return
-        }
+        if (!gevondenPotjes?.length) { if (actief) setPotjes([]); return }
 
         const gevondenIds = gevondenPotjes.map(p => p.id)
-
         const [
           { data: deelnemers, error: dError },
           { data: transacties, error: tError },
@@ -118,62 +78,36 @@ export function useMijnPotjes(status) {
           metTimeout(supabase.from('deelnemers').select('*').in('potje_id', gevondenIds)),
           metTimeout(supabase.from('transacties').select('*').in('potje_id', gevondenIds)),
         ])
-
         if (dError) throw dError
         if (tError) throw tError
 
-        const verrijkt = gevondenPotjes.map(potje => {
-          const potjeDeelnemers = (deelnemers ?? []).filter(d => d.potje_id === potje.id)
-          const potjeTransacties = (transacties ?? []).filter(t => t.potje_id === potje.id)
-
-          if (status === 'open') {
-            const saldi = berekenSaldi(potjeDeelnemers, potjeTransacties)
-            return {
-              ...potje,
-              aantalDeelnemers: potjeDeelnemers.length,
-              potSaldo: saldi.potSaldo,
-            }
-          } else {
-            const saldi = berekenEindafrekening(potjeDeelnemers, potjeTransacties, potje.gesloten_op)
-            const mijnDeelnemer = potjeDeelnemers.find(d =>
-              d.device_id === deviceId ||
-              (profielNaamLower && d.naam.toLowerCase() === profielNaamLower)
-            )
-            const mijnVerrekening = mijnDeelnemer
-              ? saldi.deelnemersSaldi.find(s => s.id === mijnDeelnemer.id)?.verrekening ?? null
-              : null
-            return { ...potje, mijnVerrekening }
-          }
-        })
-
-        setPotjes(verrijkt)
+        if (actief) {
+          setPotjes(verrijkMijnPotjes(gevondenPotjes, deelnemers, transacties, status, d => d.user_id === userId))
+        }
       } catch (e) {
-        setFout(logFout(e, { component: 'useMijnPotjes', actie: 'laadPotjes' }))
+        if (actief) setFout(logFout(e, { component: 'useMijnPotjes', actie: 'laadPotjes' }))
       } finally {
-        setLaden(false)
+        if (actief) setLaden(false)
       }
     }
 
     laadPotjes()
-  }, [status, teller, deviceId])
+    return () => { actief = false }
+  }, [status, teller])
 
   // ── Realtime abonnement ───────────────────────────────────────────────────────
+  // RLS laat alleen wijzigingen door van potjes waarin je deelnemer bent; het
+  // filter op potjeIdsRef beperkt herladen tot de potjes in deze lijst.
   useEffect(() => {
-    if (!deviceId) return
-
     const kanaal = supabase
-      .channel(`mijn-potjes-${status}-${deviceId}`)
-
+      .channel(`mijn-potjes-${status}`)
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'potjes' },
         payload => {
-          if (potjeIdsRef.current.includes(payload.new?.id)) {
-            herlaad()
-          }
+          if (potjeIdsRef.current.includes(payload.new?.id)) herlaad()
         }
       )
-
       .on(
         'postgres_changes',
         { event: 'DELETE', schema: 'public', table: 'potjes' },
@@ -185,23 +119,17 @@ export function useMijnPotjes(status) {
           }
         }
       )
-
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'deelnemers' },
         payload => {
-          if (potjeIdsRef.current.includes(payload.new?.potje_id)) {
-            herlaad()
-          }
+          if (potjeIdsRef.current.includes(payload.new?.potje_id)) herlaad()
         }
       )
-
       .subscribe()
 
-    return () => {
-      supabase.removeChannel(kanaal)
-    }
-  }, [status, deviceId, herlaad])
+    return () => { supabase.removeChannel(kanaal) }
+  }, [status, herlaad])
 
   return { potjes, laden, fout, herlaad }
 }

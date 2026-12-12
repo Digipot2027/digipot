@@ -1,7 +1,7 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.29
-**Datum:** 2026-12-11
+**Versie:** 1.31
+**Datum:** 2026-12-12
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
 
@@ -652,10 +652,10 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | 🔴 Open |
+| **Status** | ✅ Afgelost (2026-12-12, TO 9.31) |
 | **Omschrijving** | `web/src/hooks/useMijnPotjes.js` zoekt deelnemers op `device_id` én met `ilike('naam', profielnaam)`. Sinds D21 wordt `device_id` niet meer gevuld, dus in de praktijk alleen op naam — over álle potjes. Wie als profielnaam "Jan" instelt, ziet de open en gesloten potjes van elke Jan, inclusief namen en bedragen. Er lekt niets wat via de open SELECT (E7) niet al op te vragen is, maar het is verwarrend en voelt als een datalek. |
 | **Misbruik** | Profielnaam van iemand anders instellen → zijn potjes en verrekeningen in je eigen lijst. |
-| **Richting** | Zoeken op `user_id = auth.uid()`, zoals de app sinds traject 9 (`@digipot/shared/mijnPotjes` is al gedeeld). Meenemen in traject 11 (web afslanken), of eerder als losse fix. |
+| **Oplossing** | `web/src/hooks/useMijnPotjes.js` zoekt op `user_id = auth.uid()` en verrijkt via `@digipot/shared/mijnPotjes`, zoals de app. Profielnaam en device-ID spelen geen rol meer; `useDeviceId` (web) verwijderd. Borging: `web/src/test/useMijnPotjes.test.jsx` (MP-02, MP-05) en PW-8c zonder profielnaam. Ook opgelost: zonder profielnaam bleef de lijst leeg. |
 
 ### I8 — `transacties_log` had geen bewaartermijn
 
@@ -861,6 +861,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.31 | 2026-12-12 | I7 afgelost: web Open/Gesloten potjes zoeken op `user_id` (TO 9.31). 1.30 gereserveerd voor PR 112 (Maestro). |
 | 1.29 | 2026-12-11 | Gecontroleerd bij TO 9.22 (eindafrekening laatste afmelder): geen nieuwe schuld, de bug is opgelost met test. J5-status rechtgezet: Edge Functions waren al verwijderd. Bekend, geen schuld: `trg_sluit_potje_bij_laatste_afmelding` staat niet in `supabase/migrations/` (definitie alleen in de database). |
 | 1.28 | 2026-12-11 | Gecontroleerd bij TO 9.21 (privacyverklaring 2.0): geen nieuwe schuld. I2 bijgewerkt met de Cloudflare-stand. Configuratie vóór livegang staat in STORE.md stap 18 en 20–23. |
 | 1.27 | 2026-12-11 | I14 toegevoegd en afgelost (Sentry DIGIPOT-APP-1, TO 9.20). |

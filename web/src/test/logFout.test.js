@@ -65,3 +65,21 @@ describe('logFout', () => {
     }))
   })
 })
+
+// LF-2 (verplaatst uit filterLogica.regressie.test.js, TO 9.31): ModalTransactie
+// en PaginaStorten tonen bij SALDO_TE_LAAG een eigen melding en rekenen op null.
+describe('logFout — LF-2: returnwaarde bij SALDO_TE_LAAG', () => {
+  it('geeft null terug bij SALDO_TE_LAAG met bedrag-suffix', () => {
+    expect(logFout(new Error('SALDO_TE_LAAG:25.00'), { component: 'Test', actie: 'betaling' })).toBeNull()
+  })
+
+  it('geeft null terug bij SALDO_TE_LAAG zonder bedrag-suffix', () => {
+    expect(logFout(new Error('SALDO_TE_LAAG'), { component: 'Test', actie: 'betaling' })).toBeNull()
+  })
+
+  it('geeft bij andere fouten een niet-lege tekst terug', () => {
+    const bericht = logFout(new Error('fetch mislukt'), { component: 'Test', actie: 'laden' })
+    expect(typeof bericht).toBe('string')
+    expect(bericht.length).toBeGreaterThan(0)
+  })
+})
