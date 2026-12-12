@@ -24,13 +24,16 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey)
  * Supabase slaat de JWT op in localStorage en vernieuwt deze automatisch.
  * Niet-fataal bij netwerk- of configuratiefouten.
  *
+ * Geëxporteerd (TO 9.33) zodat de test de échte functie draait i.p.v. een kopie.
+ *
+ * @param {object} [auth=supabase.auth] - Supabase auth-client (injecteerbaar voor tests)
  * @returns {Promise<void>}
  */
-async function bootstrapAnonAuth() {
+export async function bootstrapAnonAuth(auth = supabase.auth) {
   try {
-    const { data: { session } } = await supabase.auth.getSession()
+    const { data: { session } } = await auth.getSession()
     if (!session) {
-      const { error } = await supabase.auth.signInAnonymously()
+      const { error } = await auth.signInAnonymously()
       if (error) {
         console.error('[supabaseClient] bootstrapAnonAuth mislukt:', error.message)
       }

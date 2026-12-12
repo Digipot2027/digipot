@@ -110,10 +110,10 @@ Current test coverage (`shared/test/` voor berekenSaldi, formatBedrag, vertaalFo
 - `logFout.test.js` — error logging and Sentry routing (unit)
 - `vertaalFout.test.js` — error code translation (unit)
 - `deelLink.test.js` — all 6 share/clipboard code paths: native share (success, AbortError, fallback), clipboard API, execCommand fallback, both failing
-- `paginaStorten.regressie.test.js` — bedrag priority logic (snelkeuze vs vrije invoer), bedragGeldig boundary conditions, handleStorten validation paths
-- `filterLogica.regressie.test.js` — filter array construction (no id/name, device only, name only, both), potje-ID deduplication, mijnDeelnemer matching, mijnVerrekening null handling, logFout null contract for SALDO_TE_LAAG
+- `paginaStorten.test.jsx`, `paginaEindafrekening.test.jsx`, `paginaOverzichtProfiel.test.jsx`, `modals.test.jsx`, `componenten.test.jsx`, `usePotje.test.jsx` — echte render-/hooktests (TO 9.33)
+- `useMijnPotjes.test.jsx` — echte hook (renderHook + nep-Supabase): Open/Gesloten potjes op `user_id`, verrijking, foutpaden, realtime (TO 9.31)
 
-Not yet covered: modal components (ModalDeelnemen, ModalTransactie, ModalAfmelden, ModalSluiten), page components with Supabase dependency.
+Not yet covered by unit tests: `ModalSluiten`, `DeelKnop`, `PaginaPotje`, lijst-/instellingenpagina's (gemotiveerd in TO §18; via e2e). **Geen kopie-tests:** test altijd de echte module; logica die alleen via een kopie te testen is, eerst naar een geëxporteerde functie verplaatsen.
 
 ## Architecture
 
@@ -154,13 +154,13 @@ Supabase anonymous auth: elk apparaat krijgt een anonieme sessie (`bootstrapAnon
 
 | Key | Inhoud | Beheerd door |
 |---|---|---|
-| `digipot_device_id` | UUID, uniek per device | `PaginaPotje` bij eerste bezoek |
+| `digipot_device_id` | UUID (legacy; web leest/schrijft hem niet meer sinds TO 9.31, app nog via `haalDeviceId`) | — |
 | `digipot_profiel_naam` | Naam uit Profielscherm (optioneel) | `PaginaProfiel` (S4) |
 | `digipot_tekstgrootte` | `normaal` / `groot` / `extra-groot` | `PaginaProfiel` (S4) |
 
 ### Deelneemflow bij nieuw potje bezoek
 
-Als `deelnemer` null is (device_id niet bekend in dit potje):
+Als `deelnemer` null is (geen deelnemer met `user_id = auth.uid()` in dit potje):
 1. **`digipot_profiel_naam` aanwezig** → naam alvast ingevuld in Deelneemscherm, gebruiker bevestigt met één tik → Stortingscherm
 2. **Geen profielnaam** → naam invoeren in Deelneemscherm → Stortingscherm
 

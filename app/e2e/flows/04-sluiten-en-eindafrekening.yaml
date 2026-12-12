@@ -1,7 +1,7 @@
 # Eigen potje: storten, betalen en zelf sluiten; daarna de Eindafrekening.
 # Eén deelnemer: € 10 gestort, € 4 betaald → verrekening 0 en "Alles
 # vereffend" (zelfde scenario als shared-test BS-5 "Test 3").
-# Teststrategie stap 3 (TO 9.35).
+# Teststrategie stap 3 (TO 9.37).
 appId: nl.digipotapp.app
 name: Sluiten en eindafrekening
 tags:

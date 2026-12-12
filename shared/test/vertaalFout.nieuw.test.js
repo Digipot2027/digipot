@@ -7,7 +7,7 @@
  *   - Supabase REST API-foutcodes (PGRST, 406, 400)
  *   - SEC-A2: MAX_DEELNEMERS trigger-exceptie (2026-04-07)
  *   - SEC-A8: JWT-matcher te breed gerepareerd (2026-04-07)
- *   - PGRST116: potje-niet-gevonden herkenning (2026-04-12) — zie ook vertaalFout.pgrst116.regressie.test.js
+ *   - PGRST116: potje-niet-gevonden herkenning (2026-04-12)
  *
  * Gedekte cases:
  *   VF-N-01  42703 → databasefout kolom ontbreekt
@@ -84,7 +84,7 @@ describe('vertaalFout — VF-N-04/05: PostgreSQL 42P01 tabel ontbreekt', () => {
 //
 // VF-N-06 gecorrigeerd op 2026-04-12: PGRST116 krijgt een eigen specifiekere
 // matcher ("niet gevonden") die vóór de generieke PGRST-catch staat.
-// Uitgebreide PGRST116-tests staan in vertaalFout.pgrst116.regressie.test.js.
+// PGRST116- en RLS/42501-classificatie: zie ook foutClassificatie.test.js.
 
 describe('vertaalFout — VF-N-06/07/08/09: Supabase API-fouten', () => {
   it('VF-N-06: PGRST116 geeft niet-gevonden melding (specifiek, niet generiek)', () => {

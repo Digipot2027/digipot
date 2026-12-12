@@ -17,9 +17,6 @@ export default defineConfig({
     exclude: [
       '**/node_modules/**',
       'e2e/**',
-      // Lege .js-stubs — vervangen door .jsx-equivalenten; bevatten geen tests
-      'src/test/modalDeelnemen.dubbelSubmit.regressie.test.js',
-      'src/test/modalTransactie.dubbelSubmit.regressie.test.js',
     ],
     coverage: {
       provider: 'v8',
@@ -28,8 +25,8 @@ export default defineConfig({
       // Coverage-gate (TO 9.30): 'niet dalen'. Drempels = gemeten stand, naar
       // beneden afgerond. Verhoog ze in dezelfde PR die de dekking verhoogt.
       // Pagina's en componenten zijn vooral via Playwright-e2e gedekt (telt hier niet mee).
-      thresholds: { lines: 33, functions: 19, statements: 32, branches: 24 },
-      exclude: ['src/test/**', 'src/main.jsx', 'src/supabaseClient.js', 'src/App.jsx'],
+      thresholds: { lines: 83, functions: 73, statements: 82, branches: 78 },
+      exclude: ['src/test/**', 'src/main.jsx', 'src/App.jsx'],
     },
   },
 })

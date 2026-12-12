@@ -1,7 +1,7 @@
 # Betalen (ook te hoog) en afmelden, in een potje met een tweede deelnemer
 # ("Bea", via de API). Met Bea erbij sluit het afmelden het potje niet
 # (trigger laatste afmelding, e2e PW-19), zodat het Overzicht de afgemelde
-# status moet tonen. Teststrategie stap 3 (TO 9.35).
+# status moet tonen. Teststrategie stap 3 (TO 9.37).
 appId: nl.digipotapp.app
 name: Betalen en afmelden
 tags:
