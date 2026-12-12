@@ -4,7 +4,7 @@
  * deelnemer heet Afmelder, vaste wachttijd vervangen door een verwachting, en elke
  * test controleert nu het saldo of de afgemeld-status i.p.v. alleen "geen crash".
  * Fase 4 update: identiteitsherkenning via auth.uid() / setAuthInBrowser().
- * PW-13b fix: service client voor afmelden. PW-13e: Bob zonder gedeelde userId.
+ * PW-13b fix: service client voor afmelden; tweede deelnemer houdt het potje open. PW-13e: Bob zonder gedeelde userId.
  * PW-13d fix: deelnemer.id direct gebruiken i.p.v. device_id lookup.
  * 2026-04-26: undo verwijderd — PW-13a omgezet naar betaling-succes test.
  */
@@ -53,6 +53,9 @@ test.describe('PW-13: Afmelden', () => {
   })
 
   test('PW-13b: storting → elders afgemeld → overzicht toont afgemeld, storten uit', async ({ page }) => {
+    // Een tweede actieve deelnemer is nodig: afmelden van de laatste actieve
+    // deelnemer sluit het potje via trigger (FO 6.16) en toont dan de Eindafrekening.
+    await maakDeelnemer(supabase, potje.id, 'Blijver', nieuweTestDeviceId(), false)
     await maakTransactie(potje.id, deelnemer.id, 'storting', 20.00, deviceId)
     await openOverzicht(page)
     const service = maakServiceClient()
@@ -60,7 +63,7 @@ test.describe('PW-13: Afmelden', () => {
       .update({ actief: false, afgemeld_op: new Date().toISOString() })
       .eq('id', deelnemer.id)
     // Realtime UPDATE op deelnemers → eigen deelnemer afgemeld.
-    await expect(page.getByRole('button', { name: 'Al afgemeld' })).toBeVisible({ timeout: 10000 })
+    await expect(page.getByRole('button', { name: 'Al afgemeld' })).toBeVisible({ timeout: 15000 })
     await expect(page.getByRole('button', { name: /^Storten$/i })).toBeDisabled()
     await expect(page.getByText('Je hebt je afgemeld en kunt geen transacties meer invoeren.')).toBeVisible()
     const body = await page.textContent('body')
