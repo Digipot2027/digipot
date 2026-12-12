@@ -1,6 +1,6 @@
 # Technisch Ontwerp — Digipot
 
-**Versie:** 9.27
+**Versie:** 9.28
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -316,7 +316,7 @@ Alle events die via `logMelding()` naar PostHog worden gestuurd. Events zijn all
 | `succes_storting_geslaagd` | `PaginaStorten` | Storting via stortenscherm geslaagd |
 | `succes_storting_modal_geslaagd` | `usePotjeActies` | Storting via modal geslaagd |
 | `succes_betaling_geslaagd` | `usePotjeActies` | Betaling via modal geslaagd |
-| `succes_transactie_ongedaan` | `usePotjeActies` | Undo van transactie geslaagd |
+| `succes_transactie_ongedaan` | — (vervallen, TO 8.4) | Undo van transactie geslaagd |
 | `succes_potje_gesloten` | `usePotjeActies` | Potje handmatig gesloten |
 | `succes_afgemeld` | `usePotjeActies` | Deelnemer afgemeld |
 | `succes_profiel_opgeslagen` | `PaginaProfiel` | Profielnaam opgeslagen |
@@ -340,8 +340,8 @@ In de app (TO 9.3) komen `succes_deelgenomen` (`SchermPotje`), `succes_storting_
 | `fout_gebruiker_deelnemer_ontbreekt` | `ModalTransactie` | Actie geweigerd: geen deelnemersprofiel gevonden | `actie`: type |
 | `fout_gebruiker_potje_gesloten` | `PaginaStorten` | Storting geweigerd: potje is gesloten | — |
 | `fout_gebruiker_geen_deelnemer` | `PaginaStorten` | Storting geweigerd: gebruiker is geen deelnemer | — |
-| `fout_gebruiker_undo_niet_eigen` | `usePotjeActies` | Undo geweigerd: niet eigen transactie | — |
-| `fout_gebruiker_undo_saldo_te_laag` | `usePotjeActies` | Undo geweigerd: al betalingen gedaan uit dit bedrag | — |
+| `fout_gebruiker_undo_niet_eigen` | — (vervallen, TO 8.4) | Undo geweigerd: niet eigen transactie | — |
+| `fout_gebruiker_undo_saldo_te_laag` | — (vervallen, TO 8.4) | Undo geweigerd: al betalingen gedaan uit dit bedrag | — |
 | `fout_gebruiker_afmelden_niet_gestort` | `usePotjeActies` | Afmelden geweigerd: nog niet gestort | — |
 | `fout_link_kopieer_mislukt` | `DeelKnop` | Clipboard API gefaald | — |
 | `fout_link_delen_mislukt` | `SchermOverzicht` (app) | Native deelmenu gefaald of ongeldig potje-ID (TO 9.2) | — |
@@ -368,7 +368,7 @@ Alle events bevatten minimaal `{ component: '<naam>' }`. Events uit de app bevat
 
 **Unit/regressie:** Vitest + @testing-library/react + @testing-library/jest-dom, jsdom-omgeving.
 **E2e:** Playwright tegen een eigen Vite-server op poort 5174 (`--strictPort`), gekoppeld aan de testdatabase Digipot-test. `web/vite.config.js` sluit `e2e/**` uit van Vitest.
-**Drie testsuites:** `shared/` (Node, 27 bestanden / 459 tests), `web/` (jsdom, 47 bestanden / 636 tests) en `app/` (Node, native modules gemockt, 14 bestanden / 119 tests). `npm run test:run` in de root draait alle drie. Totaal 1214 tests (stand TO 9.27; TO 9.27: +3 shared en +2 web voor `maakLaadVolgorde.magToepassen` (laadscherm niet vasthouden); TO 9.26: +5 shared `realtimeKanaal` voor `maakKanaalStatusHandler`/`maakLaadVolgorde`, +4 web `usePotje.herladenNaVerbinden` — de eerste web-test die de échte hook rendert met `renderHook` en een nep-client in plaats van een kopie van de logica). **App-hook:** `usePotje` (app) gebruikt dezelfde gedeelde helpers; de koppeling zelf is niet met een unit test gedekt (geen React Native-renderer in de app-suite), wel via de shared-tests en straks Maestro.
+**Drie testsuites:** `shared/` (Node, 27 bestanden / 459 tests), `web/` (jsdom, 42 bestanden / 558 tests) en `app/` (Node, native modules gemockt, 14 bestanden / 119 tests). `npm run test:run` in de root draait alle drie. Totaal 1136 tests (stand TO 9.28; TO 9.28: web `usePotjeActies.test.jsx` (19 tests) rendert de échte hook en vervangt 97 kopie-tests (zie §18 Kopie-tests opgeruimd); TO 9.27: +3 shared en +2 web voor `maakLaadVolgorde.magToepassen` (laadscherm niet vasthouden); TO 9.26: +5 shared `realtimeKanaal` voor `maakKanaalStatusHandler`/`maakLaadVolgorde`, +4 web `usePotje.herladenNaVerbinden` — de eerste web-test die de échte hook rendert met `renderHook` en een nep-client in plaats van een kopie van de logica). **App-hook:** `usePotje` (app) gebruikt dezelfde gedeelde helpers; de koppeling zelf is niet met een unit test gedekt (geen React Native-renderer in de app-suite), wel via de shared-tests en straks Maestro.
 
 **App — wat wel en niet met unit tests:** gedekt is de platformlaag (opslag incl. crash tijdens schrijven, device-ID, foutrouting, PII-vrije events, privacy-opties PostHog/Sentry, deellink iOS/Android/annuleren/ongeldig ID) en de config-allowlist (service_role nooit in de bundle). Sinds TO 9.3 ook de schrijfacties (`potjeActies`: sessie-eis, regelchecks vóór insert, idempotentie, sluiten alleen open en actief, afmelden), `openTikkie` en `potjeIdUitRoute`. Sinds TO 9.20 is het kanaalgedrag van `usePotje` gedekt met een regressietest (`app/test/realtimeKanaal.test.js`: twee instanties voor hetzelfde potje, oude fout gereproduceerd). Niet met unit tests gedekt: schermen en sheets (`Scherm*`, `Sheet*`), de rest van `usePotje` en `useMijnPotjes` (app) — de verrijking zelf is gedekt in `shared/`. Reden: renderen vraagt een React Native-runtime (jest-expo) en de hook hangt aan Supabase Realtime; de logica erin (validatie, saldi, reducers, foutclassificatie) is al gedekt in `shared/`. Alternatief: e2e met Maestro op simulator/toestel in een volgend traject (SCHULD I1); tot dan handmatige test via Expo Go.
 
@@ -394,7 +394,7 @@ E2e-tests draaien tegen een echte Supabase-database — het aparte project Digip
 | Buiten scope | `smoke/` (handmatige scripts) en `health.yml` (bewaakt bewust productie) blijven ongewijzigd. |
 Testprioriteit op basis van risico, niet op regelcoverage.
 
-### Unit/regressie — 1214 tests (shared 459, web 636, app 119)
+### Unit/regressie — 1136 tests (shared 459, web 558, app 119)
 
 | Categorie | Wat gedekt |
 |---|---|
@@ -403,11 +403,12 @@ Testprioriteit op basis van risico, niet op regelcoverage.
 | Foutvertaling | Alle matchers incl. RLS/42501, PGRST116, JWT, netwerk |
 | Foutlogging | Sentry-routing, plain objects, gebruikersfout-uitsluitingen incl. RLS |
 | Tijdlabel | `tijdLabel()` en `volledigTijdLabel()` — vandaag/eerder, uit `tijdUtils.js` |
-| Hooks logica | Guards, reducers, filter-opbouw, UUID-validatie |
+| Hooks (echte hook, `renderHook`) | `usePotje` herladen na (her)verbinden (TO 9.26); `usePotjeActies` volledig: meedoen (payload, sessie, fout), storten/betalen (regels, grenswaarde, gesloten potje, fout, valuta), sluiten en afmelden (RPC, null-rij, fout, laadstatus) — 100% regels (TO 9.28) |
+| Hooks logica (kopie) | `useMijnPotjes` deviceId-filter (MP-01/02); overige kopie-tests opgeruimd in TO 9.28 |
 | Storage | `getItem`, `setItem`, `removeItem` — happy path, foutpaden, QuotaExceededError (web); Keychain-opties, sessie in delen, generatiewissel, crash tijdens schrijven, corrupte meta (app) |
 | Platformlaag app | `logFout` (Sentry RN-routing), `logMelding` (geen PII, alleen productie), PostHog-/Sentry-privacyopties, `deelLink` (iOS/Android/annuleren/ongeldig ID), `haalDeviceId`, config-allowlist |
 | Gedeeld (TO 9.2) | `foutClassificatie`, `realtimeReducers`, `deelUrl` (incl. weigering van niet-UUID-invoer) |
-| Regressie fixes | Kritiek-1/2/3, Hoog-4/5/6, Issue 7/8/9/10, medium- en lage bevindingen 2026-04-16 |
+| Regressie fixes | Kritiek-1 (Kritiek-2/3 via de hooktest `usePotjeActies`), Hoog-4/5/6, Issue 7/8/9/10, medium- en lage bevindingen 2026-04-16 |
 
 ### E2e — 258 tests (230 t/m TO 9.13, 7 nieuw in PW-16, 8 in PW-17, 6 in PW-18, 7 in PW-19)
 
@@ -486,7 +487,9 @@ npm run e2e:report    # HTML rapport
 
 | Component | Reden | Alternatief |
 |---|---|---|
-| `ModalDeelnemen`, `ModalAfmelden`, `ModalSluiten` | Supabase-afhankelijkheid; logica gedekt via `usePotjeActies` | E2e flows |
+| `ModalDeelnemen`, `ModalAfmelden`, `ModalSluiten` | Supabase-afhankelijkheid; logica gedekt via de hooktest `usePotjeActies.test.jsx` | E2e flows |
+
+**Kopie-tests opgeruimd (TO 9.28):** verwijderd zijn `handleUndo.regressie`, `handleUndo.afgemeld.regressie`, `handleUndo.gesloten.regressie` (39 tests op een functie die sinds TO 8.4 niet meer bestaat), `usePotjeActies.regressie`, `handleSluiten.nulrijen.regressie` (testte nog de oude UPDATE; sinds traject 12 sluit de RPC `sluit_potje` het potje), `secA2.deelnemerInsertEigenaar.regressie`, de AF/SL-blokken uit het voormalige `usePotjeActies.kritiekeFixes.regressie` (nu `useMijnPotjes.deviceId.regressie`, alleen MP-01/02) en het SEC-3-blok (undo-saldocheck) uit `modalAfmelden.saldocheck.standaardValuta.regressie`. Elk geval is vervangen door een test op de echte hook (UA-D*, UA-T*, UA-S*, UA-A*) of was dode code. Regelregels zelf (`controleerTransactie`, `berekenSaldi`) blijven gedekt in `shared/`.
 | `ModalTransactie` | Idem; bedragslogica gedekt via `valideer.js` | PW-3 |
 
 ---
@@ -635,6 +638,7 @@ Dat bestand is de enige bron van waarheid voor openstaande en afgeloste technisc
 | 7.8 | 2026-04-26 | **Bugfix kolombreedte 'Uitgegeven':** `col` breedte verhoogd van 72 naar 80px in `PaginaOverzicht.jsx`. **Pot sluiten beperkt tot actieve deelnemers:** `disabled={!heeftTransacties || !ikBenActief}` — afgemelde deelnemers kunnen het potje niet meer sluiten. | Kolomkop 'N' werd afgekapt; sluitlogica beperkt tot actieve deelnemers |
 | 7.7 | 2026-04-26 | **Bugfix: ChevronLeft → ChevronRight op Afmelden-rij:** `PaginaOverzicht.jsx` — `ChevronLeft` vervangen door `ChevronRight` op de Afmelden-actierij; `ChevronLeft` verwijderd uit import. | Visuele typefout: pijl wees links (←) i.p.v. rechts (→) |
 | 7.6 | 2026-04-26 | **PostHog eventdekking uitgebreid:** `logMelding()` toegevoegd op 13 plaatsen in 7 bestanden. `ModalDeelnemen`: import + `fout_validatie_deelnemen` na validatiefout. `ModalTransactie`: import + `fout_gebruiker_saldo_te_laag` / `fout_gebruiker_niet_actief` / `fout_gebruiker_deelnemer_ontbreekt` per catch-tak. `PaginaStorten`: `fout_validatie_geen_bedrag`, `fout_validatie_bedrag_te_hoog`, `fout_gebruiker_potje_gesloten`, `fout_gebruiker_geen_deelnemer`, `fout_gebruiker_niet_actief` per guard-return. `usePotjeActies`: `fout_gebruiker_undo_niet_eigen`, `fout_gebruiker_undo_saldo_te_laag`, `fout_gebruiker_afmelden_niet_gestort` vóór `toonToast`. `PaginaPotje`: import + `succes_verbinding_hersteld` naast `toonToast`. `DeelKnop`: import + `succes_link_gekopieerd` / `fout_link_kopieer_mislukt`. `ErrorBoundary`: import als module-import (class component, geen hook) + `fout_technisch_crash` na `Sentry.captureException`. §17a (eventlijst) toegevoegd als living reference. | Volledige PostHog dekking op alle gebruikerspaden |
+| 9.28 | 2026-12-12 | **Echte hooktest `usePotjeActies` + fout gesloten potje (web):** nieuwe `web/src/test/usePotjeActies.test.jsx` (19 tests, `renderHook` met nep-Supabase) dekt de hook 100% (regels) en vervangt 97 kopie-tests die een kopie van de logica of de verwijderde `handleUndo` testten. De test vond een bug: `handleTransactie` gaf `potjeStatus` niet mee aan `controleerTransactie`, waardoor een storting/betaling in een gesloten potje pas door RLS (42501) werd geweigerd met de misleidende melding "Je sessie is niet herkend"; nu `POTJE_GESLOTEN` vóór de database (zoals de app al deed). Web-unit 636 → 558, coverage `usePotjeActies.js` 0% → 100% regels, web totaal 31,9% regels. Geen schema- of API-wijziging. FO 6.22. | Teststrategie stap 1 (kopie-tests vervangen) |
 | 9.27 | 2026-12-12 | **Laadscherm bleef hangen na TO 9.26 (web en app):** `maakLaadVolgorde` liet alleen de láátst gestarte load de state zetten en `laden` beëindigen. Elke nieuwe `SUBSCRIBED` (of terugkeer naar de app) startte een load en hield het laadscherm vast; bij herhaalde herverbindingen verscheen het potjescherm pas na > 30 s (Maestro flow 02, PR 112). Nu: `magToepassen(nr)` past een resultaat toe zolang er geen nieuwer resultaat is toegepast. De eerste load die klaar is toont de data en beëindigt het laden; een ouder resultaat overschrijft nooit een nieuwer. Borging PW-1b blijft: `laden` wordt alleen false door een toegepaste load (dus mét data of foutmelding). Web wist nu ook `fout` na een geslaagde load. Tests: shared `maakLaadVolgorde` 2 → 5, web `usePotje.herladenNaVerbinden` 4 → 6 (3 nieuwe falen zonder de fix). Geen schema- of API-wijziging. FO 6.21. | Regressie uit TO 9.26, gevonden door Maestro flow 02 |
 | 9.26 | 2026-12-11 | **Gemiste live-updates na openen of herverbinden (web en app):** `usePotje` laadt de data opnieuw bij elke `SUBSCRIBED` van het realtime-kanaal via nieuwe helper `maakKanaalStatusHandler` en bewaakt de volgorde van loads met `maakLaadVolgorde` (beide in `@digipot/shared/realtimeKanaal`). Oorzaak: de eerste load startte vóór het abonnement, dus een wijziging in dat tussenstuk (of tijdens een verbroken verbinding) bleef onzichtbaar tot de volgende herlaadbeurt. Gevonden via de wankele e2e PW-12b/d (slaagden alleen bij retry). Tests: +5 shared, +4 web (`renderHook` met de echte hook; falen zonder de fix). De eerste CI-run toonde dat een verouderde load `laden` te vroeg op false zette (PW-1b wankel); ook dat is bewaakt. Geen schema- of API-wijziging. FO 6.20. | E2e PW-12 wankel in CI-runs van PR 116 en 117 |
 | 9.25 | 2026-12-11 | **E2e PW-19 triggers op deelnemers:** nieuwe spec `web/e2e/pw19-triggers-deelnemers.spec.js` (7 tests) tegen Digipot-test voor `check_max_deelnemers_voor_insert` en `trg_sluit_potje_bij_laatste_afmelding`, inclusief de race bij gelijktijdig meedoen. Expliciet vastgelegd: afgemelde deelnemers tellen mee voor het maximum. Geen wijziging in app, webapp of database. FO 6.19. | Coverage-analyse 2026-12-11: beide triggers hadden geen test |
