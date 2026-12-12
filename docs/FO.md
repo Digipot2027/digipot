@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.32
+**Versie:** 6.34
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -287,6 +287,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.34 | 2026-12-12 | **Per app-versie vastgelegd wat erin zit (TO 9.40):** voor elke versie van de app die naar testers of de App Store gaat, staat nu in de repo welke verbeteringen en oplossingen erin zitten (`CHANGELOG.md`), met een vaste controlelijst om een nieuwe versie te maken. Belangrijke keuzes, zoals dat de website een afgeslankte versie voor gasten wordt en dat iedereen met de link mag meedoen en sluiten, staan met hun reden in een besluitenlog (`docs/adr/`). Geen wijziging voor de gebruiker. | Overdraagbaarheid en terugvindbaarheid van besluiten |
 | 6.32 | 2026-12-12 | **Groene knoppen en bedragen beter leesbaar (TO 9.38):** de groene kleur op de website is iets donkerder. Witte tekst op groene knoppen (zoals Storten en Meedoen) en groene bedragen waren te licht voor slechtzienden (contrast 3,3 in plaats van minimaal 4,5). Ook lichtgrijze teksten ("Beheer", € 0 bij uitgegeven, de nog niet actieve stortknop) zijn donkerder, net als de rode waarschuwing bij Pot sluiten en het rode totaal in het detailscherm van een deelnemer. Voor schermlezers komt de naam van een deelnemersrij, de uitnodigknop en de Tikkie-knop nu overeen met de zichtbare tekst, zodat spraakbediening ("klik op Vrienden uitnodigen") werkt. De website wordt nu bij elke wijziging automatisch op toegankelijkheid gecontroleerd. | Teststrategie stap 4; gevonden door de nieuwe controle |
 | 6.31 | 2026-12-12 | **App-tests voor betalen, afmelden en sluiten (TO 9.37):** de automatische iPhone-test controleert nu ook dat een te hoge betaling wordt geweigerd met het beschikbare bedrag, dat een betaling het saldo bijwerkt, dat je na afmelden geen transacties meer kunt doen, en dat sluiten direct de eindafrekening toont. Geen wijziging voor de gebruiker. | Teststrategie stap 3 |
 | 6.30 | 2026-12-12 | **Overbodige testbestanden opgeruimd (TO 9.36):** twee lege bestanden en twee bestanden die alleen al elders geteste regels herhaalden zijn verwijderd. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |

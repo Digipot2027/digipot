@@ -52,6 +52,11 @@ npm run lint            # ESLint
 
 - `docs/FO.md` — Functioneel Ontwerp (gebruikersflows, schermen, validaties)
 - `docs/TO.md` — Technisch Ontwerp (architectuur, datamodel, security, testen)
+- `docs/adr/` — Besluitenlog (ADR's): waarom iets zo gebouwd is en wanneer we het herzien
+- `docs/RELEASE.md` — Release-checklist per app-build
+- `CHANGELOG.md` — Wat er in elke app-build zit (versie, buildnummer, commit)
+- `docs/STORE.md` — Eenmalige inrichting App Store en Google Play
+- `docs/SCHULD.md` — Technische schuld en geaccepteerde risico's
 
 ## Git hooks (eenmalige installatie)
 
