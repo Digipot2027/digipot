@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.25
+**Versie:** 6.26
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -275,6 +275,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.26 | 2026-12-12 | **Extra controles op de rekenregels (TO 9.32):** nieuwe tests borgen wie aan wie betaalt bij de eindafrekening (grootste bedragen eerst, zo min mogelijk overboekingen), dat een restant van één cent nog wordt verrekend, en de regel "laatste afmelder draagt het restant". Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.25 | 2026-12-12 | **Open en Gesloten potjes op de website vinden je potjes weer zonder profielnaam (TO 9.31):** de lijsten toonden op de website alleen potjes als je in Profiel een naam had ingesteld, en zochten op die naam. Nu tonen ze, net als in de app, alle potjes waaraan je in deze browser meedoet. Je eigen verrekening bij een gesloten potje is altijd die van jezelf, ook als iemand anders in dat potje je profielnaam heeft. Een potje waaraan je in een andere browser of op een ander apparaat meedeed, zie je hier niet (zoals in de app). Edge case: wie zijn browsergegevens wist, krijgt een nieuwe sessie en ziet eerdere potjes niet meer in de lijst; de link naar het potje blijft werken voor meelezen, maar je wordt daar niet meer als jezelf herkend (bestaand gedrag). | Testvalidatie: de oude tests testten een kopie van de code en misten dit |
 | 6.24 | 2026-12-12 | **Testdekking wordt bewaakt (TO 9.30):** de automatische controle bij elke wijziging faalt nu als de gedeelde reken- en regelcode niet volledig getest is, of als de testdekking van website of app daalt. Geen wijziging voor de gebruiker. | Teststrategie stap 2 |
 | 6.22 | 2026-12-12 | **Juiste melding bij storten of betalen in een gesloten potje (TO 9.28):** op de website kreeg je bij een storting of betaling in een potje dat net gesloten was de melding dat je sessie niet herkend werd. Nu zie je "Dit potje is gesloten.", zoals in de app en zoals beschreven bij de meldingen. Daarnaast zijn de tests voor meedoen, storten, betalen, sluiten en afmelden vervangen door tests op de echte code. | Teststrategie stap 1: de nieuwe hooktest vond de afwijking |
