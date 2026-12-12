@@ -12,6 +12,11 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
       include: ['src/**'],
+      // Coverage-gate (TO 9.30): shared/ bevat de geld- en regellogica voor web en
+      // app en moet volledig gedekt zijn. Onbereikbare vangnetten zijn met een
+      // /* v8 ignore */ + reden uitgesloten; branches 99% door twee verdedigende
+      // takken in berekenEindafrekening/berekenVereffening (zie TO §18).
+      thresholds: { lines: 100, functions: 100, statements: 99, branches: 99 },
     },
   },
 })

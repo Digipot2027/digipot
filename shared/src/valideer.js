@@ -105,6 +105,9 @@ export function valideerPotjeNaam(naam, { maxNaam = 30 } = {}) {
     return 'Geef het potje een naam.'
   }
 
+  // Vangnet, onbereikbaar zolang schoonNaamOp deze tekens weghaalt; uitgesloten
+  // van de coverage-gate (TO 9.30). De database-CHECK is de echte grens.
+  /* v8 ignore next 3 */
   if (bevatOngeldigeTekens(naamTrimmed)) {
     return 'De naam bevat tekens die niet zijn toegestaan.'
   }
@@ -140,6 +143,9 @@ export function valideerDeelnemerNaam(naam, deelnemers, { maxNaam = 30, maxDeeln
     return 'Vul je naam in om deel te nemen.'
   }
 
+  // Vangnet, onbereikbaar zolang schoonNaamOp deze tekens weghaalt; uitgesloten
+  // van de coverage-gate (TO 9.30). De database-CHECK is de echte grens.
+  /* v8 ignore next 3 */
   if (bevatOngeldigeTekens(naamTrimmed)) {
     return 'Je naam bevat tekens die niet zijn toegestaan.'
   }

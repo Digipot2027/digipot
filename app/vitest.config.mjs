@@ -13,7 +13,11 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      include: ['src/utils/**', 'config/**'],
+      include: ['src/**/*.{js,jsx}', 'config/**'],
+      // Coverage-gate (TO 9.30): 'niet dalen', zelfde regel als web. Sinds TO 9.30
+      // telt alle app-code mee (eerder alleen utils/config: vertekend 95%).
+      // Schermen en hooks worden vooral via Maestro gedekt (telt hier niet mee).
+      thresholds: { lines: 21, functions: 17, statements: 21, branches: 16 },
     },
   },
 })
