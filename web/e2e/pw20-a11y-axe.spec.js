@@ -81,9 +81,17 @@ test.describe('PW-20: toegankelijkheid (axe, WCAG 2.2 AA)', () => {
     }
   })
 
-  test('PW-20c: overzicht en de modals betaling, afmelden en sluiten', async ({ page }) => {
+  test('PW-20c: overzicht, detail-sheet en de modals betaling, afmelden en sluiten', async ({ page }) => {
+    // Een betaling zorgt dat de rode kaart en rode bedragen in de detail-sheet zichtbaar zijn.
+    await maakTransactie(potje.id, deelnemer.id, 'betaling', 10.00, deviceId)
     await openOverzicht(page)
     await controleer(page, 'Overzicht')
+
+    await page.getByRole('button', { name: /^Details van Toegankelijk/ }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await controleer(page, 'Detail-sheet deelnemer')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).not.toBeVisible()
 
     await page.getByRole('button', { name: /^Betaling$/i }).click()
     await expect(page.getByRole('dialog')).toBeVisible()

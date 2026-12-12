@@ -15,6 +15,7 @@
   --groen-licht: #dcfce7;
   --rood: #dc2626;
   --rood-licht: #fee2e2;
+  --rood-700: #b91c1c;     /* WCAG 1.4.3 (TO 9.38, axe PW-20): 5,3:1 op rood-licht — #dc2626 haalt daar maar 4,0:1 */
   --blauw: #2563eb;
   --oranje: #ea580c;
   --oranje-700: #c2410c;   /* WCAG 1.4.3: contrast 4.7:1 op oranje-licht — voor badge en knop-afmelden tekst */
@@ -606,7 +607,7 @@ tr[role="button"]:focus-visible,
 /* Rode infobanner (ModalSluiten) */
 .modal-sluiten-banner {
   background: var(--rood-licht);
-  color: var(--rood);
+  color: var(--rood-700);
   border-radius: 8px;
   padding: 12px 14px;
   font-size: 14px;
@@ -880,10 +881,10 @@ tr[role="button"]:focus-visible,
   margin-bottom: 4px;
 }
 .detail-totaal-kaart__label--groen { color: var(--groen); }
-.detail-totaal-kaart__label--rood  { color: var(--rood); }
+.detail-totaal-kaart__label--rood  { color: var(--rood-700); }
 .detail-totaal-kaart__bedrag { font-size: 22px; font-weight: 700; }
 .detail-totaal-kaart__bedrag--groen { color: var(--groen); }
-.detail-totaal-kaart__bedrag--rood  { color: var(--rood); }
+.detail-totaal-kaart__bedrag--rood  { color: var(--rood-700); }
 .detail-sectie { margin-bottom: 20px; }
 .detail-sectie__titel {
   font-size: 13px;
