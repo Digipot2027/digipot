@@ -47,7 +47,7 @@ tags:
     timeout: 10000
 # Het Overzicht ligt onder de (modale) sheet en is dan niet zichtbaar voor
 # VoiceOver; het saldo staat ook in de sheet zelf.
-- assertVisible: "Beschikbaar in de pot: .*30,00\\."
+- assertVisible: ".*Beschikbaar in de pot: .*30,00\\."
 
 # Geldige betaling van € 12: saldo en eigen rij bijgewerkt
 - eraseText: 5
