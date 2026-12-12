@@ -48,14 +48,14 @@ describe('leesbaarAdres', () => {
   })
 })
 
-describe('geen onafgevangen Linking.openURL in schermen en componenten', () => {
-  it('schermen en componenten roepen Linking.openURL nooit rechtstreeks aan', async () => {
+describe('geen onafgevangen Linking-aanroepen in schermen en componenten', () => {
+  it('schermen, componenten en routes roepen Linking.openURL/openSettings nooit rechtstreeks aan', async () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const { join } = await import('node:path')
     const mappen = ['../src/schermen', '../src/componenten', '../src/app'].map(m => new URL(m, import.meta.url).pathname)
     const lees = (map) => readdirSync(map, { withFileTypes: true }).flatMap(e =>
       e.isDirectory() ? lees(join(map, e.name)) : /\.jsx?$/.test(e.name) ? [join(map, e.name)] : [])
-    const overtreders = mappen.flatMap(lees).filter(f => /Linking\.openURL\s*\(/.test(readFileSync(f, 'utf8')))
+    const overtreders = mappen.flatMap(lees).filter(f => /Linking\.(openURL|openSettings)\s*\(/.test(readFileSync(f, 'utf8')))
     expect(overtreders).toEqual([])
   })
 })

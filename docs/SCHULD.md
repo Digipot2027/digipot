@@ -722,14 +722,14 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Oplossing** | `uniekeKanaalNaam()` (`@digipot/shared/realtimeKanaal`) in web en app; `gestopt`-vlag per effect-run in de app-hook. Regressietest met echte `RealtimeClient`. |
 | **Restrisico** | Rest van `usePotje` (app) blijft zonder unit tests; e2e met Maestro staat onder I1. |
 
-### I15 — Onafgevangen `Linking.openURL` voor privacy en support (app)
+### I15 — Onafgevangen `Linking.openURL`/`openSettings` (app)
 
 | | |
 |---|---|
 | **Ernst** | Medium |
 | **Status** | ✅ Afgelost (TO 9.31, 2026-12-12) |
-| **Omschrijving** | `SchermInstellingen` opende de privacyverklaring en hulppagina met een kale `Linking.openURL`. Weigerde iOS de browser (Apple-beta-review, build 1.0.0 (2)), dan zag de gebruiker niets en kwam er een onhandled rejection in Sentry. |
-| **Oplossing** | `openWebpagina()` vangt de weigering af; Instellingen toont het adres in een voorgelezen, selecteerbare foutmelding. Statische test voorkomt nieuwe rechtstreekse `Linking.openURL` in schermen, componenten en routes. |
+| **Omschrijving** | `SchermInstellingen` opende de privacyverklaring en hulppagina met een kale `Linking.openURL`. Weigerde iOS de browser (Apple-beta-review, build 1.0.0 (2)), dan zag de gebruiker niets en kwam er een onhandled rejection in Sentry. Zelfde op Profiel met `Linking.openSettings()` ("Unable to open app settings"). |
+| **Oplossing** | `openWebpagina()` vangt de weigering af; Instellingen toont het adres in een voorgelezen, selecteerbare foutmelding. `openTelefoonInstellingen()` doet hetzelfde voor Profiel. Statische test voorkomt nieuwe rechtstreekse `Linking.openURL`/`openSettings` in schermen, componenten en routes. `openTikkie` en `deelLink` vingen al af. |
 | **Restrisico** | Weergave van de melding zelf is niet met een unit test gedekt (schermen, zie I1); handmatig of met Maestro te testen. |
 
 ---
@@ -833,7 +833,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | I12 — DELETE op transacties | Hoog | ✅ Afgelost (traject 12) |
 | I13 — INSERT op alle kolommen | Medium | ✅ Afgelost (traject 12) |
 | I14 — Realtime-kanaalnaam gedeeld tussen schermen | Medium | ✅ Afgelost (TO 9.20) |
-| I15 — Onafgevangen openURL privacy/support (app) | Medium | ✅ Afgelost (TO 9.31) |
+| I15 — Onafgevangen openURL/openSettings (app) | Medium | ✅ Afgelost (TO 9.31) |
 | J1 — Race saldocontrole / max. deelnemers | Medium | ✅ Afgelost (traject 13) |
 | J2 — E2e tegen productie | Medium | ✅ Afgelost (traject 13b) |
 | J3 — Deellink zonder rollen | Medium | 🟡 Geaccepteerd |

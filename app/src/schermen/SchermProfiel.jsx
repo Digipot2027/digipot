@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { View, Text, TextInput, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Linking } from 'react-native'
+import { View, Text, TextInput, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { PROFIEL_NAAM_KEY, MAX_NAAM } from '@digipot/shared/constants'
 import { schoonNaamOp } from '@digipot/shared/valideer'
 import { getItem, setItem, removeItem } from '../utils/storage'
 import { logMelding } from '../utils/logMelding'
+import { openTelefoonInstellingen } from '../utils/openTelefoonInstellingen'
 import Kop from '../componenten/Kop'
 import Kaart from '../componenten/Kaart'
 import Knop from '../componenten/Knop'
@@ -24,7 +25,17 @@ export default function SchermProfiel() {
   const [naam, setNaam] = useState(opgeslagenNaam)
   const [fout, setFout] = useState('')
   const [status, setStatus] = useState('')
+  const [instellingenFout, setInstellingenFout] = useState('')
   useAankondiging(status)
+
+  // Het toestel kan het openen weigeren (gezien op het Apple-reviewtoestel)
+  async function instellingenOpenen() {
+    setInstellingenFout('')
+    if (await openTelefoonInstellingen() === 'mislukt') {
+      setInstellingenFout('De instellingen konden niet worden geopend. Open de app Instellingen op je telefoon zelf.')
+      logMelding('fout_instellingen_openen_mislukt', { component: 'SchermProfiel' })
+    }
+  }
 
   function opslaan() {
     const schoon = schoonNaamOp(naam)
@@ -87,7 +98,8 @@ export default function SchermProfiel() {
               Digipot volgt de tekstgrootte van je telefoon. Je past die aan in de instellingen van je
               telefoon, bij Toegankelijkheid of Weergave.
             </Text>
-            <Knop label="Instellingen van de telefoon openen" variant="secundair" onPress={() => Linking.openSettings()} />
+            <Knop label="Instellingen van de telefoon openen" variant="secundair" onPress={instellingenOpenen} />
+            <Foutmelding>{instellingenFout}</Foutmelding>
           </Kaart>
         </ScrollView>
       </KeyboardAvoidingView>
