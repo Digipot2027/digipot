@@ -38,8 +38,8 @@ jobs:
       - name: Vulnerability scan
         run: npm audit --audit-level=high
 
-      - name: Tests draaien
-        run: npm run test:run
+      - name: Tests draaien met coverage-gate (TO 9.30)
+        run: npm run test:coverage
 
   e2e:
     name: E2e tests (Chromium)
