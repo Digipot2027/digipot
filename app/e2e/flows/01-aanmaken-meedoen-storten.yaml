@@ -1,0 +1,41 @@
+# Hoofdroute: app starten (anonieme sessie), potje aanmaken, meedoen, storten.
+# Na "Meedoen" opent Storten bovenop het potjescherm: precies de situatie van
+# Sentry DIGIPOT-APP-1 (twee schermen tegelijk gemount voor hetzelfde potje).
+# Knoppen en velden worden gevonden op hun toegankelijke naam (WCAG 4.1.2).
+appId: nl.digipotapp.app
+name: Aanmaken, meedoen en storten
+tags:
+  - hoofdroute
+---
+- launchApp:
+    clearState: true
+- runScript: ../scripts/uniekePotjeNaam.js
+- extendedWaitUntil:
+    visible: "Start een nieuw groepspotje.*"
+    timeout: 30000
+- tapOn: "Naam van het potje"
+- inputText: ${output.potjeNaam}
+- tapOn: "Potje aanmaken"
+
+# Scherm 2 — Deelnemer (wie aanmaakt is nog geen deelnemer)
+- extendedWaitUntil:
+    visible: "Meedoen aan .*"
+    timeout: 15000
+- tapOn: "Jouw naam"
+- inputText: "Maestro"
+- tapOn: "Meedoen"
+
+# Scherm 3 — Storten
+- extendedWaitUntil:
+    visible: "Kies een bedrag"
+    timeout: 15000
+- tapOn: "€.10,00"
+- tapOn: "€.10,00 storten"
+
+# Terug op scherm 4 — Overzicht, met het nieuwe saldo
+- extendedWaitUntil:
+    visible: ".*10,00 in de pot"
+    timeout: 15000
+# De deelnemersrij is één toegankelijk element: "<naam> (jij), gestort …"
+- assertVisible: "Maestro \\(jij\\), gestort .*10,00.*"
+- assertNotVisible: "Er is iets misgegaan"

@@ -6,6 +6,7 @@ import { randomUUID } from 'expo-crypto'
 import { supabase } from '../supabaseClient'
 import { usePotje } from '../hooks/usePotje'
 import { deelnemen } from '../acties/potjeActies'
+import { verwerkDeelname } from '../acties/verwerkDeelname'
 import { logMelding } from '../utils/logMelding'
 import Laden from '../componenten/Laden'
 import Melding from '../componenten/Melding'
@@ -39,13 +40,15 @@ export default function SchermPotje({ potjeId }) {
     vorigeOnline.current = p.online
   }, [p.online, toonToast])
 
-  const { setDeelnemer } = p
+  const { setDeelnemer, herlaad } = p
   const handleDeelnemen = useCallback(async naam => {
     const nieuw = await deelnemen({ supabase, potjeId, naam, nieuwId: randomUUID() })
     logMelding('succes_deelgenomen', { component: 'SchermPotje' })
-    setDeelnemer(nieuw)
-    router.push(`/potje/${potjeId}/storten`)
-  }, [potjeId, router, setDeelnemer])
+    verwerkDeelname({
+      nieuw, setDeelnemer, herlaad,
+      naarStorten: () => router.push(`/potje/${potjeId}/storten`),
+    })
+  }, [potjeId, router, setDeelnemer, herlaad])
 
   if (p.laden) return <Laden label="Potje laden" />
 
