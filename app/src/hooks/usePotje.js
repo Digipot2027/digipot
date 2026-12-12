@@ -4,7 +4,7 @@ import { supabase, sessieKlaar } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
 import { GAST_RPC, naarGastWeergave, isNietGevonden } from '@digipot/shared/gastToegang'
-import { uniekeKanaalNaam } from '@digipot/shared/realtimeKanaal'
+import { uniekeKanaalNaam, maakKanaalStatusHandler, maakLaadVolgorde } from '@digipot/shared/realtimeKanaal'
 import {
   voegDeelnemerToe, werkDeelnemerBij, voegTransactieToe, verwijderTransactie,
 } from '@digipot/shared/realtimeReducers'
@@ -42,8 +42,11 @@ export function usePotje(potjeId) {
   const [fout, setFout] = useState('')
   const [online, setOnline] = useState(true)
   const actief = useRef(true)
+  // Alleen de laatst gestarte load zet de state (zie maakLaadVolgorde).
+  const [volgorde] = useState(maakLaadVolgorde)
 
   const laadData = useCallback(async () => {
+    const nr = volgorde.start()
     try {
       await sessieKlaar
       const [
@@ -64,7 +67,7 @@ export function usePotje(potjeId) {
         if (ie) throw ie
         const gast = naarGastWeergave(info)
         if (!gast) throw pe
-        if (!actief.current) return
+        if (!actief.current || !volgorde.isLaatste(nr)) return
         setPotje(gast.potje)
         setDeelnemers(gast.deelnemers)
         setTransacties(gast.transacties)
@@ -75,7 +78,7 @@ export function usePotje(potjeId) {
       if (pe) throw pe
       if (de) throw de
       if (te) throw te
-      if (!actief.current) return
+      if (!actief.current || !volgorde.isLaatste(nr)) return
 
       setPotje(p)
       setDeelnemers(d)
@@ -85,13 +88,14 @@ export function usePotje(potjeId) {
       const userId = authData?.user?.id ?? null
       setDeelnemer(userId ? (d.find(x => x.user_id === userId) ?? null) : null)
     } catch (e) {
-      if (!actief.current) return
+      if (!actief.current || !volgorde.isLaatste(nr)) return
       const vertaald = logFout(e, { component: 'usePotje', actie: 'laadData' })
       setFout(vertaald || 'Dit potje bestaat niet. Controleer de link.')
     } finally {
-      if (actief.current) setLaden(false)
+      // Alleen de laatste load beëindigt het laden (zie web, e2e PW-1b).
+      if (actief.current && volgorde.isLaatste(nr)) setLaden(false)
     }
-  }, [potjeId])
+  }, [potjeId, volgorde])
 
   const herlaad = useCallback(async () => {
     setVerversen(true)
@@ -140,7 +144,9 @@ export function usePotje(potjeId) {
         .on('postgres_changes',
           { event: 'DELETE', schema: 'public', table: 'transacties', filter: `potje_id=eq.${potjeId}` },
           payload => setTransacties(prev => verwijderTransactie(prev, payload.old)))
-        .subscribe(status => setOnline(status === 'SUBSCRIBED'))
+        // Bij elke SUBSCRIBED opnieuw laden: vangt wijzigingen tussen de eerste
+        // load en het abonnement, en tijdens een verbroken verbinding.
+        .subscribe(maakKanaalStatusHandler({ herlaad: laadData, setOnline }))
     })
 
     const appStatus = AppState.addEventListener('change', status => {

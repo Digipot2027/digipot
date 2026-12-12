@@ -3,7 +3,7 @@ import { supabase } from '../supabaseClient'
 import { logFout } from '../utils/logFout'
 import { metTimeout } from '@digipot/shared/requestTimeout'
 import { GAST_RPC, naarGastWeergave, isNietGevonden } from '@digipot/shared/gastToegang'
-import { uniekeKanaalNaam } from '@digipot/shared/realtimeKanaal'
+import { uniekeKanaalNaam, maakKanaalStatusHandler, maakLaadVolgorde } from '@digipot/shared/realtimeKanaal'
 import {
   voegDeelnemerToe, werkDeelnemerBij, voegTransactieToe, verwijderTransactie,
 } from '@digipot/shared/realtimeReducers'
@@ -31,6 +31,11 @@ import {
  * Traject 11 (2026-12-05): niet-deelnemers krijgen het potje via de RPC
  * potje_voor_deelname (namen, geen bedragen) — zie @digipot/shared/gastToegang.
  *
+ * Gemiste updates (2026-12-11, e2e PW-12): bij elke SUBSCRIBED (eerste keer
+ * én na herverbinden) wordt de data opnieuw geladen, zodat wijzigingen tussen
+ * de eerste load en het abonnement niet verloren gaan. Alleen de laatst
+ * gestarte load zet de state (maakLaadVolgorde).
+ *
  * Traject 7 (2026-12-05): reducers verplaatst naar @digipot/shared/realtimeReducers
  * (gedeeld met de native app).
  *
@@ -44,9 +49,11 @@ export function usePotje(potjeId) {
   const [laden, setLaden] = useState(true)
   const [fout, setFout] = useState('')
   const [online, setOnline] = useState(true)
+  const [volgorde] = useState(maakLaadVolgorde)
 
   // ── Initiële datalaad ────────────────────────────────────────────────────────
   const laadData = useCallback(async () => {
+    const nr = volgorde.start()
     try {
       const [
         { data: p, error: pe },
@@ -67,6 +74,7 @@ export function usePotje(potjeId) {
         if (ie) throw ie
         const gast = naarGastWeergave(info)
         if (!gast) throw pe
+        if (!volgorde.isLaatste(nr)) return
         setPotje(gast.potje)
         setDeelnemers(gast.deelnemers)
         setTransacties(gast.transacties)
@@ -75,6 +83,7 @@ export function usePotje(potjeId) {
       if (pe) throw pe
       if (de) throw de
       if (te) throw te
+      if (!volgorde.isLaatste(nr)) return
 
       setPotje(p)
       setDeelnemers(d)
@@ -85,12 +94,15 @@ export function usePotje(potjeId) {
       const bekende = userId ? (d.find(x => x.user_id === userId) ?? null) : null
       if (bekende) setDeelnemer(bekende)
     } catch (e) {
+      if (!volgorde.isLaatste(nr)) return
       const vertaald = logFout(e, { component: 'usePotje', actie: 'laadData' })
       setFout(vertaald || 'Dit potje bestaat niet. Controleer de link.')
     } finally {
-      setLaden(false)
+      // Alleen de laatste load beëindigt het laden: anders staat laden=false
+      // terwijl potje/deelnemer nog leeg zijn (e2e PW-1b: storten zonder deelnemer).
+      if (volgorde.isLaatste(nr)) setLaden(false)
     }
-  }, [potjeId])
+  }, [potjeId, volgorde])
 
   // ── Realtime abonnementen + online/offline ───────────────────────────────────
   useEffect(() => {
@@ -135,7 +147,7 @@ export function usePotje(potjeId) {
         { event: 'DELETE', schema: 'public', table: 'transacties', filter: `potje_id=eq.${potjeId}` },
         payload => setTransacties(prev => verwijderTransactie(prev, payload.old))
       )
-      .subscribe(status => setOnline(status === 'SUBSCRIBED'))
+      .subscribe(maakKanaalStatusHandler({ herlaad: laadData, setOnline }))
 
     function handleOnline()  { setOnline(true)  }
     function handleOffline() { setOnline(false) }
