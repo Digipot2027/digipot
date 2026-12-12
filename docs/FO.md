@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.25
+**Versie:** 6.28
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -140,7 +140,7 @@ App-naam onder het icoon: **Digipot**. Identificatie in de stores: `nl.digipotap
 | S1 — Instellingen | ✅ (6.1) | Via het tandwiel rechtsboven op Aanmaken, Overzicht en Eindafrekening. Rijen Open potjes, Gesloten potjes, Profiel (met ingestelde naam); onderaan het versienummer. |
 | S2 — Open potjes | ✅ (6.1) | Potjes waaraan je in de app meedoet: naam, aantal deelnemers, aanmaakdatum en "nog te besteden". Tik → potje. Lege staat met knop "Nieuw potje maken". Ververst bij openen en met omlaag trekken. |
 | S3 — Gesloten potjes | ✅ (6.1) | Afgeronde potjes (tot 7 dagen na sluiten) met jouw verrekening: "+€X terug" of "-€X bijbetalen". Tik → Eindafrekening. |
-| S4 — Profiel | ✅ (6.1) | Naam opslaan of verwijderen (max. 30 tekens); wordt vooraf ingevuld op Deelnemer met de hint *"Uit je profiel. Je kunt de naam aanpassen."* **Tekstgrootte:** geen eigen instelling; de app volgt de tekstgrootte van de telefoon, met een knop naar de telefooninstellingen. Weigert de telefoon die te openen, dan verschijnt onder de knop: *"De instellingen konden niet worden geopend. Open de app Instellingen op je telefoon zelf."* (voorgelezen, 6.25). |
+| S4 — Profiel | ✅ (6.1) | Naam opslaan of verwijderen (max. 30 tekens); wordt vooraf ingevuld op Deelnemer met de hint *"Uit je profiel. Je kunt de naam aanpassen."* **Tekstgrootte:** geen eigen instelling; de app volgt de tekstgrootte van de telefoon, met een knop naar de telefooninstellingen. Weigert de telefoon die te openen, dan verschijnt onder de knop: *"De instellingen konden niet worden geopend. Open de app Instellingen op je telefoon zelf."* (voorgelezen, 6.28). |
 
 De app verwijst niet meer naar de webversie (6.0): de knop "Openen in de webversie" en de melding "meedoen kan nog niet" zijn vervallen.
 
@@ -275,7 +275,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
-| 6.25 | 2026-12-12 | **Privacyverklaring en Hulp en contact openen veilig (app, TO 9.31):** weigert de telefoon de browser te openen, dan zie je op Instellingen een melding met het adres om zelf in te typen. Hetzelfde voor de knop naar de telefooninstellingen op Profiel. Voorheen gebeurde er niets en kwam er een foutmelding in Sentry. | Sentry-melding build 1.0.0 (2), Apple-beta-review |
+| 6.28 | 2026-12-12 | **Privacyverklaring en Hulp en contact openen veilig (app, TO 9.34):** weigert de telefoon de browser te openen, dan zie je op Instellingen een melding met het adres om zelf in te typen. Hetzelfde voor de knop naar de telefooninstellingen op Profiel. Voorheen gebeurde er niets en kwam er een foutmelding in Sentry. | Sentry-melding build 1.0.0 (2), Apple-beta-review |
 | 6.24 | 2026-12-12 | **Testdekking wordt bewaakt (TO 9.30):** de automatische controle bij elke wijziging faalt nu als de gedeelde reken- en regelcode niet volledig getest is, of als de testdekking van website of app daalt. Geen wijziging voor de gebruiker. | Teststrategie stap 2 |
 | 6.22 | 2026-12-12 | **Juiste melding bij storten of betalen in een gesloten potje (TO 9.28):** op de website kreeg je bij een storting of betaling in een potje dat net gesloten was de melding dat je sessie niet herkend werd. Nu zie je "Dit potje is gesloten.", zoals in de app en zoals beschreven bij de meldingen. Daarnaast zijn de tests voor meedoen, storten, betalen, sluiten en afmelden vervangen door tests op de echte code. | Teststrategie stap 1: de nieuwe hooktest vond de afwijking |
 | 6.21 | 2026-12-12 | **Potje opent weer meteen (TO 9.27):** sinds versie 6.20 kon het openen van een potje lang blijven laden (soms meer dan 30 seconden) als de live-verbinding een paar keer opnieuw verbond. Nu verschijnt het potje zodra de eerste gegevens binnen zijn; latere verversingen werken het scherm ongemerkt bij. Geldt voor web en app. | Regressie uit 6.20, gevonden door de app-test (Maestro) |

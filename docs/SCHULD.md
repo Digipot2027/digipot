@@ -1,6 +1,6 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.30
+**Versie:** 1.32
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
@@ -722,12 +722,12 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Oplossing** | `uniekeKanaalNaam()` (`@digipot/shared/realtimeKanaal`) in web en app; `gestopt`-vlag per effect-run in de app-hook. Regressietest met echte `RealtimeClient`. |
 | **Restrisico** | Rest van `usePotje` (app) blijft zonder unit tests; e2e met Maestro staat onder I1. |
 
-### I15 — Onafgevangen `Linking.openURL`/`openSettings` (app)
+### I16 — Onafgevangen `Linking.openURL`/`openSettings` (app)
 
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | ✅ Afgelost (TO 9.31, 2026-12-12) |
+| **Status** | ✅ Afgelost (TO 9.34, 2026-12-12) |
 | **Omschrijving** | `SchermInstellingen` opende de privacyverklaring en hulppagina met een kale `Linking.openURL`. Weigerde iOS de browser (Apple-beta-review, build 1.0.0 (2)), dan zag de gebruiker niets en kwam er een onhandled rejection in Sentry. Zelfde op Profiel met `Linking.openSettings()` ("Unable to open app settings"). |
 | **Oplossing** | `openWebpagina()` vangt de weigering af; Instellingen toont het adres in een voorgelezen, selecteerbare foutmelding. `openTelefoonInstellingen()` doet hetzelfde voor Profiel. Statische test voorkomt nieuwe rechtstreekse `Linking.openURL`/`openSettings` in schermen, componenten en routes. `openTikkie` en `deelLink` vingen al af. |
 | **Restrisico** | Weergave van de melding zelf is niet met een unit test gedekt (schermen, zie I1); handmatig of met Maestro te testen. |
@@ -833,7 +833,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | I12 — DELETE op transacties | Hoog | ✅ Afgelost (traject 12) |
 | I13 — INSERT op alle kolommen | Medium | ✅ Afgelost (traject 12) |
 | I14 — Realtime-kanaalnaam gedeeld tussen schermen | Medium | ✅ Afgelost (TO 9.20) |
-| I15 — Onafgevangen openURL/openSettings (app) | Medium | ✅ Afgelost (TO 9.31) |
+| I16 — Onafgevangen openURL/openSettings (app) | Medium | ✅ Afgelost (TO 9.34) |
 | J1 — Race saldocontrole / max. deelnemers | Medium | ✅ Afgelost (traject 13) |
 | J2 — E2e tegen productie | Medium | ✅ Afgelost (traject 13b) |
 | J3 — Deellink zonder rollen | Medium | 🟡 Geaccepteerd |
@@ -872,7 +872,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
-| 1.30 | 2026-12-12 | I15 toegevoegd en afgelost (Sentry build 1.0.0 (2), TO 9.31). I2 bijgewerkt met de DNS-stand (Provalue). |
+| 1.32 | 2026-12-12 | I16 toegevoegd en afgelost (Sentry build 1.0.0 (2), TO 9.34). I2 bijgewerkt met de DNS-stand (Provalue). |
 | 1.29 | 2026-12-11 | Gecontroleerd bij TO 9.22 (eindafrekening laatste afmelder): geen nieuwe schuld, de bug is opgelost met test. J5-status rechtgezet: Edge Functions waren al verwijderd. Bekend, geen schuld: `trg_sluit_potje_bij_laatste_afmelding` staat niet in `supabase/migrations/` (definitie alleen in de database). |
 | 1.28 | 2026-12-11 | Gecontroleerd bij TO 9.21 (privacyverklaring 2.0): geen nieuwe schuld. I2 bijgewerkt met de Cloudflare-stand. Configuratie vóór livegang staat in STORE.md stap 18 en 20–23. |
 | 1.27 | 2026-12-11 | I14 toegevoegd en afgelost (Sentry DIGIPOT-APP-1, TO 9.20). |
