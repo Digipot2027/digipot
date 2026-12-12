@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.20
+**Versie:** 6.21
 **Datum:** 2026-12-11
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -275,6 +275,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.21 | 2026-12-12 | **Potje opent weer meteen (TO 9.27):** sinds versie 6.20 kon het openen van een potje lang blijven laden (soms meer dan 30 seconden) als de live-verbinding een paar keer opnieuw verbond. Nu verschijnt het potje zodra de eerste gegevens binnen zijn; latere verversingen werken het scherm ongemerkt bij. Geldt voor web en app. | Regressie uit 6.20, gevonden door de app-test (Maestro) |
 | 6.20 | 2026-12-11 | **Geen gemiste live-updates meer (TO 9.26):** gebeurde er iets in het potje vlak nadat je het opende, of terwijl je verbinding even weg was (bijvoorbeeld een betaling of afmelding van een ander), dan zag je dat pas na verversen. Nu ververst het scherm zich automatisch zodra de live-verbinding (weer) staat. Geldt voor web en app. | Gevonden via de wankele e2e-test PW-12 |
 | 6.19 | 2026-12-11 | **Test voor maximum deelnemers en sluiten bij laatste afmelding (TO 9.25):** nieuwe e2e-test PW-19 borgt dat een potje maximaal 20 deelnemers heeft (afgemelde tellen mee, ook bij gelijktijdig meedoen) en dat het potje sluit zodra de laatste actieve deelnemer zich afmeldt, maar niet eerder. Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: beide database-triggers hadden geen test |
 | 6.18 | 2026-12-11 | **Test voor de opruimjobs (TO 9.24):** nieuwe e2e-test PW-18 borgt dat een open potje na 24 uur automatisch sluit, na 7 dagen met alle gegevens verdwijnt, en dat jongere potjes ongemoeid blijven. Elke verwijderde transactie staat daarna in het controlelog. Geen wijziging voor de gebruiker. | Coverage-analyse 2026-12-11: deze jobs verwijderen data en hadden geen test |

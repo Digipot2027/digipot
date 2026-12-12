@@ -48,17 +48,29 @@ export function maakKanaalStatusHandler({ herlaad, setOnline }) {
 }
 
 /**
- * Volgorde van dataloads bewaken: alleen het resultaat van de laatst gestarte
- * load mag de state zetten. Zonder deze bewaking kan de eerste load (gestart
- * vóór het abonnement) later binnenkomen dan de herlaadbeurt na `SUBSCRIBED`
- * en de nieuwere data alsnog overschrijven.
+ * Volgorde van dataloads bewaken: een resultaat wordt alleen toegepast als er
+ * nog geen nieuwer resultaat is toegepast. Zo kan de eerste load (gestart vóór
+ * het abonnement) de data van de herlaadbeurt na `SUBSCRIBED` niet meer
+ * overschrijven, maar beëindigt hij wel het laadscherm als hij als eerste klaar
+ * is.
  *
- * @returns {{ start: () => number, isLaatste: (nr: number) => boolean }}
+ * Eerdere versie (TO 9.26) liet alleen de láátst gestarte load toe. Elke nieuwe
+ * `SUBSCRIBED` (of terugkeer naar de app) hield het laadscherm dan vast tot die
+ * load klaar was; bij herhaalde herverbindingen bleef het laadscherm > 30 s
+ * staan (Maestro flow 02, PR 112).
+ *
+ * @returns {{ start: () => number, magToepassen: (nr: number) => boolean }}
+ *   `magToepassen` markeert het resultaat meteen als toegepast als het mag.
  */
 export function maakLaadVolgorde() {
-  let laatste = 0
+  let gestart = 0
+  let toegepast = 0
   return {
-    start: () => ++laatste,
-    isLaatste: nr => nr === laatste,
+    start: () => ++gestart,
+    magToepassen: nr => {
+      if (nr <= toegepast) return false
+      toegepast = nr
+      return true
+    },
   }
 }
