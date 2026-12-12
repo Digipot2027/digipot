@@ -53,9 +53,9 @@ Wijzigingen op `main` na build 3 die de app raken. Bij de volgende build verplaa
 
 | | |
 |---|---|
-| Commit | `2f68166` (merge PR #109) — **aanname**, zie hieronder |
+| Commit | waarschijnlijk `2f68166` (merge PR #109); app-code gelijk aan `a226e64` |
 | Kanaal | TestFlight, interne groep |
 
 Eerste store-build. Bevat de volledige app tot en met traject 14: Aanmaken, Deelnemer, Storten, Overzicht met Betaling, Afmelden en Pot sluiten, Eindafrekening met vereffening en Tikkie-knop, Instellingen (Open potjes, Gesloten potjes, Profiel), anonieme sessie in de Keychain, deellinks, alleen-lezen voor niet-deelnemers en de vergrendelingen uit de securityreview van 9 december.
 
-*Aanname commit:* build 1 is gemaakt op 11 december tussen de merge van PR #109 (`2f68166`) en PR #110 (`a226e64`). PR #110 wijzigde alleen `eas.json`, dus de app-code is in beide commits gelijk. De exacte commit staat in EAS bij de build (*Commit*); bij afwijking hier corrigeren.
+*Commit:* build 1 is gemaakt op 11 december tussen de merge van PR #109 (`2f68166`) en PR #110 (`a226e64`). PR #110 wijzigde alleen `eas.json`, dus de app-code is in beide commits gelijk; welke van de twee het precies was, maakt voor de inhoud niet uit. Vanaf build 2 is de commit exact vastgelegd.
