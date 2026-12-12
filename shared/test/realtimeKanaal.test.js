@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { uniekeKanaalNaam, maakKanaalStatusHandler, maakLaadVolgorde } from '@digipot/shared/realtimeKanaal'
+import { uniekeKanaalNaam, maakKanaalStatusHandler, maakDatabaseKlaarHandler, maakLaadVolgorde } from '@digipot/shared/realtimeKanaal'
 
 describe('uniekeKanaalNaam', () => {
   it('begint met de opgegeven basis', () => {
@@ -44,6 +44,45 @@ describe('maakKanaalStatusHandler', () => {
     handler('SUBSCRIBED')
     expect(herlaad).toHaveBeenCalledTimes(2)
     expect(setOnline.mock.calls.map(([v]) => v)).toEqual([true, false, true])
+  })
+})
+
+describe('maakDatabaseKlaarHandler (e2e PW-13b)', () => {
+  function maak() {
+    const herlaad = vi.fn()
+    return { herlaad, handler: maakDatabaseKlaarHandler({ herlaad }) }
+  }
+
+  it("postgres_changes 'ok': opnieuw laden (wijziging tussen SUBSCRIBED en databasekoppeling)", () => {
+    const { herlaad, handler } = maak()
+    handler({ extension: 'postgres_changes', status: 'ok', message: 'Subscribed to PostgreSQL', channel: 'potje-x' })
+    expect(herlaad).toHaveBeenCalledTimes(1)
+  })
+
+  it("postgres_changes met status 'error': niet laden (er komen dan geen events)", () => {
+    const { herlaad, handler } = maak()
+    handler({ extension: 'postgres_changes', status: 'error', message: 'Unable to subscribe' })
+    expect(herlaad).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['ander extension', { extension: 'broadcast', status: 'ok' }],
+    ['zonder extension', { status: 'ok' }],
+    ['leeg object', {}],
+    ['null', null],
+    ['undefined', undefined],
+    ['tekst', 'ok'],
+  ])('%s: niet laden', (_naam, payload) => {
+    const { herlaad, handler } = maak()
+    handler(payload)
+    expect(herlaad).not.toHaveBeenCalled()
+  })
+
+  it('na herverbinden komt het bericht opnieuw: elke keer laden', () => {
+    const { herlaad, handler } = maak()
+    const ok = { extension: 'postgres_changes', status: 'ok' }
+    handler(ok); handler(ok)
+    expect(herlaad).toHaveBeenCalledTimes(2)
   })
 })
 
