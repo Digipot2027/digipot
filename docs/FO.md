@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.25
+**Versie:** 6.28
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -149,7 +149,7 @@ App-naam onder het icoon: **Digipot**. Identificatie in de stores: `nl.digipotap
 | S1 — Instellingen | ✅ (6.1) | Via het tandwiel rechtsboven op Aanmaken, Overzicht en Eindafrekening. Rijen Open potjes, Gesloten potjes, Profiel (met ingestelde naam); onderaan het versienummer. |
 | S2 — Open potjes | ✅ (6.1) | Potjes waaraan je in de app meedoet: naam, aantal deelnemers, aanmaakdatum en "nog te besteden". Tik → potje. Lege staat met knop "Nieuw potje maken". Ververst bij openen en met omlaag trekken. |
 | S3 — Gesloten potjes | ✅ (6.1) | Afgeronde potjes (tot 7 dagen na sluiten) met jouw verrekening: "+€X terug" of "-€X bijbetalen". Tik → Eindafrekening. |
-| S4 — Profiel | ✅ (6.1) | Naam opslaan of verwijderen (max. 30 tekens); wordt vooraf ingevuld op Deelnemer met de hint *"Uit je profiel. Je kunt de naam aanpassen."* **Tekstgrootte:** geen eigen instelling; de app volgt de tekstgrootte van de telefoon, met een knop naar de telefooninstellingen. |
+| S4 — Profiel | ✅ (6.1) | Naam opslaan of verwijderen (max. 30 tekens); wordt vooraf ingevuld op Deelnemer met de hint *"Uit je profiel. Je kunt de naam aanpassen."* **Tekstgrootte:** geen eigen instelling; de app volgt de tekstgrootte van de telefoon, met een knop naar de telefooninstellingen. Weigert de telefoon die te openen, dan verschijnt onder de knop: *"De instellingen konden niet worden geopend. Open de app Instellingen op je telefoon zelf."* (voorgelezen, 6.28). |
 
 De app verwijst niet meer naar de webversie (6.0): de knop "Openen in de webversie" en de melding "meedoen kan nog niet" zijn vervallen.
 
@@ -187,7 +187,7 @@ Identiek aan web (zelfde bron): potjesnaam verplicht, max. 30 tekens en zonder o
 - **App-icoon:** een glas vol eurobiljetten op een blauwe achtergrond. Op Android verkleind binnen de veilige zone van het ronde of afgeronde icoon.
 - **Opstartscherm:** hetzelfde glas op blauw (`#03299b`).
 - **Merkkleur blauw** (`#1d4ed8`): primaire knoppen, snelkeuzebedragen, laad- en verversindicator. Groen blijft voor betekenis: "geslaagd", "krijgt geld terug", open potje. Rood voor fouten en onomkeerbare acties.
-- **Instellingen** heeft twee extra rijen: **Privacyverklaring** en **Hulp en contact**; beide openen de webpagina in de browser.
+- **Instellingen** heeft twee extra rijen: **Privacyverklaring** en **Hulp en contact**; beide openen de webpagina in de browser. Weigert de telefoon de browser te openen (bijvoorbeeld omdat Safari via Schermtijd of een bedrijfsbeheerprofiel is afgeschermd), dan blijft de gebruiker op Instellingen en verschijnt onder de rijen in rood: "De pagina kon niet worden geopend. Ga in je browser naar digipotapp.nl/privacy." (of `/support`). De melding wordt voorgelezen door VoiceOver en TalkBack, en de tekst is te selecteren en kopiëren. Een volgende tik wist de melding en probeert opnieuw. Edge case: is het domein zelf onbereikbaar, dan opent de browser wel en toont die zijn eigen foutpagina; dat ziet de app niet.
 
 ### Links naar de app (6.3, actief zodra de stores en digipotapp.nl live zijn)
 
@@ -284,6 +284,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.28 | 2026-12-12 | **Privacyverklaring en Hulp en contact openen veilig (app, TO 9.34):** weigert de telefoon de browser te openen, dan zie je op Instellingen een melding met het adres om zelf in te typen. Hetzelfde voor de knop naar de telefooninstellingen op Profiel. Voorheen gebeurde er niets en kwam er een foutmelding in Sentry. | Sentry-melding build 1.0.0 (2), Apple-beta-review |
 | 6.25 | 2026-12-12 | **Open en Gesloten potjes op de website vinden je potjes weer zonder profielnaam (TO 9.31):** de lijsten toonden op de website alleen potjes als je in Profiel een naam had ingesteld, en zochten op die naam. Nu tonen ze, net als in de app, alle potjes waaraan je in deze browser meedoet. Je eigen verrekening bij een gesloten potje is altijd die van jezelf, ook als iemand anders in dat potje je profielnaam heeft. Een potje waaraan je in een andere browser of op een ander apparaat meedeed, zie je hier niet (zoals in de app). Edge case: wie zijn browsergegevens wist, krijgt een nieuwe sessie en ziet eerdere potjes niet meer in de lijst; de link naar het potje blijft werken voor meelezen, maar je wordt daar niet meer als jezelf herkend (bestaand gedrag). | Testvalidatie: de oude tests testten een kopie van de code en misten dit |
 | 6.24 | 2026-12-12 | **Testdekking wordt bewaakt (TO 9.30):** de automatische controle bij elke wijziging faalt nu als de gedeelde reken- en regelcode niet volledig getest is, of als de testdekking van website of app daalt. Geen wijziging voor de gebruiker. | Teststrategie stap 2 |
 | 6.23 | 2026-12-12 | **Automatische tests voor de app (traject 15, TO 9.29):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Voor VoiceOver- en TalkBack-gebruikers: de naam van een invoerveld (bijv. "Jouw naam") wordt nog maar één keer voorgelezen; voorheen las de app eerst het label en daarna het veld. Opgelost: wie in de app via een link meedeed, zag daarna op het Overzicht € 0,00 in de pot en € 0 per deelnemer, tot hij de lijst ververste. Nu staan de bedragen er direct. Verder geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
