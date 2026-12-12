@@ -33,8 +33,9 @@ import {
  *
  * Gemiste updates (2026-12-11, e2e PW-12): bij elke SUBSCRIBED (eerste keer
  * én na herverbinden) wordt de data opnieuw geladen, zodat wijzigingen tussen
- * de eerste load en het abonnement niet verloren gaan. Alleen de laatst
- * gestarte load zet de state (maakLaadVolgorde).
+ * de eerste load en het abonnement niet verloren gaan. Een ouder resultaat
+ * overschrijft nooit een nieuwer; de eerste toegepaste load beëindigt het
+ * laden (maakLaadVolgorde, TO 9.28).
  *
  * Traject 7 (2026-12-05): reducers verplaatst naar @digipot/shared/realtimeReducers
  * (gedeeld met de native app).
@@ -54,6 +55,7 @@ export function usePotje(potjeId) {
   // ── Initiële datalaad ────────────────────────────────────────────────────────
   const laadData = useCallback(async () => {
     const nr = volgorde.start()
+    let toegepast = false
     try {
       const [
         { data: p, error: pe },
@@ -74,33 +76,39 @@ export function usePotje(potjeId) {
         if (ie) throw ie
         const gast = naarGastWeergave(info)
         if (!gast) throw pe
-        if (!volgorde.isLaatste(nr)) return
+        if (!volgorde.magToepassen(nr)) return
+        toegepast = true
         setPotje(gast.potje)
         setDeelnemers(gast.deelnemers)
         setTransacties(gast.transacties)
+        setFout('')
         return
       }
       if (pe) throw pe
       if (de) throw de
       if (te) throw te
-      if (!volgorde.isLaatste(nr)) return
+      if (!volgorde.magToepassen(nr)) return
+      toegepast = true
 
       setPotje(p)
       setDeelnemers(d)
       setTransacties(t)
+      setFout('')
 
       // Deelnemer-herkenning via auth.uid()
       const userId = authData?.user?.id ?? null
       const bekende = userId ? (d.find(x => x.user_id === userId) ?? null) : null
       if (bekende) setDeelnemer(bekende)
     } catch (e) {
-      if (!volgorde.isLaatste(nr)) return
+      if (!volgorde.magToepassen(nr)) return
+      toegepast = true
       const vertaald = logFout(e, { component: 'usePotje', actie: 'laadData' })
       setFout(vertaald || 'Dit potje bestaat niet. Controleer de link.')
     } finally {
-      // Alleen de laatste load beëindigt het laden: anders staat laden=false
-      // terwijl potje/deelnemer nog leeg zijn (e2e PW-1b: storten zonder deelnemer).
-      if (volgorde.isLaatste(nr)) setLaden(false)
+      // Alleen een toegepaste load beëindigt het laden: anders staat laden=false
+      // terwijl potje/deelnemer nog leeg zijn (e2e PW-1b). De eerste die klaar
+      // is telt; een latere herlaadbeurt houdt het laadscherm niet vast.
+      if (toegepast) setLaden(false)
     }
   }, [potjeId, volgorde])
 

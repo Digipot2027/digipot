@@ -42,11 +42,12 @@ export function usePotje(potjeId) {
   const [fout, setFout] = useState('')
   const [online, setOnline] = useState(true)
   const actief = useRef(true)
-  // Alleen de laatst gestarte load zet de state (zie maakLaadVolgorde).
+  // Een ouder resultaat overschrijft nooit een nieuwer (zie maakLaadVolgorde).
   const [volgorde] = useState(maakLaadVolgorde)
 
   const laadData = useCallback(async () => {
     const nr = volgorde.start()
+    let toegepast = false
     try {
       await sessieKlaar
       const [
@@ -67,7 +68,8 @@ export function usePotje(potjeId) {
         if (ie) throw ie
         const gast = naarGastWeergave(info)
         if (!gast) throw pe
-        if (!actief.current || !volgorde.isLaatste(nr)) return
+        if (!actief.current || !volgorde.magToepassen(nr)) return
+        toegepast = true
         setPotje(gast.potje)
         setDeelnemers(gast.deelnemers)
         setTransacties(gast.transacties)
@@ -78,7 +80,8 @@ export function usePotje(potjeId) {
       if (pe) throw pe
       if (de) throw de
       if (te) throw te
-      if (!actief.current || !volgorde.isLaatste(nr)) return
+      if (!actief.current || !volgorde.magToepassen(nr)) return
+      toegepast = true
 
       setPotje(p)
       setDeelnemers(d)
@@ -88,12 +91,14 @@ export function usePotje(potjeId) {
       const userId = authData?.user?.id ?? null
       setDeelnemer(userId ? (d.find(x => x.user_id === userId) ?? null) : null)
     } catch (e) {
-      if (!actief.current || !volgorde.isLaatste(nr)) return
+      if (!actief.current || !volgorde.magToepassen(nr)) return
+      toegepast = true
       const vertaald = logFout(e, { component: 'usePotje', actie: 'laadData' })
       setFout(vertaald || 'Dit potje bestaat niet. Controleer de link.')
     } finally {
-      // Alleen de laatste load beëindigt het laden (zie web, e2e PW-1b).
-      if (actief.current && volgorde.isLaatste(nr)) setLaden(false)
+      // Alleen een toegepaste load beëindigt het laden (zie web, e2e PW-1b);
+      // de eerste die klaar is telt, latere herlaadbeurten houden niets vast.
+      if (actief.current && toegepast) setLaden(false)
     }
   }, [potjeId, volgorde])
 
