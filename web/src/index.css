@@ -10,7 +10,7 @@
 :root[data-tekstgrootte='extra-groot'] { font-size: 22px; }
 
 :root {
-  --groen: #16a34a;
+  --groen: #15803d;        /* WCAG 1.4.3 (TO 9.38, axe PW-20): wit op groen en groen op wit 5,0:1 — was #16a34a = 3,3:1 */
   --groen-700: #15803d;    /* WCAG 1.4.3: contrast 4.6:1 op groen-licht — voor knop-aanmelden tekst */
   --groen-licht: #dcfce7;
   --rood: #dc2626;
