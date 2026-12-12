@@ -11,6 +11,7 @@ import Knop from '../componenten/Knop'
 import Foutmelding from '../componenten/Foutmelding'
 import { useAankondiging } from '../hooks/useAankondiging'
 import { kleuren, maten } from '../thema'
+import { ZICHTBAAR_LABEL } from '../utils/toegankelijkheid'
 
 /**
  * S4 — Profiel (app).
@@ -56,7 +57,7 @@ export default function SchermProfiel() {
             <Text style={stijlen.uitleg}>
               Je naam wordt alvast ingevuld als je meedoet aan een potje. Hij blijft alleen op deze telefoon.
             </Text>
-            <Text style={stijlen.label} nativeID="label-profiel">Jouw naam</Text>
+            <Text style={stijlen.label} nativeID="label-profiel" {...ZICHTBAAR_LABEL}>Jouw naam</Text>
             <TextInput
               style={[stijlen.input, fout ? stijlen.inputFout : null]}
               value={naam}

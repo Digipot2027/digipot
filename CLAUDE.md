@@ -35,9 +35,11 @@ npm run test:ui   # Run tests with Vitest UI
 npm run e2e           # Alle 5 browsers (lokaal)
 npm run e2e:chromium  # Chromium only — snelste feedback
 npm run e2e:report    # HTML rapport openen
+npm run e2e:app       # App-e2e met Maestro (iOS-simulator, e2e-build met DIGIPOT_E2E=1, zie TO §18)
+npm run e2e:app:opruimen  # [APP-E2E]-testpotjes uit Digipot-test verwijderen
 ```
 
-**E2e draait tegen de testdatabase Digipot-test, nooit tegen productie (securityreview M1, TO §18 *Testdatabase*).** Lokaal uit `.env.e2e.local` (repo-root), in CI uit de secrets `E2E_SUPABASE_*`. `web/e2e/testomgeving.js` laat alleen de host van Digipot-test toe (allowlist) en stopt elke andere run. Nieuwe migraties eerst op Digipot-test toepassen, daarna op productie.
+**E2e draait tegen de testdatabase Digipot-test, nooit tegen productie (securityreview M1, TO §18 *Testdatabase*).** Lokaal uit `.env.e2e.local` (repo-root), in CI uit de secrets `E2E_SUPABASE_*`. `web/e2e/testomgeving.js` laat alleen de host van Digipot-test toe (allowlist) en stopt elke andere run. De app-e2e (Maestro, `.github/workflows/app-e2e.yml`) bouwt met `DIGIPOT_E2E=1`: `app/config/e2eOmgeving.js` laadt dan `.env.e2e.local`, staat alleen Digipot-test toe en haalt Sentry/PostHog uit de bundle. Selecteer in Maestro-flows op toegankelijke naam, niet op `testID`. Nieuwe migraties eerst op Digipot-test toepassen, daarna op productie.
 
 ## Git-workflow
 

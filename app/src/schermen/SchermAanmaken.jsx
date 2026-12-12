@@ -13,6 +13,7 @@ import Knop from '../componenten/Knop'
 import Kaart from '../componenten/Kaart'
 import Tandwiel from '../componenten/Tandwiel'
 import { kleuren, maten } from '../thema'
+import { ZICHTBAAR_LABEL } from '../utils/toegankelijkheid'
 
 /**
  * Scherm 1 — Aanmaken (app).
@@ -69,7 +70,7 @@ export default function SchermAanmaken() {
               Start een nieuw groepspotje en deel de link met je vrienden.
             </Text>
 
-            <Text style={stijlen.label} nativeID="label-naam">Naam van het potje</Text>
+            <Text style={stijlen.label} nativeID="label-naam" {...ZICHTBAAR_LABEL}>Naam van het potje</Text>
             <TextInput
               style={[stijlen.input, fout ? stijlen.inputFout : null]}
               value={naam}
