@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.28
+**Versie:** 6.29
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -113,7 +113,7 @@ Gedekte scenario's (web, Playwright):
 | PW-10: Naambotsing | Bezette naam, profielnaam pre-ingevuld, fout-reset |
 | PW-11: Realtime sluiting | Potje sluit terwijl op overzicht of stortenscherm |
 | PW-12: Twee devices | Realtime sync, naamconflict, afmelding zichtbaar |
-| PW-13: Undo en afmelden | Undo flow, betaling bij saldo=0, geblokkeerde undo |
+| PW-13: Betaling en afmelden | Betaling verlaagt het saldo, afgemelde deelnemer kan niet meer storten, betaling bij saldo=0 |
 | PW-14: Eigenaar-check deelnemen | Deelnemen namens een ander of zonder sessie wordt geweigerd |
 | PW-15: Schrijfrechten | Sluiten/afmelden alleen volgens de regels, tijd van de server; directe wijzigingen via de API geweigerd |
 | PW-16: Securityreview | Gelijktijdige betalingen brengen het saldo nooit onder nul; naamregels gelden ook in de database |
@@ -284,6 +284,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.29 | 2026-12-12 | **Browsertests controleren de eindafrekening tot op de cent (TO 9.35):** de tests die een potje sluiten keken alleen of de eindafrekening verscheen; nu controleren ze ook de bedragen, wie geld terugkrijgt en wie moet bijbetalen, en de overboeking. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.28 | 2026-12-12 | **Privacyverklaring en Hulp en contact openen veilig (app, TO 9.34):** weigert de telefoon de browser te openen, dan zie je op Instellingen een melding met het adres om zelf in te typen. Hetzelfde voor de knop naar de telefooninstellingen op Profiel. Voorheen gebeurde er niets en kwam er een foutmelding in Sentry. | Sentry-melding build 1.0.0 (2), Apple-beta-review |
 | 6.27 | 2026-12-12 | **Tests controleren nu de echte schermen (TO 9.33):** de automatische tests voor Storten, Overzicht, Eindafrekening, Deelnemer, Profiel en de meldingen testten tot nu een kopie van de code; ze zijn vervangen door tests die de echte schermen openen en bedienen (bijv. de eindafrekening van referentiescenario A tot op de cent). Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.26 | 2026-12-12 | **Extra controles op de rekenregels (TO 9.32):** nieuwe tests borgen wie aan wie betaalt bij de eindafrekening (grootste bedragen eerst, zo min mogelijk overboekingen), dat een restant van één cent nog wordt verrekend, en de regel "laatste afmelder draagt het restant". Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
