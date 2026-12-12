@@ -21,6 +21,8 @@ import { sluitPotjeInDatabase, meldAfInDatabase } from '@digipot/shared/potjeSch
  * UX (2026-04-26): undo-functionaliteit verwijderd.
  * Traject 12 (2026-12-06): sluiten en afmelden via de RPC's sluit_potje en
  * meld_af (@digipot/shared/potjeSchrijfacties); de database zet de tijd.
+ * Testdekking (2026-12-12): handleTransactie geeft potjeStatus mee, zodat een
+ * gesloten potje de melding POTJE_GESLOTEN geeft i.p.v. een RLS-fout (42501).
  */
 
 export function usePotjeActies({
@@ -76,7 +78,7 @@ export function usePotjeActies({
   const handleTransactie = useCallback(async (type, bedrag) => {
     // Regels gedeeld met de app (traject 8): @digipot/shared/transactieRegels
     const saldi = berekenSaldi(deelnemers, transacties)
-    const regelFout = controleerTransactie({ deelnemer, type, bedrag, potSaldo: saldi.potSaldo })
+    const regelFout = controleerTransactie({ deelnemer, type, bedrag, potSaldo: saldi.potSaldo, potjeStatus: potje?.status })
     if (regelFout) throw new Error(regelFout)
 
     const { error } = await metTimeout(supabase
@@ -92,7 +94,7 @@ export function usePotjeActies({
         : `Betaling van ${formatBedrag(bedrag, valuta)} geregistreerd.`,
       'ok'
     )
-  }, [potjeId, deelnemer, deelnemers, transacties, valuta, setModaal, toonToast])
+  }, [potjeId, potje?.status, deelnemer, deelnemers, transacties, valuta, setModaal, toonToast])
 
   // ── handleSluiten ────────────────────────────────────────────────────────────
 
