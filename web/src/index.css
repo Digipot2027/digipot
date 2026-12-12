@@ -429,7 +429,7 @@ tr[role="button"]:focus-visible,
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--grijs-400);
+  color: var(--grijs-600); /* WCAG 1.4.3 (TO 9.38): was grijs-400 = 2,5:1 */
   margin-bottom: 0;
 }
 
@@ -554,7 +554,13 @@ tr[role="button"]:focus-visible,
 /* Bevestig-knop disabled-staat in sheet (grijs, niet rood) */
 .knop-bevestig-inactief {
   background: var(--grijs-200);
-  color: var(--grijs-500);
+  color: var(--grijs-600); /* WCAG 1.4.3 (TO 9.38): knop blijft klikbaar (toont validatie), dus contrast nodig; was grijs-500 = 3,9:1 */
+}
+
+/* Alleen voor schermlezers (TO 9.38) */
+.visueel-verborgen {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
 /* Annuleer-knop in sheet — wit met border, vetgedrukt */
@@ -812,7 +818,7 @@ tr[role="button"]:focus-visible,
   text-align: right;
   padding: 10px 6px;
   white-space: nowrap;
-  color: var(--grijs-400);
+  color: var(--grijs-500); /* WCAG 1.4.3 (TO 9.38): was grijs-400 = 2,5:1 */
 }
 .deelnemer-rij__betaald-cel--actief { color: var(--grijs-900); }
 

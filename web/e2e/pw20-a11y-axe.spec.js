@@ -62,6 +62,9 @@ test.describe('PW-20: toegankelijkheid (axe, WCAG 2.2 AA)', () => {
     // actieve knop scannen.
     await page.getByLabel(/Naam van het potje/i).fill('Weekendje weg')
     await expect(page.getByRole('button', { name: /Potje aanmaken/i })).toBeEnabled()
+    // .knop heeft een opacity-transitie (0,2 s): pas scannen als die klaar is,
+    // anders meet axe een halfdoorzichtige knop (vals contrastprobleem).
+    await expect(page.getByRole('button', { name: /Potje aanmaken/i })).toHaveCSS('opacity', '1')
     await controleer(page, 'Nieuw potje (ingevuld)')
   })
 

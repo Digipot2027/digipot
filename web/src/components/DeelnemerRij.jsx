@@ -42,13 +42,16 @@ function DeelnemerRij({ deelnemer, saldi, isIkzelf, onClick, valuta = STANDAARD_
       onKeyDown={handleKeyDown}
       role="button"
       tabIndex={0}
-      aria-label={`Details van ${deelnemer.naam}${isAfgemeld ? ', afgemeld' : ''}`}
       className={`deelnemer-rij${isAfgemeld ? ' deelnemer-rij--afgemeld' : ''}`}
     >
       {/* Naam-cel — overflow:hidden + ellipsis zodat lange namen de bedragkolommen
           niet wegdrukken in de table-layout:fixed tabel op smalle schermen (320px).
-          Volledige naam is beschikbaar via aria-label op de <tr> en via de detail-sheet. */}
+          Volledige naam is beschikbaar via de toegankelijke naam van de rij en de detail-sheet. */}
       <td className="deelnemer-rij__naam-cel">
+        {/* WCAG 2.5.3 Label in Name (TO 9.38, axe PW-20): de toegankelijke naam komt
+            uit de zichtbare tekst van de rij (naam, (jij), Afgemeld, bedragen) met
+            alleen "Details van" ervoor. Een eigen aria-label week af van wat je ziet. */}
+        <span className="visueel-verborgen">Details van </span>
         <span className={`deelnemer-rij__naam-inhoud${isIkzelf ? ' deelnemer-rij__naam-inhoud--ikzelf' : ''}`}>
           <span className={`deelnemer-rij__naam-tekst${isAfgemeld ? ' deelnemer-rij__naam-tekst--afgemeld' : ''}`}>
             {deelnemer.naam}{isIkzelf ? ' (jij)' : ''}

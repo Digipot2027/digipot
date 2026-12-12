@@ -59,13 +59,7 @@ function DeelKnop({ potjeNaam, variant = 'secundair', className = '' }) {
       }
       onClick={handleDelen}
       aria-live="polite"
-      aria-label={
-        status === 'gekopieerd'
-          ? 'Link gekopieerd naar klembord'
-          : isMobiel
-          ? 'Nodig vrienden uit voor dit potje'
-          : 'Kopieer de link naar dit potje'
-      }
+      // WCAG 2.5.3 (TO 9.38): geen aparte aria-label; de zichtbare tekst is de naam.
     >
       <Icon size={16} aria-hidden="true" strokeWidth={2} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />
       {label}

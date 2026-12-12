@@ -46,9 +46,10 @@ function renderRij(props) {
 }
 
 describe('DeelnemerRij', () => {
-  it('DR-01: actieve deelnemer — naam, bedragen, aria-label zonder afgemeld', () => {
+  it('DR-01: actieve deelnemer — naam, bedragen, toegankelijke naam = zichtbare tekst (WCAG 2.5.3)', () => {
     const { rij } = renderRij()
-    expect(rij).toHaveAttribute('aria-label', 'Details van Jan')
+    expect(rij).toHaveAccessibleName(/^Details van Jan /)
+    expect(rij).not.toHaveAttribute('aria-label')
     expect(rij).toHaveTextContent('Jan')
     expect(rij).not.toHaveTextContent('(jij)')
     expect(rij).not.toHaveTextContent('Afgemeld')
@@ -59,9 +60,9 @@ describe('DeelnemerRij', () => {
     expect(cellen[2]).toHaveClass('deelnemer-rij__betaald-cel--actief')
   })
 
-  it('DR-02: afgemelde deelnemer — badge, klasse en ", afgemeld" in aria-label', () => {
+  it('DR-02: afgemelde deelnemer — badge, klasse en "Afgemeld" in de toegankelijke naam', () => {
     const { rij } = renderRij({ deelnemer: { id: 'd1', naam: 'Jan', actief: false } })
-    expect(rij).toHaveAttribute('aria-label', 'Details van Jan, afgemeld')
+    expect(rij).toHaveAccessibleName(/^Details van Jan Afgemeld /)
     expect(rij).toHaveClass('deelnemer-rij--afgemeld')
     expect(within(rij).getByText('Afgemeld')).toBeInTheDocument()
   })
