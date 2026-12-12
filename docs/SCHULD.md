@@ -1,7 +1,7 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.29
-**Datum:** 2026-12-11
+**Versie:** 1.30
+**Datum:** 2026-12-12
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
 
@@ -608,7 +608,7 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 |---|---|
 | **Ernst** | **Hoog** (blokkerend vóór de app buiten de eigen test komt) |
 | **Status** | 🔴 Open |
-| **Omschrijving** | De app bouwt elke deellink op `https://digipotapp.nl` (besluit traject 7). Op 2026-12-05 had het domein nog geen DNS. Een gedeelde link werkt dus pas als het domein aan het Cloudflare Pages-project "digipot" gekoppeld is. Stand 2026-12-11: domein is geregistreerd, maar de zone digipotapp.nl staat nog niet in het Cloudflare-account en het Pages-project heeft alleen `digipot.pages.dev`. Ook `/privacy` en `/support` (vereist door de stores en gelinkt vanuit Instellingen) zijn daardoor op digipotapp.nl nog niet bereikbaar. (Sinds traject 8 verwijst de app zelf niet meer naar de webversie; alleen genodigden zonder app gebruiken de link.) |
+| **Omschrijving** | De app bouwt elke deellink op `https://digipotapp.nl` (besluit traject 7). Op 2026-12-05 had het domein nog geen DNS. Een gedeelde link werkt dus pas als het domein aan het Cloudflare Pages-project "digipot" gekoppeld is. Stand 2026-12-11: domein is geregistreerd, maar de zone digipotapp.nl staat nog niet in het Cloudflare-account en het Pages-project heeft alleen `digipot.pages.dev`. Ook `/privacy` en `/support` (vereist door de stores en gelinkt vanuit Instellingen) zijn daardoor op digipotapp.nl nog niet bereikbaar. Stand 2026-12-12: nameservers, A-record en MX staan bij Provalue (`ns1/2/3.provalue.nl`); de zone wordt naar Cloudflare verhuisd (MX overnemen). Apple controleert de privacy-URL uit App Store Connect, dus dit blokkeert ook de beta-review. (Sinds traject 8 verwijst de app zelf niet meer naar de webversie; alleen genodigden zonder app gebruiken de link.) |
 | **Richting** | DNS naar Cloudflare, custom domain op Pages, `www` doorverwijzen; daarna testen met een gedeelde link. Later: universal links / App Links (`.well-known`). |
 
 ### I3 — Sentry-sourcemaps en Expo-plugin voor de app nog niet ingericht
@@ -722,6 +722,16 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Oplossing** | `uniekeKanaalNaam()` (`@digipot/shared/realtimeKanaal`) in web en app; `gestopt`-vlag per effect-run in de app-hook. Regressietest met echte `RealtimeClient`. |
 | **Restrisico** | Rest van `usePotje` (app) blijft zonder unit tests; e2e met Maestro staat onder I1. |
 
+### I15 — Onafgevangen `Linking.openURL` voor privacy en support (app)
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | ✅ Afgelost (TO 9.31, 2026-12-12) |
+| **Omschrijving** | `SchermInstellingen` opende de privacyverklaring en hulppagina met een kale `Linking.openURL`. Weigerde iOS de browser (Apple-beta-review, build 1.0.0 (2)), dan zag de gebruiker niets en kwam er een onhandled rejection in Sentry. |
+| **Oplossing** | `openWebpagina()` vangt de weigering af; Instellingen toont het adres in een voorgelezen, selecteerbare foutmelding. Statische test voorkomt nieuwe rechtstreekse `Linking.openURL` in schermen, componenten en routes. |
+| **Restrisico** | Weergave van de melding zelf is niet met een unit test gedekt (schermen, zie I1); handmatig of met Maestro te testen. |
+
 ---
 
 ## J — Securityreview 2026-12-09
@@ -823,6 +833,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | I12 — DELETE op transacties | Hoog | ✅ Afgelost (traject 12) |
 | I13 — INSERT op alle kolommen | Medium | ✅ Afgelost (traject 12) |
 | I14 — Realtime-kanaalnaam gedeeld tussen schermen | Medium | ✅ Afgelost (TO 9.20) |
+| I15 — Onafgevangen openURL privacy/support (app) | Medium | ✅ Afgelost (TO 9.31) |
 | J1 — Race saldocontrole / max. deelnemers | Medium | ✅ Afgelost (traject 13) |
 | J2 — E2e tegen productie | Medium | ✅ Afgelost (traject 13b) |
 | J3 — Deellink zonder rollen | Medium | 🟡 Geaccepteerd |
@@ -861,6 +872,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.30 | 2026-12-12 | I15 toegevoegd en afgelost (Sentry build 1.0.0 (2), TO 9.31). I2 bijgewerkt met de DNS-stand (Provalue). |
 | 1.29 | 2026-12-11 | Gecontroleerd bij TO 9.22 (eindafrekening laatste afmelder): geen nieuwe schuld, de bug is opgelost met test. J5-status rechtgezet: Edge Functions waren al verwijderd. Bekend, geen schuld: `trg_sluit_potje_bij_laatste_afmelding` staat niet in `supabase/migrations/` (definitie alleen in de database). |
 | 1.28 | 2026-12-11 | Gecontroleerd bij TO 9.21 (privacyverklaring 2.0): geen nieuwe schuld. I2 bijgewerkt met de Cloudflare-stand. Configuratie vóór livegang staat in STORE.md stap 18 en 20–23. |
 | 1.27 | 2026-12-11 | I14 toegevoegd en afgelost (Sentry DIGIPOT-APP-1, TO 9.20). |

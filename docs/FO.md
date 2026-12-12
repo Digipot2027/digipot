@@ -1,7 +1,7 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.24
-**Datum:** 2026-12-11
+**Versie:** 6.25
+**Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
 
@@ -178,7 +178,7 @@ Identiek aan web (zelfde bron): potjesnaam verplicht, max. 30 tekens en zonder o
 - **App-icoon:** een glas vol eurobiljetten op een blauwe achtergrond. Op Android verkleind binnen de veilige zone van het ronde of afgeronde icoon.
 - **Opstartscherm:** hetzelfde glas op blauw (`#03299b`).
 - **Merkkleur blauw** (`#1d4ed8`): primaire knoppen, snelkeuzebedragen, laad- en verversindicator. Groen blijft voor betekenis: "geslaagd", "krijgt geld terug", open potje. Rood voor fouten en onomkeerbare acties.
-- **Instellingen** heeft twee extra rijen: **Privacyverklaring** en **Hulp en contact**; beide openen de webpagina in de browser.
+- **Instellingen** heeft twee extra rijen: **Privacyverklaring** en **Hulp en contact**; beide openen de webpagina in de browser. Weigert de telefoon de browser te openen (bijvoorbeeld omdat Safari via Schermtijd of een bedrijfsbeheerprofiel is afgeschermd), dan blijft de gebruiker op Instellingen en verschijnt onder de rijen in rood: "De pagina kon niet worden geopend. Ga in je browser naar digipotapp.nl/privacy." (of `/support`). De melding wordt voorgelezen door VoiceOver en TalkBack, en de tekst is te selecteren en kopiëren. Een volgende tik wist de melding en probeert opnieuw. Edge case: is het domein zelf onbereikbaar, dan opent de browser wel en toont die zijn eigen foutpagina; dat ziet de app niet.
 
 ### Links naar de app (6.3, actief zodra de stores en digipotapp.nl live zijn)
 
@@ -275,6 +275,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.25 | 2026-12-12 | **Privacyverklaring en Hulp en contact openen veilig (app, TO 9.31):** weigert de telefoon de browser te openen, dan zie je op Instellingen een melding met het adres om zelf in te typen. Voorheen gebeurde er niets en kwam er een foutmelding in Sentry. | Sentry-melding build 1.0.0 (2), Apple-beta-review |
 | 6.24 | 2026-12-12 | **Testdekking wordt bewaakt (TO 9.30):** de automatische controle bij elke wijziging faalt nu als de gedeelde reken- en regelcode niet volledig getest is, of als de testdekking van website of app daalt. Geen wijziging voor de gebruiker. | Teststrategie stap 2 |
 | 6.22 | 2026-12-12 | **Juiste melding bij storten of betalen in een gesloten potje (TO 9.28):** op de website kreeg je bij een storting of betaling in een potje dat net gesloten was de melding dat je sessie niet herkend werd. Nu zie je "Dit potje is gesloten.", zoals in de app en zoals beschreven bij de meldingen. Daarnaast zijn de tests voor meedoen, storten, betalen, sluiten en afmelden vervangen door tests op de echte code. | Teststrategie stap 1: de nieuwe hooktest vond de afwijking |
 | 6.21 | 2026-12-12 | **Potje opent weer meteen (TO 9.27):** sinds versie 6.20 kon het openen van een potje lang blijven laden (soms meer dan 30 seconden) als de live-verbinding een paar keer opnieuw verbond. Nu verschijnt het potje zodra de eerste gegevens binnen zijn; latere verversingen werken het scherm ongemerkt bij. Geldt voor web en app. | Regressie uit 6.20, gevonden door de app-test (Maestro) |
