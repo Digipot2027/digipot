@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.29
+**Versie:** 6.30
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -275,6 +275,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.30 | 2026-12-12 | **Overbodige testbestanden opgeruimd (TO 9.36):** twee lege bestanden en twee bestanden die alleen al elders geteste regels herhaalden zijn verwijderd. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.29 | 2026-12-12 | **Browsertests controleren de eindafrekening tot op de cent (TO 9.35):** de tests die een potje sluiten keken alleen of de eindafrekening verscheen; nu controleren ze ook de bedragen, wie geld terugkrijgt en wie moet bijbetalen, en de overboeking. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.27 | 2026-12-12 | **Tests controleren nu de echte schermen (TO 9.33):** de automatische tests voor Storten, Overzicht, Eindafrekening, Deelnemer, Profiel en de meldingen testten tot nu een kopie van de code; ze zijn vervangen door tests die de echte schermen openen en bedienen (bijv. de eindafrekening van referentiescenario A tot op de cent). Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.26 | 2026-12-12 | **Extra controles op de rekenregels (TO 9.32):** nieuwe tests borgen wie aan wie betaalt bij de eindafrekening (grootste bedragen eerst, zo min mogelijk overboekingen), dat een restant van één cent nog wordt verrekend, en de regel "laatste afmelder draagt het restant". Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
