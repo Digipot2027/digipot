@@ -82,25 +82,20 @@ Nooit committen zonder eerst `git status` te hebben gezien — zo voorkom je dat
 
 ## Ontwikkelworkflow
 
-Dit project gebruikt twee vaste branches:
-
-- `acceptatie` — integratiebranch; alle feature-PR's gaan hier naartoe
-- `main` — productiebranch; alleen via PR vanuit `acceptatie`
+`main` is de enige vaste branch en de productiebranch. Elke wijziging gaat via een feature branch en een Pull Request naar `main`:
 
 ```
-feature/mijn-wijziging
-  ↓ PR naar acceptatie   (dagelijkse flow, CI moet groen zijn)
-acceptatie
-  ↓ PR naar main        (bewuste release-stap)
+feat/traject-N-korte-omschrijving
+  ↓ PR naar main   (Unit tests + E2e tests moeten groen zijn)
 main → Cloudflare Pages deploy
 ```
 
-Branch aanmaken:
-
 ```bash
-git checkout acceptatie
-git checkout -b feature/mijn-wijziging
+git checkout main && git pull
+git checkout -b feat/traject-N-korte-omschrijving
 ```
+
+`main` is beschermd met de ruleset `main-protection`: alleen via PR, verplichte checks, geen force push, en niemand kan de regels omzeilen (zie TO §19). Open werk staat als GitHub Issue op het Project-bord "Digipot beheer".
 
 ## Licentie
 
