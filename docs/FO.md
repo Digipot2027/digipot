@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.27
+**Versie:** 6.29
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -104,7 +104,7 @@ Gedekte scenario's:
 | PW-10: Naambotsing | Bezette naam, profielnaam pre-ingevuld, fout-reset |
 | PW-11: Realtime sluiting | Potje sluit terwijl op overzicht of stortenscherm |
 | PW-12: Twee devices | Realtime sync, naamconflict, afmelding zichtbaar |
-| PW-13: Undo en afmelden | Undo flow, betaling bij saldo=0, geblokkeerde undo |
+| PW-13: Betaling en afmelden | Betaling verlaagt het saldo, afgemelde deelnemer kan niet meer storten, betaling bij saldo=0 |
 | PW-14: Eigenaar-check deelnemen | Deelnemen namens een ander of zonder sessie wordt geweigerd |
 | PW-15: Schrijfrechten | Sluiten/afmelden alleen volgens de regels, tijd van de server; directe wijzigingen via de API geweigerd |
 | PW-16: Securityreview | Gelijktijdige betalingen brengen het saldo nooit onder nul; naamregels gelden ook in de database |
@@ -275,6 +275,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.29 | 2026-12-12 | **Browsertests controleren de eindafrekening tot op de cent (TO 9.35):** de tests die een potje sluiten keken alleen of de eindafrekening verscheen; nu controleren ze ook de bedragen, wie geld terugkrijgt en wie moet bijbetalen, en de overboeking. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.27 | 2026-12-12 | **Tests controleren nu de echte schermen (TO 9.33):** de automatische tests voor Storten, Overzicht, Eindafrekening, Deelnemer, Profiel en de meldingen testten tot nu een kopie van de code; ze zijn vervangen door tests die de echte schermen openen en bedienen (bijv. de eindafrekening van referentiescenario A tot op de cent). Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.26 | 2026-12-12 | **Extra controles op de rekenregels (TO 9.32):** nieuwe tests borgen wie aan wie betaalt bij de eindafrekening (grootste bedragen eerst, zo min mogelijk overboekingen), dat een restant van één cent nog wordt verrekend, en de regel "laatste afmelder draagt het restant". Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.25 | 2026-12-12 | **Open en Gesloten potjes op de website vinden je potjes weer zonder profielnaam (TO 9.31):** de lijsten toonden op de website alleen potjes als je in Profiel een naam had ingesteld, en zochten op die naam. Nu tonen ze, net als in de app, alle potjes waaraan je in deze browser meedoet. Je eigen verrekening bij een gesloten potje is altijd die van jezelf, ook als iemand anders in dat potje je profielnaam heeft. Een potje waaraan je in een andere browser of op een ander apparaat meedeed, zie je hier niet (zoals in de app). Edge case: wie zijn browsergegevens wist, krijgt een nieuwe sessie en ziet eerdere potjes niet meer in de lijst; de link naar het potje blijft werken voor meelezen, maar je wordt daar niet meer als jezelf herkend (bestaand gedrag). | Testvalidatie: de oude tests testten een kopie van de code en misten dit |
