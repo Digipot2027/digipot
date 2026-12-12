@@ -6,6 +6,7 @@
  *   AW-02  veld krijgt aria-invalid alleen zolang er een fout is
  *   AW-03  naam met onzichtbare tekens wordt opgeschoond naar de database gestuurd
  *   AW-04  knop blijft uitgeschakeld als de naam alleen uit onzichtbare tekens bestaat
+ *   AW-06  client-UUID v4 + EUR naar de database, navigatie naar dat potje (was kopie-test H4, TO 9.33)
  *
  * Scherm Deelnemer (web, ModalDeelnemen):
  *   AW-05  naam met onzichtbare tekens gaat opgeschoond naar onDeelnemen
@@ -13,7 +14,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Routes, Route, useParams } from 'react-router-dom'
 
 const insert = vi.fn()
 vi.mock('../supabaseClient', () => ({
@@ -60,6 +61,27 @@ describe('Aanmaken (web) — foutmelding toegankelijk', () => {
     fireEvent.click(screen.getByRole('button', { name: /potje aanmaken/i }))
     await waitFor(() => expect(insert).toHaveBeenCalledTimes(1))
     expect(insert.mock.calls[0][0].naam).toBe('Borrel')
+  })
+
+  it('AW-06: nieuw potje krijgt een UUID v4 van de client, EUR, en je gaat naar dát potje (H4)', async () => {
+    insert.mockResolvedValue({ error: null })
+    function Potje() { return <p>Potje {useParams().id}</p> }
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route path="/" element={<PaginaNieuwPotje />} />
+          <Route path="/potje/:id" element={<Potje />} />
+        </Routes>
+      </MemoryRouter>
+    )
+    expect(document.title).toBe('Nieuw potje — Digipot')
+    fireEvent.change(screen.getByLabelText('Naam van het potje'), { target: { value: 'Borrel' } })
+    fireEvent.click(screen.getByRole('button', { name: /potje aanmaken/i }))
+    const potje = await screen.findByText(/^Potje [0-9a-f]{8}-/)
+    const rij = insert.mock.calls[0][0]
+    expect(rij.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(rij.valuta).toBe('EUR')
+    expect(potje).toHaveTextContent(`Potje ${rij.id}`)
   })
 
   it('AW-04: alleen onzichtbare tekens → knop uitgeschakeld', () => {

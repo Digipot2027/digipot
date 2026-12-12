@@ -28,8 +28,8 @@ export default defineConfig({
       // Coverage-gate (TO 9.30): 'niet dalen'. Drempels = gemeten stand, naar
       // beneden afgerond. Verhoog ze in dezelfde PR die de dekking verhoogt.
       // Pagina's en componenten zijn vooral via Playwright-e2e gedekt (telt hier niet mee).
-      thresholds: { lines: 40, functions: 26, statements: 40, branches: 29 },
-      exclude: ['src/test/**', 'src/main.jsx', 'src/supabaseClient.js', 'src/App.jsx'],
+      thresholds: { lines: 83, functions: 73, statements: 82, branches: 78 },
+      exclude: ['src/test/**', 'src/main.jsx', 'src/App.jsx'],
     },
   },
 })

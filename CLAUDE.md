@@ -110,10 +110,10 @@ Current test coverage (`shared/test/` voor berekenSaldi, formatBedrag, vertaalFo
 - `logFout.test.js` — error logging and Sentry routing (unit)
 - `vertaalFout.test.js` — error code translation (unit)
 - `deelLink.test.js` — all 6 share/clipboard code paths: native share (success, AbortError, fallback), clipboard API, execCommand fallback, both failing
-- `paginaStorten.regressie.test.js` — bedrag priority logic (snelkeuze vs vrije invoer), bedragGeldig boundary conditions, handleStorten validation paths
+- `paginaStorten.test.jsx`, `paginaEindafrekening.test.jsx`, `paginaOverzichtProfiel.test.jsx`, `modals.test.jsx`, `componenten.test.jsx`, `usePotje.test.jsx` — echte render-/hooktests (TO 9.33)
 - `useMijnPotjes.test.jsx` — echte hook (renderHook + nep-Supabase): Open/Gesloten potjes op `user_id`, verrijking, foutpaden, realtime (TO 9.31)
 
-Not yet covered: modal components (ModalDeelnemen, ModalTransactie, ModalAfmelden, ModalSluiten), page components with Supabase dependency.
+Not yet covered by unit tests: `ModalSluiten`, `DeelKnop`, `PaginaPotje`, lijst-/instellingenpagina's (gemotiveerd in TO §18; via e2e). **Geen kopie-tests:** test altijd de echte module; logica die alleen via een kopie te testen is, eerst naar een geëxporteerde functie verplaatsen.
 
 ## Architecture
 
