@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['**/dist', '**/coverage', '**/node_modules', 'web/playwright-report', 'web/test-results', 'app/.expo', 'app/ios', 'app/android']),
+  globalIgnores(['**/dist', '**/coverage', '**/node_modules', 'web/playwright-report', 'web/test-results', 'app/.expo', 'app/ios', 'app/android', 'app/build']),
 
   // ── React/browser code (web/src/) ───────────────────────────────────────────
   {
@@ -105,6 +105,31 @@ export default defineConfig([
       ecmaVersion: 2022,
       sourceType: 'commonjs',
       globals: globals.node,
+    },
+  },
+
+  // ── App-e2e (Maestro, traject 15) ─────────────────────────────────────────
+  // Maestro-scripts draaien in GraalJS (geen Node, geen browser). Maestro levert
+  // http, json en output; --env-waarden en runScript.env worden globals.
+  {
+    files: ['app/e2e/scripts/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2015,
+      sourceType: 'script',
+      globals: {
+        http: 'readonly', json: 'readonly', output: 'writable', maestro: 'readonly',
+        SUPABASE_URL: 'readonly', SUPABASE_ANON_KEY: 'readonly', ACTIE: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['app/e2e/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: globals.node,
+      parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     },
   },
 

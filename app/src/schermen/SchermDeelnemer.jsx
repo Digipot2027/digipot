@@ -10,6 +10,7 @@ import Kaart from '../componenten/Kaart'
 import Knop from '../componenten/Knop'
 import Foutmelding from '../componenten/Foutmelding'
 import { kleuren, maten } from '../thema'
+import { ZICHTBAAR_LABEL } from '../utils/toegankelijkheid'
 
 /**
  * Scherm 2 — Deelnemer (app). Equivalent van web ModalDeelnemen: naam kiezen,
@@ -58,7 +59,7 @@ export default function SchermDeelnemer({ potje, deelnemers, onDeelnemen }) {
               <Text style={stijlen.punt}>• Aan het eind zie je wie wat terugkrijgt</Text>
             </View>
 
-            <Text style={stijlen.label} nativeID="label-deelnemer">Jouw naam</Text>
+            <Text style={stijlen.label} nativeID="label-deelnemer" {...ZICHTBAAR_LABEL}>Jouw naam</Text>
             <TextInput
               style={[stijlen.input, fout ? stijlen.inputFout : null]}
               value={naam}
