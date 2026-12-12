@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.30
+**Versie:** 6.31
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -88,12 +88,14 @@ Business logic wordt getest als pure functies. Alle bekende regressiescenario's 
 
 **Aparte testdatabase (traject 13b, TO 9.15):** e2e-tests draaien altijd tegen het Supabase-project *Digipot-test*, nooit tegen productie. Testaccounts en testpotjes komen dus niet meer tussen echte gebruikers terecht, en een testrun kan de live app niet vertragen. Wijst de configuratie per ongeluk naar productie, dan stopt de run direct met een duidelijke melding. In CI draait steeds maar één e2e-run tegelijk.
 
-**Native app (traject 15, TO 9.29):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
+**Native app (traject 15, TO 9.29):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Vier routes (03 en 04 sinds FO 6.31):
 
 | Flow | Wat wordt getest |
 |---|---|
 | 01 Aanmaken, meedoen en storten | App openen, potje aanmaken, meedoen met een naam, € 10 storten, nieuw saldo en eigen naam op het Overzicht |
 | 02 Meedoen via link en live-updates | Meedoen via een deellink aan het potje van een ander, een storting van de ander verschijnt live op het Overzicht, en als de ander het potje sluit terwijl jij op Storten staat, ga je vanzelf naar de Eindafrekening (regressie Sentry DIGIPOT-APP-1) |
+| 03 Betalen en afmelden | Met een tweede deelnemer in het potje: storten, een te hoge betaling wordt geweigerd met het beschikbare bedrag, een betaling van € 12 werkt het saldo en je eigen rij bij, afmelden toont "afgemeld" en blokkeert nieuwe transacties; het potje blijft open |
+| 04 Sluiten en eindafrekening | Eigen potje: storten, betalen, zelf sluiten; de Eindafrekening verschijnt direct met "Alles vereffend" |
 
 De tests draaien tegen de testdatabase, nooit tegen productie. Testfouten gaan niet naar Sentry en testgebruik niet naar PostHog. De test draait bij elke wijziging aan de app, maar blokkeert een merge nog niet; dat gebeurt pas als hij een tijd stabiel is. Nog niet automatisch getest: Betaling, Afmelden, Sluiten vanuit de app zelf, de inhoud van de Eindafrekening, de instellingenschermen en Android.
 
@@ -284,6 +286,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.31 | 2026-12-12 | **App-tests voor betalen, afmelden en sluiten (TO 9.37):** de automatische iPhone-test controleert nu ook dat een te hoge betaling wordt geweigerd met het beschikbare bedrag, dat een betaling het saldo bijwerkt, dat je na afmelden geen transacties meer kunt doen, en dat sluiten direct de eindafrekening toont. Geen wijziging voor de gebruiker. | Teststrategie stap 3 |
 | 6.30 | 2026-12-12 | **Overbodige testbestanden opgeruimd (TO 9.36):** twee lege bestanden en twee bestanden die alleen al elders geteste regels herhaalden zijn verwijderd. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.29 | 2026-12-12 | **Browsertests controleren de eindafrekening tot op de cent (TO 9.35):** de tests die een potje sluiten keken alleen of de eindafrekening verscheen; nu controleren ze ook de bedragen, wie geld terugkrijgt en wie moet bijbetalen, en de overboeking. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.28 | 2026-12-12 | **Privacyverklaring en Hulp en contact openen veilig (app, TO 9.34):** weigert de telefoon de browser te openen, dan zie je op Instellingen een melding met het adres om zelf in te typen. Hetzelfde voor de knop naar de telefooninstellingen op Profiel. Voorheen gebeurde er niets en kwam er een foutmelding in Sentry. | Sentry-melding build 1.0.0 (2), Apple-beta-review |

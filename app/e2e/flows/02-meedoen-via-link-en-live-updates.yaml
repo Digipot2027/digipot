@@ -18,6 +18,13 @@ tags:
     env:
       ACTIE: potje
 - openLink: digipot://potje/${output.potjeId}
+# iOS vraagt soms "Open in “Digipot”?". Die vraag verschijnt met vertraging:
+# eerst erop wachten (optioneel), dan pas tikken. Zonder wachten miste de tik
+# de vraag af en toe (PR 128, run 3: flow 02 en 03).
+- extendedWaitUntil:
+    visible: "Open in .*Digipot.*"
+    timeout: 20000
+    optional: true
 - tapOn:
     text: "Open"
     optional: true

@@ -1,0 +1,59 @@
+# Eigen potje: storten, betalen en zelf sluiten; daarna de Eindafrekening.
+# Eén deelnemer: € 10 gestort, € 4 betaald → verrekening 0 en "Alles
+# vereffend" (zelfde scenario als shared-test BS-5 "Test 3").
+# Teststrategie stap 3 (TO 9.37).
+appId: nl.digipotapp.app
+name: Sluiten en eindafrekening
+tags:
+  - geldflow
+---
+- launchApp:
+    clearState: true
+- runScript: ../scripts/uniekePotjeNaam.js
+- extendedWaitUntil:
+    visible: "Start een nieuw groepspotje.*"
+    timeout: 30000
+- tapOn: "Naam van het potje"
+- inputText: ${output.potjeNaam}
+- tapOn: "Potje aanmaken"
+
+- extendedWaitUntil:
+    visible: "Meedoen aan .*"
+    timeout: 15000
+- tapOn: "Jouw naam"
+- inputText: "Maestro"
+- tapOn: "Meedoen"
+
+- extendedWaitUntil:
+    visible: "Kies een bedrag"
+    timeout: 15000
+- tapOn: "€.10,00"
+- tapOn: "€.10,00 storten"
+- extendedWaitUntil:
+    visible: ".*10,00 in de pot"
+    timeout: 15000
+
+- tapOn: "Betaling"
+- extendedWaitUntil:
+    visible: "Betaling registreren"
+    timeout: 10000
+- tapOn: "Betaald bedrag"
+- inputText: "4"
+- tapOn: "Bevestig .*4,00"
+- extendedWaitUntil:
+    visible: ".*6,00 in de pot"
+    timeout: 15000
+
+# Sluiten: bevestigen, daarna direct de Eindafrekening
+- tapOn: "Pot sluiten"
+- extendedWaitUntil:
+    visible: "Pot sluiten\\?"
+    timeout: 10000
+- tapOn: "Ja, sluit de pot"
+- extendedWaitUntil:
+    visible: "Eindafrekening per deelnemer"
+    timeout: 20000
+- assertVisible: "Totaal in de pot gestort"
+- assertVisible: "Alles vereffend"
+- assertVisible: "Nieuw potje starten"
+- assertNotVisible: "Er is iets misgegaan"

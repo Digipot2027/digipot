@@ -1,0 +1,80 @@
+# Betalen (ook te hoog) en afmelden, in een potje met een tweede deelnemer
+# ("Bea", via de API). Met Bea erbij sluit het afmelden het potje niet
+# (trigger laatste afmelding, e2e PW-19), zodat het Overzicht de afgemelde
+# status moet tonen. Teststrategie stap 3 (TO 9.37).
+appId: nl.digipotapp.app
+name: Betalen en afmelden
+tags:
+  - geldflow
+---
+- launchApp:
+    clearState: true
+- runScript:
+    file: ../scripts/tweedeDeelnemer.js
+    env:
+      ACTIE: potje
+- openLink: digipot://potje/${output.potjeId}
+# iOS vraagt soms "Open in “Digipot”?". Die vraag verschijnt met vertraging:
+# eerst erop wachten (optioneel), dan pas tikken. Zonder wachten miste de tik
+# de vraag af en toe (PR 128, run 3: flow 02 en 03).
+- extendedWaitUntil:
+    visible: "Open in .*Digipot.*"
+    timeout: 20000
+    optional: true
+- tapOn:
+    text: "Open"
+    optional: true
+
+# Meedoen, Storten overslaan: Bea heeft € 20 in de pot
+- extendedWaitUntil:
+    visible: "Meedoen aan .*"
+    timeout: 30000
+- tapOn: "Jouw naam"
+- inputText: "Maestro"
+- tapOn: "Meedoen"
+- extendedWaitUntil:
+    visible: "Kies een bedrag"
+    timeout: 15000
+- tapOn: "€.10,00"
+- tapOn: "€.10,00 storten"
+- extendedWaitUntil:
+    visible: ".*30,00 in de pot"
+    timeout: 15000
+
+# Betaling hoger dan het potsaldo: geweigerd vóór de database, met het maximum
+- tapOn: "Betaling"
+- extendedWaitUntil:
+    visible: "Betaling registreren"
+    timeout: 10000
+- tapOn: "Betaald bedrag"
+- inputText: "50"
+- tapOn: "Bevestig .*50,00"
+- extendedWaitUntil:
+    visible: "Het potje heeft niet genoeg saldo. Maximaal beschikbaar: .*30,00."
+    timeout: 10000
+# Het Overzicht ligt onder de (modale) sheet en is dan niet zichtbaar voor
+# VoiceOver; het saldo staat ook in de sheet zelf.
+- assertVisible: ".*Beschikbaar in de pot: .*30,00\\."
+
+# Geldige betaling van € 12: saldo en eigen rij bijgewerkt
+- eraseText: 5
+- inputText: "12"
+- tapOn: "Bevestig .*12,00"
+- extendedWaitUntil:
+    visible: ".*18,00 in de pot"
+    timeout: 15000
+- assertVisible: "Maestro \\(jij\\), gestort .*10,00, uitgegeven .*12,00"
+
+# Afmelden: bevestigen, daarna afgemeld en geen transacties meer
+- tapOn: "Afmelden"
+- extendedWaitUntil:
+    visible: "Afmelden\\?"
+    timeout: 10000
+- tapOn: "Ja, meld me af"
+- extendedWaitUntil:
+    visible: "Maestro \\(jij\\), afgemeld, gestort .*10,00, uitgegeven .*12,00"
+    timeout: 15000
+- assertVisible: "Je hebt je afgemeld en kunt geen transacties meer invoeren."
+- assertVisible: ".*18,00 in de pot"
+- assertNotVisible: "Eindafrekening per deelnemer"
+- assertNotVisible: "Er is iets misgegaan"
