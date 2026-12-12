@@ -45,7 +45,9 @@ tags:
 - extendedWaitUntil:
     visible: "Het potje heeft niet genoeg saldo. Maximaal beschikbaar: .*30,00."
     timeout: 10000
-- assertVisible: ".*30,00 in de pot"
+# Het Overzicht ligt onder de (modale) sheet en is dan niet zichtbaar voor
+# VoiceOver; het saldo staat ook in de sheet zelf.
+- assertVisible: "Beschikbaar in de pot: .*30,00\\."
 
 # Geldige betaling van € 12: saldo en eigen rij bijgewerkt
 - eraseText: 5
