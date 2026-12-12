@@ -19,6 +19,7 @@ import Foutmelding from '../componenten/Foutmelding'
 import Melding from '../componenten/Melding'
 import Laden from '../componenten/Laden'
 import { kleuren, maten } from '../thema'
+import { ZICHTBAAR_LABEL } from '../utils/toegankelijkheid'
 
 /** Na een geslaagde storting zo lang de bevestiging tonen (zelfde als web). */
 const SUCCES_DUUR_MS = 1200
@@ -165,7 +166,7 @@ export default function SchermStorten({ potjeId }) {
                 onPress={() => { setVrijActief(true); setGekozenBedrag(null); setInvoerFout(''); nieuweSleutel() }} />
             ) : (
               <>
-                <Text style={stijlen.label} nativeID="label-vrij">Ander bedrag ({valuta})</Text>
+                <Text style={stijlen.label} nativeID="label-vrij" {...ZICHTBAAR_LABEL}>Ander bedrag ({valuta})</Text>
                 <TextInput
                   style={[stijlen.input, invoerFout ? stijlen.inputFout : null]}
                   value={vrijeInvoer}

@@ -11,6 +11,7 @@ import BottomSheet from '../componenten/BottomSheet'
 import Knop from '../componenten/Knop'
 import Foutmelding from '../componenten/Foutmelding'
 import { kleuren, maten } from '../thema'
+import { ZICHTBAAR_LABEL } from '../utils/toegankelijkheid'
 
 /**
  * Betaling registreren (app) — equivalent van web ModalTransactie type 'betaling'.
@@ -59,7 +60,7 @@ export default function SheetBetaling({ zichtbaar, potSaldo, valuta, onBevestig,
   return (
     <BottomSheet zichtbaar={zichtbaar} titel="Betaling registreren" onSluiten={sluit} bezig={laden}>
       <Text style={stijlen.uitleg}>Wat heb je voorgeschoten? Beschikbaar in de pot: {fmt(potSaldo)}.</Text>
-      <Text style={stijlen.label} nativeID="label-betaling">Betaald bedrag</Text>
+      <Text style={stijlen.label} nativeID="label-betaling" {...ZICHTBAAR_LABEL}>Betaald bedrag</Text>
       <TextInput
         style={[stijlen.input, fout ? stijlen.inputFout : null]}
         value={bedrag}

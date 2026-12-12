@@ -598,9 +598,10 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | | |
 |---|---|
 | **Ernst** | Medium |
-| **Status** | 🔴 Open |
+| **Status** | 🟡 Deels afgelost (traject 15, TO 9.29) |
 | **Omschrijving** | De platformlaag en de schrijfacties van de app zijn met unit tests gedekt; de schermen en sheets (Aanmaken, Deelnemer, Storten, Overzicht, Eindafrekening, Betaling, Afmelden, Sluiten) en de hook `usePotje` (app) niet. De logica daarin komt uit `shared/` en is daar wel gedekt, maar navigatie, realtime-updates en toegankelijkheidslabels worden alleen handmatig getest via Expo Go. |
 | **Richting** | E2e met Maestro (simulator/toestel), bij voorkeur in CI na de eerste development build. Alternatief voor componenten: jest-expo + @testing-library/react-native. |
+| **Stand (traject 15)** | Maestro op een iOS-simulator in CI (`app-e2e.yml`) dekt Aanmaken, Deelnemer (ook via deellink), Storten, Overzicht met live-updates en de overgang naar Eindafrekening bij sluiten door een ander (regressie DIGIPOT-APP-1). Nog open: Betaling, Afmelden en Sluiten vanuit de app, inhoud Eindafrekening, Instellingen/Profiel/Open/Gesloten potjes, universal links (na I2), Android. De job is nog geen verplichte check; maak hem verplicht na ca. twee weken zonder valse meldingen. |
 
 ### I2 — Deellink en "Openen in de webversie" wijzen naar digipotapp.nl, dat nog niet live is
 
@@ -712,6 +713,15 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Oplossing** | INSERT-grants op kolomniveau: `potjes (id, naam, status, valuta)`, `deelnemers (id, potje_id, naam, user_id)`, `transacties (potje_id, deelnemer_id, type, bedrag, idempotency_key)`. Migratie `20261206000100`. Nog open: anonieme sessies zijn gratis, dus de rate-limit per sessie blijft te omzeilen met nieuwe sessies (zie E6; captcha op anonieme aanmelding is een optie). |
 
 
+### I15 — Overzicht na meedoen via link toonde € 0,00 (app)
+
+| | |
+|---|---|
+| **Ernst** | Medium |
+| **Status** | ✅ Afgelost (traject 15, TO 9.29, 2026-12-11) |
+| **Omschrijving** | Een gast ziet een potje via RPC `potje_voor_deelname`: namen, geen transacties. Na meedoen bleef SchermPotje onder Storten gemount en werd niet herladen, dus het Overzicht toonde € 0,00 in de pot en € 0 per deelnemer tot een pull-to-refresh of app-wissel. Gevonden door Maestro-flow 02. Web niet geraakt. |
+| **Oplossing** | `verwerkDeelname()` start na deelnemen `herlaad()`. Unit tests VD-1/VD-2, end-to-end flow 02. |
+
 ### I14 — Realtime-kanaalnaam gedeeld tussen schermen (app)
 
 | | |
@@ -809,7 +819,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | H2 — PostHog remote config vs CSP | Laag | ✅ Afgelost |
 | H3 — Instabiele e2e-tests | Medium | 🔴 Open |
 | H4 — Health check uitgeschakeld | Medium | ✅ Afgelost |
-| I1 — App-schermen niet geautomatiseerd getest | Medium | 🔴 Open |
+| I1 — App-schermen niet geautomatiseerd getest | Medium | 🟡 Deels afgelost (traject 15) |
 | I2 — digipotapp.nl nog niet live (deellinks app) | Hoog | 🔴 Open |
 | I3 — Sentry-sourcemaps app | Laag | ✅ Afgelost |
 | I4 — Moderate audit-meldingen Expo/Sentry-tooling | Laag | 🟡 Geaccepteerd |
@@ -823,6 +833,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | I12 — DELETE op transacties | Hoog | ✅ Afgelost (traject 12) |
 | I13 — INSERT op alle kolommen | Medium | ✅ Afgelost (traject 12) |
 | I14 — Realtime-kanaalnaam gedeeld tussen schermen | Medium | ✅ Afgelost (TO 9.20) |
+| I15 — Overzicht na meedoen via link € 0,00 (app) | Medium | ✅ Afgelost (traject 15) |
 | J1 — Race saldocontrole / max. deelnemers | Medium | ✅ Afgelost (traject 13) |
 | J2 — E2e tegen productie | Medium | ✅ Afgelost (traject 13b) |
 | J3 — Deellink zonder rollen | Medium | 🟡 Geaccepteerd |
@@ -861,7 +872,8 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
-| 1.31 | 2026-12-12 | I7 afgelost: web Open/Gesloten potjes zoeken op `user_id` (TO 9.31). 1.30 gereserveerd voor PR 112 (Maestro). |
+| 1.31 | 2026-12-12 | I7 afgelost: web Open/Gesloten potjes zoeken op `user_id` (TO 9.31). |
+| 1.30 | 2026-12-11 | I1 deels afgelost: Maestro-e2e voor de hoofdroute en DIGIPOT-APP-1 (traject 15, TO 9.29). I15 gevonden door Maestro en afgelost. Restant en verplicht maken staan onder I1. |
 | 1.29 | 2026-12-11 | Gecontroleerd bij TO 9.22 (eindafrekening laatste afmelder): geen nieuwe schuld, de bug is opgelost met test. J5-status rechtgezet: Edge Functions waren al verwijderd. Bekend, geen schuld: `trg_sluit_potje_bij_laatste_afmelding` staat niet in `supabase/migrations/` (definitie alleen in de database). |
 | 1.28 | 2026-12-11 | Gecontroleerd bij TO 9.21 (privacyverklaring 2.0): geen nieuwe schuld. I2 bijgewerkt met de Cloudflare-stand. Configuratie vóór livegang staat in STORE.md stap 18 en 20–23. |
 | 1.27 | 2026-12-11 | I14 toegevoegd en afgelost (Sentry DIGIPOT-APP-1, TO 9.20). |
