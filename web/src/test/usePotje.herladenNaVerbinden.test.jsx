@@ -3,8 +3,8 @@
  *
  * Regressie e2e PW-12b/d (wankel, dec 2026): de eerste dataload start vóór
  * het kanaal SUBSCRIBED is. Een wijziging in dat tussenstuk kwam nooit binnen.
- * Fix: bij elke SUBSCRIBED opnieuw laden, en alleen de laatst gestarte load
- * mag de state zetten.
+ * Fix: bij elke SUBSCRIBED opnieuw laden; een ouder resultaat overschrijft
+ * nooit een nieuwer, en de eerste toegepaste load beëindigt het laden.
  *
  * Anders dan de oudere "logica-extractie"-tests draait deze test de échte hook
  * (renderHook) met een nep-Supabase-client waarvan de test elk antwoord zelf
@@ -105,20 +105,51 @@ describe('usePotje — herladen na (her)verbinden', () => {
     expect(result.current.laden).toBe(false)
   })
 
-  it('een verouderde load beëindigt het laden niet zolang de nieuwste nog loopt', async () => {
-    // Regressie e2e PW-1b: de eerste load kwam binnen ná de start van de
-    // herlaadbeurt; laden werd false terwijl potje en deelnemer nog leeg waren,
-    // waardoor storten faalde met "geen deelnemer".
+  it('de eerste load die klaar is beëindigt het laden, mét potje en deelnemer', async () => {
+    // Borging e2e PW-1b: laden mag pas false zijn als de data er is (anders
+    // faalde storten met "geen deelnemer"). De eerste load wacht niet op een
+    // herlaadbeurt die later gestart is.
     const { result } = renderHook(() => usePotje(POTJE_ID))
     act(() => nep.statusCallback('SUBSCRIBED'))
     await beantwoord(0, [t1])
 
-    expect(result.current.laden).toBe(true)
-    expect(result.current.deelnemer).toBeNull()
+    await waitFor(() => expect(result.current.laden).toBe(false))
+    expect(result.current.potje).toEqual(potje)
+    expect(result.current.deelnemer).toEqual(deelnemers[0])
+
+    await beantwoord(1, [t1, t2])
+    await waitFor(() => expect(result.current.transacties).toEqual([t1, t2]))
+  })
+
+  it('herhaalde herverbindingen houden het laadscherm niet vast', async () => {
+    // Regressie Maestro flow 02 (PR 112): met "alleen de laatst gestarte load"
+    // bleef het laadscherm > 30 s staan zolang er nieuwe SUBSCRIBED-events kwamen.
+    const { result } = renderHook(() => usePotje(POTJE_ID))
+    act(() => nep.statusCallback('SUBSCRIBED'))
+    act(() => nep.statusCallback('CHANNEL_ERROR'))
+    act(() => nep.statusCallback('SUBSCRIBED'))
+    act(() => nep.statusCallback('TIMED_OUT'))
+    act(() => nep.statusCallback('SUBSCRIBED'))
+    expect(nep.vragen.potjes).toHaveLength(4)
+
+    await beantwoord(0, [t1])
+    await waitFor(() => expect(result.current.laden).toBe(false))
+    expect(result.current.transacties).toEqual([t1])
+  })
+
+  it('een fout uit een oudere load verdwijnt zodra een nieuwere slaagt', async () => {
+    const { result } = renderHook(() => usePotje(POTJE_ID))
+    act(() => nep.statusCallback('SUBSCRIBED'))
+    await act(async () => {
+      nep.vragen.potjes[0].resolve({ data: null, error: { code: 'XX000', message: 'netwerk' } })
+      nep.vragen.deelnemers[0].resolve({ data: [], error: null })
+      nep.vragen.transacties[0].resolve({ data: [], error: null })
+    })
+    await waitFor(() => expect(result.current.fout).toBe('fout'))
 
     await beantwoord(1, [t1])
-    await waitFor(() => expect(result.current.laden).toBe(false))
-    expect(result.current.deelnemer).toEqual(deelnemers[0])
+    await waitFor(() => expect(result.current.fout).toBe(''))
+    expect(result.current.transacties).toEqual([t1])
   })
 
   it('na een verbroken verbinding: offline, en bij herverbinden opnieuw laden', async () => {

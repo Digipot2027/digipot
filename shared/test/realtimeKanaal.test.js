@@ -48,19 +48,40 @@ describe('maakKanaalStatusHandler', () => {
 })
 
 describe('maakLaadVolgorde', () => {
-  it('alleen de laatst gestarte load is actueel', () => {
-    const volgorde = maakLaadVolgorde()
-    const eerste = volgorde.start()
-    const tweede = volgorde.start()
-    expect(volgorde.isLaatste(eerste)).toBe(false)
-    expect(volgorde.isLaatste(tweede)).toBe(true)
+  it('een resultaat in startvolgorde mag steeds worden toegepast', () => {
+    const v = maakLaadVolgorde()
+    const a = v.start(), b = v.start()
+    expect(v.magToepassen(a)).toBe(true)
+    expect(v.magToepassen(b)).toBe(true)
+  })
+
+  it('een ouder resultaat na een nieuwer wordt geweigerd', () => {
+    const v = maakLaadVolgorde()
+    const a = v.start(), b = v.start()
+    expect(v.magToepassen(b)).toBe(true)
+    expect(v.magToepassen(a)).toBe(false)
+  })
+
+  it('de eerste load mag toepassen, ook als er al nieuwere zijn gestart (laadscherm niet vasthouden)', () => {
+    const v = maakLaadVolgorde()
+    const a = v.start()
+    v.start(); v.start(); v.start()
+    expect(v.magToepassen(a)).toBe(true)
+  })
+
+  it('hetzelfde resultaat wordt maar één keer toegepast', () => {
+    const v = maakLaadVolgorde()
+    const a = v.start()
+    expect(v.magToepassen(a)).toBe(true)
+    expect(v.magToepassen(a)).toBe(false)
   })
 
   it('volgordes zijn onafhankelijk per instantie (per hook)', () => {
     const a = maakLaadVolgorde()
     const b = maakLaadVolgorde()
     const nrA = a.start()
-    b.start(); b.start()
-    expect(a.isLaatste(nrA)).toBe(true)
+    b.start(); const nrB = b.start()
+    expect(b.magToepassen(nrB)).toBe(true)
+    expect(a.magToepassen(nrA)).toBe(true)
   })
 })
