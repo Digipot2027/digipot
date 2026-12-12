@@ -88,7 +88,16 @@ Business logic wordt getest als pure functies. Alle bekende regressiescenario's 
 
 **Aparte testdatabase (traject 13b, TO 9.15):** e2e-tests draaien altijd tegen het Supabase-project *Digipot-test*, nooit tegen productie. Testaccounts en testpotjes komen dus niet meer tussen echte gebruikers terecht, en een testrun kan de live app niet vertragen. Wijst de configuratie per ongeluk naar productie, dan stopt de run direct met een duidelijke melding. In CI draait steeds maar één e2e-run tegelijk.
 
-Gedekte scenario's:
+**Native app (traject 15, TO 9.29):** de app wordt ook automatisch getest op een iPhone-simulator, met Maestro. De test bedient de app zoals een gebruiker: hij tikt op knoppen en vult velden in. Dat gebeurt via dezelfde namen die VoiceOver voorleest, zodat ook de toegankelijkheid van die elementen meegetest wordt. Twee routes:
+
+| Flow | Wat wordt getest |
+|---|---|
+| 01 Aanmaken, meedoen en storten | App openen, potje aanmaken, meedoen met een naam, € 10 storten, nieuw saldo en eigen naam op het Overzicht |
+| 02 Meedoen via link en live-updates | Meedoen via een deellink aan het potje van een ander, een storting van de ander verschijnt live op het Overzicht, en als de ander het potje sluit terwijl jij op Storten staat, ga je vanzelf naar de Eindafrekening (regressie Sentry DIGIPOT-APP-1) |
+
+De tests draaien tegen de testdatabase, nooit tegen productie. Testfouten gaan niet naar Sentry en testgebruik niet naar PostHog. De test draait bij elke wijziging aan de app, maar blokkeert een merge nog niet; dat gebeurt pas als hij een tijd stabiel is. Nog niet automatisch getest: Betaling, Afmelden, Sluiten vanuit de app zelf, de inhoud van de Eindafrekening, de instellingenschermen en Android.
+
+Gedekte scenario's (web, Playwright):
 
 | Spec | Wat wordt getest |
 |---|---|
@@ -277,6 +286,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 |---|---|---|---|
 | 6.28 | 2026-12-12 | **Privacyverklaring en Hulp en contact openen veilig (app, TO 9.34):** weigert de telefoon de browser te openen, dan zie je op Instellingen een melding met het adres om zelf in te typen. Hetzelfde voor de knop naar de telefooninstellingen op Profiel. Voorheen gebeurde er niets en kwam er een foutmelding in Sentry. | Sentry-melding build 1.0.0 (2), Apple-beta-review |
 | 6.24 | 2026-12-12 | **Testdekking wordt bewaakt (TO 9.30):** de automatische controle bij elke wijziging faalt nu als de gedeelde reken- en regelcode niet volledig getest is, of als de testdekking van website of app daalt. Geen wijziging voor de gebruiker. | Teststrategie stap 2 |
+| 6.23 | 2026-12-12 | **Automatische tests voor de app (traject 15, TO 9.29):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Voor VoiceOver- en TalkBack-gebruikers: de naam van een invoerveld (bijv. "Jouw naam") wordt nog maar één keer voorgelezen; voorheen las de app eerst het label en daarna het veld. Opgelost: wie in de app via een link meedeed, zag daarna op het Overzicht € 0,00 in de pot en € 0 per deelnemer, tot hij de lijst ververste. Nu staan de bedragen er direct. Verder geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
 | 6.22 | 2026-12-12 | **Juiste melding bij storten of betalen in een gesloten potje (TO 9.28):** op de website kreeg je bij een storting of betaling in een potje dat net gesloten was de melding dat je sessie niet herkend werd. Nu zie je "Dit potje is gesloten.", zoals in de app en zoals beschreven bij de meldingen. Daarnaast zijn de tests voor meedoen, storten, betalen, sluiten en afmelden vervangen door tests op de echte code. | Teststrategie stap 1: de nieuwe hooktest vond de afwijking |
 | 6.21 | 2026-12-12 | **Potje opent weer meteen (TO 9.27):** sinds versie 6.20 kon het openen van een potje lang blijven laden (soms meer dan 30 seconden) als de live-verbinding een paar keer opnieuw verbond. Nu verschijnt het potje zodra de eerste gegevens binnen zijn; latere verversingen werken het scherm ongemerkt bij. Geldt voor web en app. | Regressie uit 6.20, gevonden door de app-test (Maestro) |
 | 6.20 | 2026-12-11 | **Geen gemiste live-updates meer (TO 9.26):** gebeurde er iets in het potje vlak nadat je het opende, of terwijl je verbinding even weg was (bijvoorbeeld een betaling of afmelding van een ander), dan zag je dat pas na verversen. Nu ververst het scherm zich automatisch zodra de live-verbinding (weer) staat. Geldt voor web en app. | Gevonden via de wankele e2e-test PW-12 |

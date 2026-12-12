@@ -11,9 +11,18 @@
 const path = require('path')
 const { bouwPubliekeConfig } = require('./config/publiekeConfig')
 const privacyManifest = require('./config/privacyManifest')
+const { isE2eBuild, controleerE2eBuild, zonderTelemetrie, TESTOMGEVING_BESTAND } = require('./config/e2eOmgeving')
 
-// Bestaande procesvariabelen (bijv. in CI of EAS) winnen van .env.local.
-require('dotenv').config({ path: path.resolve(__dirname, '..', '.env.local') })
+/**
+ * E2e-build (DIGIPOT_E2E=1, Maestro, traject 15): alleen Digipot-test, zonder
+ * Sentry en PostHog. `.env.local` (productie) wordt dan bewust niet geladen.
+ */
+const E2E = isE2eBuild(process.env)
+
+// Bestaande procesvariabelen (bijv. in CI of EAS) winnen van het bestand.
+require('dotenv').config({ path: path.resolve(__dirname, '..', E2E ? TESTOMGEVING_BESTAND : '.env.local') })
+if (E2E) controleerE2eBuild(process.env)
+const publiekeConfig = E2E ? zonderTelemetrie(bouwPubliekeConfig(process.env)) : bouwPubliekeConfig(process.env)
 
 /** Permanent zodra de app in App Store Connect / Google Play is geregistreerd. */
 const BUNDLE_ID = 'nl.digipotapp.app'
@@ -80,7 +89,7 @@ module.exports = ({ config }) => ({
   ],
   extra: {
     ...config.extra,
-    ...bouwPubliekeConfig(process.env),
+    ...publiekeConfig,
     eas: { projectId: EAS_PROJECT_ID },
   },
 })

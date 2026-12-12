@@ -25,7 +25,9 @@
     "e2e:report": "npm run e2e:report -w @digipot/web",
     "e2e:chromium": "npm run e2e:chromium -w @digipot/web",
     "e2e:webkit": "npm run e2e:webkit -w @digipot/web",
-    "e2e:mobile": "npm run e2e:mobile -w @digipot/web"
+    "e2e:mobile": "npm run e2e:mobile -w @digipot/web",
+    "e2e:app": "maestro test app/e2e/flows",
+    "e2e:app:opruimen": "node app/e2e/opruimen.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
