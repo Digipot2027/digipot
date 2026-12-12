@@ -168,7 +168,7 @@ describe('Eindafrekening — openTikkie', () => {
     renderPagina()
     const { locatie, herstel } = stubLocatie()
     try {
-      fireEvent.click(screen.getByRole('button', { name: /Stuur Tikkie naar Charlie/ }))
+      fireEvent.click(screen.getByRole('button', { name: /stuur Tikkie naar Charlie/ }))
       expect(locatie.href).toBe('tikkie://')
       act(() => { vi.advanceTimersByTime(1499) })
       expect(open).not.toHaveBeenCalled()
@@ -183,7 +183,7 @@ describe('Eindafrekening — openTikkie', () => {
     renderPagina()
     const { herstel } = stubLocatie()
     try {
-      fireEvent.click(screen.getByRole('button', { name: /Stuur Tikkie naar Charlie/ }))
+      fireEvent.click(screen.getByRole('button', { name: /stuur Tikkie naar Charlie/ }))
       Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
       document.dispatchEvent(new Event('visibilitychange'))
       Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
