@@ -225,7 +225,7 @@ function PaginaEindafrekening({ potje, deelnemers, transacties }) {
               <button
                 className="knop knop-secundair vereffening-rij__tikkie"
                 onClick={openTikkie}
-                aria-label={`Stuur Tikkie naar ${v.van} voor ${formatBedrag(v.bedrag, valuta)}`}
+                aria-label={`${v.aan}: stuur Tikkie naar ${v.van}, ${formatBedrag(v.bedrag, valuta)}`} /* WCAG 2.5.3 (TO 9.38): begint met de zichtbare tekst */
               >
                 <Send size={14} aria-hidden="true" strokeWidth={2} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />
                 {v.aan}: stuur Tikkie naar {v.van}

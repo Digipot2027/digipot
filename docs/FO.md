@@ -1,6 +1,6 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.31
+**Versie:** 6.32
 **Datum:** 2026-12-12
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
@@ -122,6 +122,7 @@ Gedekte scenario's (web, Playwright):
 | PW-17: Leesrechten | Wie geen deelnemer is, ziet het potje, de deelnemers en de bedragen niet (ook niet live); met de link zie je alleen naam, status en deelnemersnamen |
 | PW-18: Opruimjobs | Open potjes sluiten na 24 uur en verdwijnen na 7 dagen, jongere potjes blijven ongemoeid; elke verwijderde betaling of storting wordt 30 dagen vastgelegd |
 | PW-19: Maximum en laatste afmelding | Meer dan 20 deelnemers (afgemelde tellen mee) wordt geweigerd, ook bij gelijktijdig meedoen; meldt de laatste actieve deelnemer zich af, dan sluit het potje automatisch |
+| PW-20: Toegankelijkheid (axe) | Elk scherm en elke modal van de website wordt automatisch gecontroleerd op de WCAG-regels niveau A en AA (contrast, labels, rollen, namen van knoppen) |
 
 ### Icoonbibliotheek (2026-04-24)
 
@@ -286,6 +287,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.32 | 2026-12-12 | **Groene knoppen en bedragen beter leesbaar (TO 9.38):** de groene kleur op de website is iets donkerder. Witte tekst op groene knoppen (zoals Storten en Meedoen) en groene bedragen waren te licht voor slechtzienden (contrast 3,3 in plaats van minimaal 4,5). Ook lichtgrijze teksten ("Beheer", € 0 bij uitgegeven, de nog niet actieve stortknop) zijn donkerder, net als de rode waarschuwing bij Pot sluiten en het rode totaal in het detailscherm van een deelnemer. Voor schermlezers komt de naam van een deelnemersrij, de uitnodigknop en de Tikkie-knop nu overeen met de zichtbare tekst, zodat spraakbediening ("klik op Vrienden uitnodigen") werkt. De website wordt nu bij elke wijziging automatisch op toegankelijkheid gecontroleerd. | Teststrategie stap 4; gevonden door de nieuwe controle |
 | 6.31 | 2026-12-12 | **App-tests voor betalen, afmelden en sluiten (TO 9.37):** de automatische iPhone-test controleert nu ook dat een te hoge betaling wordt geweigerd met het beschikbare bedrag, dat een betaling het saldo bijwerkt, dat je na afmelden geen transacties meer kunt doen, en dat sluiten direct de eindafrekening toont. Geen wijziging voor de gebruiker. | Teststrategie stap 3 |
 | 6.30 | 2026-12-12 | **Overbodige testbestanden opgeruimd (TO 9.36):** twee lege bestanden en twee bestanden die alleen al elders geteste regels herhaalden zijn verwijderd. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |
 | 6.29 | 2026-12-12 | **Browsertests controleren de eindafrekening tot op de cent (TO 9.35):** de tests die een potje sluiten keken alleen of de eindafrekening verscheen; nu controleren ze ook de bedragen, wie geld terugkrijgt en wie moet bijbetalen, en de overboeking. Geen wijziging voor de gebruiker. | Testvalidatie 2026-12-12 |

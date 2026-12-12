@@ -10,11 +10,12 @@
 :root[data-tekstgrootte='extra-groot'] { font-size: 22px; }
 
 :root {
-  --groen: #16a34a;
+  --groen: #15803d;        /* WCAG 1.4.3 (TO 9.38, axe PW-20): wit op groen en groen op wit 5,0:1 — was #16a34a = 3,3:1 */
   --groen-700: #15803d;    /* WCAG 1.4.3: contrast 4.6:1 op groen-licht — voor knop-aanmelden tekst */
   --groen-licht: #dcfce7;
   --rood: #dc2626;
   --rood-licht: #fee2e2;
+  --rood-700: #b91c1c;     /* WCAG 1.4.3 (TO 9.38, axe PW-20): 5,3:1 op rood-licht — #dc2626 haalt daar maar 4,0:1 */
   --blauw: #2563eb;
   --oranje: #ea580c;
   --oranje-700: #c2410c;   /* WCAG 1.4.3: contrast 4.7:1 op oranje-licht — voor badge en knop-afmelden tekst */
@@ -429,7 +430,7 @@ tr[role="button"]:focus-visible,
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--grijs-400);
+  color: var(--grijs-600); /* WCAG 1.4.3 (TO 9.38): was grijs-400 = 2,5:1 */
   margin-bottom: 0;
 }
 
@@ -554,7 +555,13 @@ tr[role="button"]:focus-visible,
 /* Bevestig-knop disabled-staat in sheet (grijs, niet rood) */
 .knop-bevestig-inactief {
   background: var(--grijs-200);
-  color: var(--grijs-500);
+  color: var(--grijs-600); /* WCAG 1.4.3 (TO 9.38): knop blijft klikbaar (toont validatie), dus contrast nodig; was grijs-500 = 3,9:1 */
+}
+
+/* Alleen voor schermlezers (TO 9.38) */
+.visueel-verborgen {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
 /* Annuleer-knop in sheet — wit met border, vetgedrukt */
@@ -600,7 +607,7 @@ tr[role="button"]:focus-visible,
 /* Rode infobanner (ModalSluiten) */
 .modal-sluiten-banner {
   background: var(--rood-licht);
-  color: var(--rood);
+  color: var(--rood-700);
   border-radius: 8px;
   padding: 12px 14px;
   font-size: 14px;
@@ -812,7 +819,7 @@ tr[role="button"]:focus-visible,
   text-align: right;
   padding: 10px 6px;
   white-space: nowrap;
-  color: var(--grijs-400);
+  color: var(--grijs-500); /* WCAG 1.4.3 (TO 9.38): was grijs-400 = 2,5:1 */
 }
 .deelnemer-rij__betaald-cel--actief { color: var(--grijs-900); }
 
@@ -874,10 +881,10 @@ tr[role="button"]:focus-visible,
   margin-bottom: 4px;
 }
 .detail-totaal-kaart__label--groen { color: var(--groen); }
-.detail-totaal-kaart__label--rood  { color: var(--rood); }
+.detail-totaal-kaart__label--rood  { color: var(--rood-700); }
 .detail-totaal-kaart__bedrag { font-size: 22px; font-weight: 700; }
 .detail-totaal-kaart__bedrag--groen { color: var(--groen); }
-.detail-totaal-kaart__bedrag--rood  { color: var(--rood); }
+.detail-totaal-kaart__bedrag--rood  { color: var(--rood-700); }
 .detail-sectie { margin-bottom: 20px; }
 .detail-sectie__titel {
   font-size: 13px;

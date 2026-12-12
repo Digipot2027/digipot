@@ -97,7 +97,7 @@ test.describe('PW-5: Keyboard-navigatie en focus management', () => {
 
   test('PW-5g: "Vrienden uitnodigen"-knop is focusbaar via keyboard', async ({ page }) => {
     await openOverzicht(page)
-    const uitnodigKnop = page.getByRole('button', { name: /Kopieer de link|Nodig vrienden uit/i })
+    const uitnodigKnop = page.getByRole('button', { name: /Link kopiëren|Vrienden uitnodigen/i })
     await expect(uitnodigKnop).toBeVisible({ timeout: 5000 })
     await uitnodigKnop.focus()
     const isFocused = await page.evaluate(() => document.activeElement?.matches('.knop-uitnodigen') ?? false)

@@ -55,8 +55,8 @@ describe('Overzicht', () => {
     expect(screen.getByText(`${bedrag(35)} in de pot`)).toBeInTheDocument()
     expect(screen.getByText(`${bedrag(17.5)} gem. p.p.`)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Deelnemers (2/3)' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Details van Jan' })).toHaveTextContent('Jan (jij)')
-    expect(screen.getByRole('button', { name: 'Details van Kees, afgemeld' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Details van Jan \(jij\)/ })).toHaveTextContent('Jan (jij)')
+    expect(screen.getByRole('button', { name: /^Details van Kees Afgemeld/ })).toBeInTheDocument()
   })
 
   it('OV-01b: één actieve deelnemer → geen gemiddelde', () => {
@@ -119,7 +119,7 @@ describe('Overzicht', () => {
     const a = renderOverzicht()
     expect(knop('Pot sluiten')).toBeDisabled()
     expect(a.onSluiten).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Details van Piet' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Details van Piet / }))
     const sheet = screen.getByRole('dialog', { name: 'Piet' })
     fireEvent.click(within(sheet).getAllByRole('button', { name: 'Sluiten' })[0])
     expect(screen.queryByRole('dialog')).toBeNull()

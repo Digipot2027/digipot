@@ -77,7 +77,7 @@ describe('Eindafrekening — bedragen', () => {
     const rijen = [...document.querySelectorAll('.vereffening-rij')]
     expect(rijen.map(r => r.querySelector('.vereffening-rij__namen').textContent)).toEqual(['Charlie→Alice', 'Bob→Alice', 'David→Alice'])
     expect(rijen[0].querySelector('.vereffening-rij__bedrag')).toHaveTextContent(bedrag(11.5))
-    expect(within(rijen[0]).getByRole('button')).toHaveAttribute('aria-label', `Stuur Tikkie naar Charlie voor ${formatBedrag(11.5, 'EUR')}`)
+    expect(within(rijen[0]).getByRole('button')).toHaveAttribute('aria-label', `Alice: stuur Tikkie naar Charlie, ${formatBedrag(11.5, 'EUR')}`)
     expect(screen.queryByText('Alles vereffend')).toBeNull()
   })
 
@@ -168,7 +168,7 @@ describe('Eindafrekening — openTikkie', () => {
     renderPagina()
     const { locatie, herstel } = stubLocatie()
     try {
-      fireEvent.click(screen.getByRole('button', { name: /Stuur Tikkie naar Charlie/ }))
+      fireEvent.click(screen.getByRole('button', { name: /stuur Tikkie naar Charlie/ }))
       expect(locatie.href).toBe('tikkie://')
       act(() => { vi.advanceTimersByTime(1499) })
       expect(open).not.toHaveBeenCalled()
@@ -183,7 +183,7 @@ describe('Eindafrekening — openTikkie', () => {
     renderPagina()
     const { herstel } = stubLocatie()
     try {
-      fireEvent.click(screen.getByRole('button', { name: /Stuur Tikkie naar Charlie/ }))
+      fireEvent.click(screen.getByRole('button', { name: /stuur Tikkie naar Charlie/ }))
       Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
       document.dispatchEvent(new Event('visibilitychange'))
       Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
