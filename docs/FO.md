@@ -171,7 +171,7 @@ Elke storting en betaling in de app krijgt een unieke sleutel per bedrag-keuze. 
 - **Voorlezen**: foutmeldingen, bevestigingen en de verbindingsbanner worden door VoiceOver (iOS) en TalkBack (Android) voorgelezen.
 - **Tekstgrootte** volgt de systeeminstelling van het toestel (Dynamic Type / Lettergrootte); er is (nog) geen eigen instelling zoals op web.
 - **Nieuw potje** via Eindafrekening, via Open potjes (lege staat) of door terug te gaan naar Aanmaken.
-- **Welke potjes zijn "van mij"** (S2/S3): in de app alle potjes waaraan je met deze app-installatie meedoet (gekoppeld aan de anonieme sessie). Web zoekt op apparaat en profielnaam; daardoor kan web ook potjes van naamgenoten tonen (SCHULD I7).
+- **Welke potjes zijn "van mij"** (S2/S3): alle potjes waaraan je met deze app-installatie of deze browser meedoet (gekoppeld aan de anonieme sessie). Sinds 6.25 werkt web hetzelfde als de app; de profielnaam speelt geen rol meer bij het vinden van je potjes (SCHULD I7).
 - **Ongeldige link**: een potje-link met een ongeldig ID of een onbekende route toont *"Dit potje bestaat niet. Controleer de link."* met een knop "Nieuw potje maken".
 
 ### Identificatie en sessie
@@ -198,7 +198,7 @@ Een link `https://digipotapp.nl/potje/<id>` opent direct de app als die geïnsta
 - **Deelnemers** van een potje zien alles van dat potje: deelnemers, stortingen, betalingen, eindafrekening.
 - **Wie alleen de link heeft** (nog niet meedoet) ziet de naam van het potje en de namen van de deelnemers, zodat hij kan meedoen en geen bezette naam kiest. Bedragen niet.
 - **Zonder link** is een potje niet te vinden. Ook niet via de technische interface: daar zie je alleen potjes waaraan je zelf meedoet (geldt voor web en app; daarvoor was alles opvraagbaar, SCHULD I9).
-- Open/Gesloten potjes (S2/S3) tonen daardoor op web en in de app alleen potjes waaraan je met dat apparaat meedoet; naamgenoten verschijnen niet meer (SCHULD I7).
+- Open/Gesloten potjes (S2/S3) tonen op web en in de app alleen potjes waaraan je met die browser of app-installatie meedoet; naamgenoten verschijnen niet (SCHULD I7, volledig sinds 6.25).
 - Voor de gebruiker verandert verder niets: meedoen via een link werkt als voorheen.
 
 ### Wie wat mag wijzigen (6.5, traject 12)
@@ -285,6 +285,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
 | 6.28 | 2026-12-12 | **Privacyverklaring en Hulp en contact openen veilig (app, TO 9.34):** weigert de telefoon de browser te openen, dan zie je op Instellingen een melding met het adres om zelf in te typen. Hetzelfde voor de knop naar de telefooninstellingen op Profiel. Voorheen gebeurde er niets en kwam er een foutmelding in Sentry. | Sentry-melding build 1.0.0 (2), Apple-beta-review |
+| 6.25 | 2026-12-12 | **Open en Gesloten potjes op de website vinden je potjes weer zonder profielnaam (TO 9.31):** de lijsten toonden op de website alleen potjes als je in Profiel een naam had ingesteld, en zochten op die naam. Nu tonen ze, net als in de app, alle potjes waaraan je in deze browser meedoet. Je eigen verrekening bij een gesloten potje is altijd die van jezelf, ook als iemand anders in dat potje je profielnaam heeft. Een potje waaraan je in een andere browser of op een ander apparaat meedeed, zie je hier niet (zoals in de app). Edge case: wie zijn browsergegevens wist, krijgt een nieuwe sessie en ziet eerdere potjes niet meer in de lijst; de link naar het potje blijft werken voor meelezen, maar je wordt daar niet meer als jezelf herkend (bestaand gedrag). | Testvalidatie: de oude tests testten een kopie van de code en misten dit |
 | 6.24 | 2026-12-12 | **Testdekking wordt bewaakt (TO 9.30):** de automatische controle bij elke wijziging faalt nu als de gedeelde reken- en regelcode niet volledig getest is, of als de testdekking van website of app daalt. Geen wijziging voor de gebruiker. | Teststrategie stap 2 |
 | 6.23 | 2026-12-12 | **Automatische tests voor de app (traject 15, TO 9.29):** de hoofdroute (aanmaken, meedoen via link, storten) en de live-updates worden nu getest op een iPhone-simulator, inclusief de fout uit versie 6.14. Voor VoiceOver- en TalkBack-gebruikers: de naam van een invoerveld (bijv. "Jouw naam") wordt nog maar één keer voorgelezen; voorheen las de app eerst het label en daarna het veld. Opgelost: wie in de app via een link meedeed, zag daarna op het Overzicht € 0,00 in de pot en € 0 per deelnemer, tot hij de lijst ververste. Nu staan de bedragen er direct. Verder geen wijziging voor de gebruiker. | De fout uit 6.14 werd door geen enkele test gevangen |
 | 6.22 | 2026-12-12 | **Juiste melding bij storten of betalen in een gesloten potje (TO 9.28):** op de website kreeg je bij een storting of betaling in een potje dat net gesloten was de melding dat je sessie niet herkend werd. Nu zie je "Dit potje is gesloten.", zoals in de app en zoals beschreven bij de meldingen. Daarnaast zijn de tests voor meedoen, storten, betalen, sluiten en afmelden vervangen door tests op de echte code. | Teststrategie stap 1: de nieuwe hooktest vond de afwijking |

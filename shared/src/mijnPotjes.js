@@ -2,9 +2,8 @@
  * Verrijkt een lijst potjes voor de schermen Open potjes (S2) en Gesloten potjes (S3).
  *
  * Gedeeld door web en app, zodat saldo en "mijn verrekening" overal hetzelfde
- * berekend worden. Welke deelnemer "ik" ben, bepaalt de aanroeper:
- *   - app: deelnemers met user_id = auth.uid() (betrouwbaar, sinds traject 9)
- *   - web: device_id / profielnaam (bestaand gedrag)
+ * berekend worden. Welke deelnemer "ik" ben, bepaalt de aanroeper; web en app
+ * gebruiken allebei user_id = auth.uid() (app sinds traject 9, web sinds TO 9.31).
  *
  * Traject 9 (2026-12-05).
  *
