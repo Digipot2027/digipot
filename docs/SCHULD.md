@@ -1,7 +1,7 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.32
-**Datum:** 2026-12-12
+**Versie:** 1.33
+**Datum:** 2026-12-23
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
 
@@ -591,6 +591,16 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Status** | ✅ Afgelost (2026-12-05); herhaling voorkomen met `beveiliging.yml` → job `levend-houden` (TO 9.5) |
 | **Omschrijving** | De workflow `health.yml` was uitgeschakeld (GitHub schakelt geplande workflows uit bij inactiviteit). Uitval van app of Supabase werd daardoor niet gesignaleerd. Weer geactiveerd; handmatig gestart ter controle. |
 
+### H5 — High-meldingen parse5 en plist; CI-gate stond rood
+
+| | |
+|---|---|
+| **Ernst** | Hoog (melding); feitelijk risico laag: alleen test- en buildtooling |
+| **Status** | ✅ Afgelost (2026-12-23, TO 9.42) |
+| **Omschrijving** | `npm audit --audit-level=high` meldde 14 high uit twee bronnen: `parse5` via `jsdom` (GHSA-wp8c-jm64-5g84) en `plist` via `simple-plist`, `xcode` en de Expo-tooling (GHSA-rwwr-mcmf-whxp). Daardoor faalden de dagelijkse controle en de verplichte check *Unit tests* op elke PR. |
+| **Oplossing** | `jsdom` ^31.3.0 en een `overrides`-regel die `plist` onder `simple-plist` op ^5.2.2 zet, bewaakt door `app/test/plistOverride.test.js`. |
+| **Opruimen** | De override kan weg zodra `simple-plist` of `xcode` zelf `plist` >= 5.0.1 vraagt. Controleren bij elke Expo SDK-update. |
+
 ## I — Native app, traject 7 (2026-12-05)
 
 ### I1 — App-schermen en usePotje (app) niet geautomatiseerd getest
@@ -829,6 +839,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | H2 — PostHog remote config vs CSP | Laag | ✅ Afgelost |
 | H3 — Instabiele e2e-tests | Medium | 🔴 Open |
 | H4 — Health check uitgeschakeld | Medium | ✅ Afgelost |
+| H5 — High-meldingen parse5 en plist / CI-gate rood | Hoog | ✅ Afgelost |
 | I1 — App-schermen niet geautomatiseerd getest | Medium | 🟡 Deels afgelost (traject 15) |
 | I2 — digipotapp.nl nog niet live (deellinks app) | Hoog | 🔴 Open |
 | I3 — Sentry-sourcemaps app | Laag | ✅ Afgelost |
@@ -883,6 +894,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.33 | 2026-12-23 | H5 toegevoegd en afgelost (`jsdom`-upgrade en `plist`-override, TO 9.42). |
 | 1.32 | 2026-12-12 | I16 toegevoegd en afgelost (Sentry build 1.0.0 (2), TO 9.34). I2 bijgewerkt met de DNS-stand (Provalue). |
 | 1.31 | 2026-12-12 | I7 afgelost: web Open/Gesloten potjes zoeken op `user_id` (TO 9.31). |
 | 1.30 | 2026-12-11 | I1 deels afgelost: Maestro-e2e voor de hoofdroute en DIGIPOT-APP-1 (traject 15, TO 9.29). I15 gevonden door Maestro en afgelost. Restant en verplicht maken staan onder I1. |

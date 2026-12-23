@@ -22,6 +22,8 @@ Moderate en low meldingen in buildtooling accepteren. High en critical blijven b
 
 De auditteller staat niet op nul. Wie nieuwe moderates ziet, beoordeelt of ze in de bundel terechtkomen; zo ja, dan geldt dit besluit niet.
 
+**Aanvulling 2026-12-23:** `plist` werd high en is met een gerichte `overrides`-regel op een herstelde versie gezet, met een test op het gebruik (SCHULD H5, TO 9.42). Het besluit over moderate en low blijft gelden.
+
 ## Herzien als
 
 Bij elke Expo-SDK-update, als een melding high of critical wordt, of als een kwetsbaar pakket in de app- of webbundel terechtkomt.
