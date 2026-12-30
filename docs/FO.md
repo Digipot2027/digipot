@@ -1,7 +1,7 @@
 # Functioneel Ontwerp — Digipot
 
-**Versie:** 6.36
-**Datum:** 2026-12-23
+**Versie:** 6.37
+**Datum:** 2026-12-30
 **Status:** Actueel
 **Auteur:** Projectteam Digipot
 
@@ -287,6 +287,7 @@ De DB-kolom `potjes.valuta` en de constante `STANDAARD_VALUTA` blijven aanwezig 
 
 | Versie | Datum | Wijziging | Reden |
 |---|---|---|---|
+| 6.37 | 2026-12-30 | **Geen functionele wijziging — kwetsbare hulpbibliotheek bijgewerkt (TO 9.43):** de dagelijkse kwetsbaarhedencheck meldde ernstige kwetsbaarheden in een bibliotheek die alleen bij het bouwen van de iOS-app wordt gebruikt. Die is bijgewerkt. Ze zit niet in de website of de app; schermen, flows, validaties en berekeningen zijn ongewijzigd. | Dagelijkse kwetsbaarhedencheck rood |
 | 6.36 | 2026-12-23 | **Geen functionele wijziging — kwetsbare hulpbibliotheken bijgewerkt (TO 9.42):** de dagelijkse kwetsbaarhedencheck meldde twee ernstige kwetsbaarheden in bibliotheken voor testen en voor het bouwen van de iOS-app. Beide zijn bijgewerkt. Ze zitten niet in de website of de app; schermen, flows, validaties en berekeningen zijn ongewijzigd. | Dagelijkse kwetsbaarhedencheck rood |
 | 6.35 | 2026-12-12 | **Geen gemiste live-update meer vlak na het openen (TO 9.41):** gebeurde er iets in het potje in de eerste seconden nadat je het opende (bijvoorbeeld: je werd op een ander apparaat afgemeld), dan kon het scherm dat missen tot je ververste. Nu ververst het scherm zich ook op het moment dat de server bevestigt dat live-updates echt doorkomen. Geldt voor web en app. | E2e-test PW-13b faalde op `main` |
 | 6.34 | 2026-12-12 | **Per app-versie vastgelegd wat erin zit (TO 9.40):** voor elke versie van de app die naar testers of de App Store gaat, staat nu in de repo welke verbeteringen en oplossingen erin zitten (`CHANGELOG.md`), met een vaste controlelijst om een nieuwe versie te maken. Belangrijke keuzes, zoals dat de website een afgeslankte versie voor gasten wordt en dat iedereen met de link mag meedoen en sluiten, staan met hun reden in een besluitenlog (`docs/adr/`). Geen wijziging voor de gebruiker. | Overdraagbaarheid en terugvindbaarheid van besluiten |
