@@ -1,7 +1,7 @@
 # Technische schuld — Digipot
 
-**Versie:** 1.34
-**Datum:** 2026-12-30
+**Versie:** 1.35
+**Datum:** 2026-12-31
 **Status:** Actueel
 **Beheerder:** Projectteam Digipot
 
@@ -610,6 +610,15 @@ Elke wijziging aan schuld-items wordt hier bijgehouden én in de TO-wijzigingslo
 | **Omschrijving** | `npm audit --audit-level=high` meldde `node-forge` <= 1.4.6 (o.a. GHSA-4f24-j528-49r3), via `@expo/cli` en `@expo/code-signing-certificates`. De dagelijkse controle faalde; de verplichte check *Unit tests* bevat dezelfde controle. |
 | **Oplossing** | `node-forge` 1.6.0 in de lockfile, bewaakt door `app/test/nodeForgeCertificaten.test.js`. Geen `overrides` nodig. |
 
+### H7 — High-meldingen ws en js-yaml
+
+| | |
+|---|---|
+| **Ernst** | Hoog (melding); feitelijk risico laag: alleen ontwikkel- en buildtooling |
+| **Status** | ✅ Afgelost (2026-12-31, TO 9.44) |
+| **Omschrijving** | `npm audit --audit-level=high` meldde `ws` <= 7.5.15 en 8.0.0–8.23.3 (o.a. GHSA-rx28-c24h-x234), via Metro, React Native-devtools en `@expo/cli`, en `js-yaml` 4.0.0–4.3.2 (GHSA-2xrw-5p2q-h55j), via ESLint en `@expo/cli`. De dagelijkse controle faalde; de verplichte check *Unit tests* bevat dezelfde controle. |
+| **Oplossing** | `ws` 7.5.16 en 8.23.4 en `js-yaml` 4.3.3 in de lockfile, bewaakt door `app/test/wsEnJsYaml.test.js`. Geen `overrides` nodig. |
+
 ## I — Native app, traject 7 (2026-12-05)
 
 ### I1 — App-schermen en usePotje (app) niet geautomatiseerd getest
@@ -850,6 +859,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | H4 — Health check uitgeschakeld | Medium | ✅ Afgelost |
 | H5 — High-meldingen parse5 en plist / CI-gate rood | Hoog | ✅ Afgelost |
 | H6 — High-meldingen node-forge | Hoog | ✅ Afgelost |
+| H7 — High-meldingen ws en js-yaml | Hoog | ✅ Afgelost |
 | I1 — App-schermen niet geautomatiseerd getest | Medium | 🟡 Deels afgelost (traject 15) |
 | I2 — digipotapp.nl nog niet live (deellinks app) | Hoog | 🔴 Open |
 | I3 — Sentry-sourcemaps app | Laag | ✅ Afgelost |
@@ -904,6 +914,7 @@ Rapport: projectbestanden `security/20261209 Securityreview Digipot.pdf`.
 | 1.18 | 2026-12-05 | Traject 11 afgerond: I9, I7 en E7 afgelost (stap B + C toegepast, health check en e2e groen). |
 | 1.19 | 2026-12-06 | Review 2026-12-05: I11, I12, I13 toegevoegd (traject 12, in uitvoering). E9 afgelost via traject 12. |
 | 1.20 | 2026-12-06 | I10 (bewaartermijn anonieme gebruikers) alsnog vastgelegd; was op 2026-12-05 al toegepast maar ontbrak in dit document. |
+| 1.35 | 2026-12-31 | H7 toegevoegd en afgelost (`ws` 7.5.16/8.23.4 en `js-yaml` 4.3.3, TO 9.44). |
 | 1.34 | 2026-12-30 | H6 toegevoegd en afgelost (`node-forge` 1.6.0, TO 9.43). |
 | 1.33 | 2026-12-23 | H5 toegevoegd en afgelost (`jsdom`-upgrade en `plist`-override, TO 9.42). |
 | 1.32 | 2026-12-12 | I16 toegevoegd en afgelost (Sentry build 1.0.0 (2), TO 9.34). I2 bijgewerkt met de DNS-stand (Provalue). |
